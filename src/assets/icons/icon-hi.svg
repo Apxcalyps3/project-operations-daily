@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <mask id="hi-clock-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="white" />
+      <circle cx="784" cy="776" r="224" fill="black" />
+    </mask>
+  </defs>
+  <g mask="url(#hi-clock-cutout)">
+    <rect x="96" y="296" width="760" height="536" rx="64" stroke="#68a67f" stroke-width="40" />
+    <path d="M112 348L476 604L840 348" stroke="#68a67f" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M476 84V344M476 84L360 200M476 84L592 200" stroke="#68a67f" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <circle cx="784" cy="776" r="188" stroke="#68a67f" stroke-width="34" />
+  <line x1="784" y1="626" x2="784" y2="648" stroke="#68a67f" stroke-width="22" stroke-linecap="round" />
+  <line x1="784" y1="904" x2="784" y2="926" stroke="#68a67f" stroke-width="22" stroke-linecap="round" />
+  <line x1="634" y1="776" x2="656" y2="776" stroke="#68a67f" stroke-width="22" stroke-linecap="round" />
+  <line x1="912" y1="776" x2="934" y2="776" stroke="#68a67f" stroke-width="22" stroke-linecap="round" />
+  <path d="M784 690V776L850 810" stroke="#68a67f" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

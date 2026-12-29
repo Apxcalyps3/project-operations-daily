@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import CourseFilterBar, { useCourseFilter } from '../common/CourseFilterBar';
 import { useChallengeStats } from '../../hooks/useChallengeStats';
-import { ALL_CHALLENGE_TRACKS } from '../../services/streakService';
+import { ALL_CHALLENGE_TRACKS, COURSE_TRACKS } from '../../services/streakService';
+import { formatCourseLabel } from '../../services/solverRoutes';
 
 const TRACK_LABELS = {
   LP: 'Linear Programming',
@@ -18,19 +19,26 @@ const TRACK_LABELS = {
   OM_FC: 'Forecasting & Planning',
   OM_CB: 'Cost–Benefit Analysis',
   OM_LQ: 'Lean & Quality',
+  ERGO_PE: 'Physical Ergonomics',
+  ERGO_CE: 'Cognitive Ergonomics',
+  ERGO_MS: 'Motion Study',
+  ERGO_TS: 'Time Study & Work Meas.',
+  ERGO_BE: 'BOSH & ISO Environment',
 };
 
 const COURSE_META = [
-  { key: 'OR1', label: 'OPERATIONS RESEARCH I', short: 'OR I', tracks: 4 },
-  { key: 'OR2', label: 'OPERATIONS RESEARCH II', short: 'OR II', tracks: 4 },
-  { key: 'OM', label: 'OPERATIONS MANAGEMENT', short: 'OM', tracks: 6 },
+  { key: 'OR1', label: 'OPERATIONS RESEARCH I', short: 'OR I', tracks: COURSE_TRACKS.OR1.length },
+  { key: 'OR2', label: 'OPERATIONS RESEARCH II', short: 'OR II', tracks: COURSE_TRACKS.OR2.length },
+  { key: 'OM', label: 'OPERATIONS MANAGEMENT', short: 'OM', tracks: COURSE_TRACKS.OM.length },
+  { key: 'ERGO', label: 'ERGONOMICS & MOTION STUDY', short: 'ERGO', tracks: COURSE_TRACKS.ERGO.length },
 ];
 
 const TRACK_FILTER_OPTIONS = [
-  { id: 'ALL', label: 'ALL (14)' },
-  { id: 'OR1', label: 'OR I (4)' },
-  { id: 'OR2', label: 'OR II (4)' },
-  { id: 'OM', label: 'OM (6)' },
+  { id: 'ALL', label: `ALL (${ALL_CHALLENGE_TRACKS.length})` },
+  { id: 'OR1', label: `OR I (${COURSE_TRACKS.OR1.length})` },
+  { id: 'OR2', label: `OR II (${COURSE_TRACKS.OR2.length})` },
+  { id: 'OM', label: `OM (${COURSE_TRACKS.OM.length})` },
+  { id: 'ERGO', label: `ERGO (${COURSE_TRACKS.ERGO.length})` },
 ];
 
 const ChallengeStatsView = ({ onSelectTrack, onOpenLeaderboard }) => {
@@ -100,7 +108,7 @@ const ChallengeStatsView = ({ onSelectTrack, onOpenLeaderboard }) => {
     },
     {
       label: 'TODAY PROGRESS',
-      value: `${stats.todayCompletedCount || 0}/${stats.totalTracks || 14}`,
+      value: `${stats.todayCompletedCount || 0}/${stats.totalTracks || ALL_CHALLENGE_TRACKS.length}`,
       sub: stats.todayKey || '',
     },
     {
@@ -303,7 +311,7 @@ const ChallengeStatsView = ({ onSelectTrack, onOpenLeaderboard }) => {
                       <strong>{TRACK_LABELS[row.track] || row.track}</strong>
                     </td>
                     <td>
-                      <span className="stats-course-chip">{row.course}</span>
+                      <span className="stats-course-chip">{formatCourseLabel(row.course)}</span>
                     </td>
                     <td className="stats-num-cell">{row.liveSolves}</td>
                     <td className="stats-num-cell is-dim">{row.archiveSolves}</td>

@@ -55,6 +55,25 @@ export const NumberFormatProvider = ({ children }) => {
     }
   }, [decimalPlaces]);
 
+  useEffect(() => {
+    const syncFromStorage = () => {
+      try {
+        const savedMode = localStorage.getItem(STORAGE_KEY_MODE);
+        setModeState(normalizeDisplayMode(savedMode || DEFAULT_NUMBER_FORMAT.mode));
+        const savedDecimals = localStorage.getItem(STORAGE_KEY_DECIMALS);
+        if (savedDecimals === null || savedDecimals === undefined || savedDecimals === '') {
+          setDecimalPlacesState(DEFAULT_NUMBER_FORMAT.decimalPlaces);
+        } else {
+          setDecimalPlacesState(normalizeDecimalPlaces(savedDecimals));
+        }
+      } catch {
+        // ignore storage restrictions
+      }
+    };
+    window.addEventListener('pod:local-data-restored', syncFromStorage);
+    return () => window.removeEventListener('pod:local-data-restored', syncFromStorage);
+  }, []);
+
   const setMode = (nextMode) => {
     setModeState(normalizeDisplayMode(nextMode));
   };

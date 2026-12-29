@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import StepNavigator from '../StepNavigator';
 import MathText from '../../common/MathText';
+import ShareModal from '../../share/ShareModal';
 import { useNumberFormat } from '../../../context/NumberFormatContext';
 import { formatEmbeddedFractions } from '../../../services/numberFormatService';
 
@@ -15,11 +16,13 @@ const OR2ResultsShell = ({
   onExportCSV,
   csvLabel = 'EXPORT CSV ⤓',
   preserveProseDecimals = false,
+  sharePayload = null,
   renderStep,
 }) => {
   const { formatConfig } = useNumberFormat();
   const steps = results?.steps || [];
   const [activeStep, setActiveStep] = useState(0);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     setActiveStep(0);
@@ -31,19 +34,6 @@ const OR2ResultsShell = ({
   const currentStep = steps[safeStep];
   const isFinal = safeStep === steps.length - 1;
 
-  const exportBtnStyle = {
-    fontSize: '0.8rem',
-    fontWeight: 700,
-    letterSpacing: '0.08em',
-    padding: '6px 12px',
-    borderRadius: '4px',
-    backgroundColor: 'var(--btn-bg)',
-    color: 'var(--btn-text)',
-    border: '1px solid var(--btn-border)',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
       <StepNavigator
@@ -53,7 +43,7 @@ const OR2ResultsShell = ({
       />
 
       <div className="solver-card-subtle" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid var(--border-panel, #333333)', paddingBottom: '10px' }}>
           <div>
             <div style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '0.1em' }}>
               <MathText text={currentStep.title} />
@@ -70,11 +60,18 @@ const OR2ResultsShell = ({
               </div>
             )}
           </div>
-          {onReset && (
-            <button type="button" onClick={onReset} className="pill-button" style={{ fontSize: '0.78rem', padding: '5px 14px' }}>
-              EDIT INPUTS
-            </button>
-          )}
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {sharePayload && (
+              <button type="button" onClick={() => setShareOpen(true)} className="retro-btn retro-btn--sm">
+                SHARE ↗
+              </button>
+            )}
+            {onReset && (
+              <button type="button" onClick={onReset} className="retro-btn retro-btn--sm">
+                EDIT INPUTS
+              </button>
+            )}
+          </div>
         </div>
 
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -89,25 +86,33 @@ const OR2ResultsShell = ({
               gap: '10px',
               alignItems: 'center',
               paddingTop: '12px',
-              borderTop: '1px solid var(--border-subtle)',
+              borderTop: '1px solid var(--border-panel, #333333)',
             }}
           >
             <span style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--text-main)' }}>
               DATA EXPORT:
             </span>
             {onExportJSON && (
-              <button type="button" onClick={onExportJSON} style={exportBtnStyle}>
+              <button type="button" onClick={onExportJSON} className="retro-btn retro-btn--sm">
                 EXPORT JSON ⤓
               </button>
             )}
             {onExportCSV && (
-              <button type="button" onClick={onExportCSV} style={exportBtnStyle}>
+              <button type="button" onClick={onExportCSV} className="retro-btn retro-btn--sm">
                 {csvLabel}
               </button>
             )}
           </div>
         )}
       </div>
+      {sharePayload && (
+        <ShareModal
+          isOpen={shareOpen}
+          onClose={() => setShareOpen(false)}
+          kind="SOLVER"
+          sourceData={sharePayload}
+        />
+      )}
     </div>
   );
 };

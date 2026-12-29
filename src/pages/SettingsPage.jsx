@@ -4,12 +4,18 @@ import QRCode from 'qrcode';
 import Window from '../components/layout/Window';
 import Navbar from '../components/layout/Navbar';
 import AuthModal from '../components/settings/AuthModal';
+import LocalBackupPanel from '../components/settings/LocalBackupPanel';
 import NumberDisplayPanel from '../components/settings/NumberDisplayPanel';
 import ReferencesPanel from '../components/settings/ReferencesPanel';
 import { NumberDisplayIcon, ReferencesIcon } from '../components/common/RetroIcons';
+import { RetroWindow, RetroButton, RetroChip, RetroMetricCard } from '../components/common/ui';
 import { useTheme } from '../context/ThemeContext';
 import { saveRating, submitBugReport } from '../services/api';
-import { APP_RELEASE_VERSION } from '../../shared/releaseNotes';
+import { APP_RELEASE_VERSION, CURRENT_RELEASE } from '../../shared/releaseNotes';
+import { ORDERED_SOLVER_TYPES } from '../services/solverRoutes';
+import { VALID_VISUAL_MODULES } from '../services/visual/visualModulesRegistry';
+import { ALL_CHALLENGE_TRACKS } from '../services/streakService';
+import { QUIZ_COURSES } from '../services/quiz/quizTopicsRegistry';
 
 import iconAccount from '../assets/icons/icon-account.svg';
 import iconTheme from '../assets/icons/icon-theme.svg';
@@ -90,6 +96,8 @@ const BUG_MODULES = [
   'OR I Solvers',
   'OR II Solvers',
   'OM Solvers',
+  'ERGO Solvers',
+  'Built-In Quizzer',
   'Visuals / Diagrams',
   'Daily Challenges',
   'History / Cloud Sync',
@@ -113,8 +121,11 @@ const BugReportPanel = () => {
   const [category, setCategory] = useState(RECOMMENDATION_CATEGORIES[0]);
   const [description, setDescription] = useState('');
   const [contact, setContact] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [githubIssue, setGithubIssue] = useState(null); // { issueNumber, issueUrl }
+  const [githubFallbackUrl, setGithubFallbackUrl] = useState('');
   const [validationError, setValidationError] = useState('');
 
   const isRecommendation = reportType === 'recommendation';
@@ -123,6 +134,8 @@ const BugReportPanel = () => {
     setReportType(mode);
     setValidationError('');
     setSubmitted(false);
+    setGithubIssue(null);
+    setGithubFallbackUrl('');
   };
 
   const handleSubmit = async () => {
@@ -139,6 +152,19 @@ const BugReportPanel = () => {
     setValidationError('');
     setIsSubmitting(true);
     setSubmitted(false);
+    setGithubIssue(null);
+    setGithubFallbackUrl('');
+    const payload = {
+      type: isRecommendation ? 'RECOMMENDATION' : 'BUG',
+      module: moduleName,
+      severity,
+      category,
+      description: description.trim(),
+      contact: contact.trim(),
+      appVersion: `POD.VER.${APP_RELEASE_VERSION}`,
+      pageUrl: typeof window !== 'undefined' ? window.location.href : '',
+      website,
+    };
     try {
       const res = await submitBugReport({
         type: isRecommendation ? 'Recommendation' : 'Bug Report',
@@ -148,10 +174,38 @@ const BugReportPanel = () => {
         description,
         contact,
       });
+
+      // Instant GitHub Issues publishing (server-side token) with graceful fallback URL
+      try {
+        const ghResp = await fetch('/api/create-github-issue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const ct = ghResp.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          const ghData = await ghResp.json();
+          if (ghData?.ok && ghData?.issueUrl) {
+            setGithubIssue({ issueNumber: ghData.issueNumber, issueUrl: ghData.issueUrl });
+          } else if (ghData?.fallbackUrl) {
+            setGithubFallbackUrl(ghData.fallbackUrl);
+          }
+        }
+      } catch {
+        // Local Vite dev without serverless runtime — build client pre-filled fallback link
+        const params = new URLSearchParams({
+          title: `[${payload.type}][${payload.module}] ${payload.description.replace(/[\r\n]+/g, ' ').slice(0, 60)}`,
+          body: `**Type:** ${payload.type}\n**Module:** ${payload.module}\n**App Version:** \`${payload.appVersion}\`\n\n${payload.description}`,
+          labels: payload.type === 'BUG' ? 'bug' : 'enhancement',
+        });
+        setGithubFallbackUrl(`https://github.com/operations-daily/project-operations-daily/issues/new?${params.toString()}`);
+      }
+
       if (res?.ok) {
         setSubmitted(true);
         setDescription('');
         setContact('');
+        setWebsite('');
         setModuleName(BUG_MODULES[0]);
         setSeverity('Medium');
         setCategory(RECOMMENDATION_CATEGORIES[0]);
@@ -261,19 +315,34 @@ const BugReportPanel = () => {
           />
         </label>
 
+        {/* Visually hidden honeypot field for spam protection */}
+        <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+          <label>
+            Website
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </label>
+        </div>
+
         {validationError && (
           <div className="bug-report-error" role="alert">{validationError}</div>
         )}
 
-        <div className="bug-report-actions">
+        <div className="bug-report-actions" style={{ flexWrap: 'wrap', gap: '10px' }}>
           <button
             type="button"
             disabled={isSubmitting}
             onClick={handleSubmit}
-            className="pill-button"
+            className="retro-btn retro-btn--primary"
             style={{
               fontSize: '0.82rem',
-              padding: '8px 28px',
+              padding: '8px 24px',
               opacity: isSubmitting ? 0.65 : 1,
               cursor: isSubmitting ? 'wait' : 'pointer',
             }}
@@ -290,6 +359,28 @@ const BugReportPanel = () => {
                 ? '✔ RECOMMENDATION LOGGED. THANK YOU!'
                 : '✔ BUG REPORT LOGGED. THANK YOU!'}
             </span>
+          )}
+          {githubIssue?.issueUrl && (
+            <a
+              href={githubIssue.issueUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="retro-btn retro-btn--sm"
+              style={{ textDecoration: 'none' }}
+            >
+              VIEW GITHUB ISSUE #{githubIssue.issueNumber} →
+            </a>
+          )}
+          {!githubIssue?.issueUrl && githubFallbackUrl && (
+            <a
+              href={githubFallbackUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="retro-btn retro-btn--sm"
+              style={{ textDecoration: 'none' }}
+            >
+              OPEN PRE-FILLED GITHUB ISSUE →
+            </a>
           )}
         </div>
       </div>
@@ -501,15 +592,89 @@ const ReviewPanel = () => {
 };
 
 /* ─────────────────────────────────────────────────
-   SettingsPage — 5 cards: ACCOUNT · THEME · NUMBER DISPLAY · REVIEW · REFERENCES
+   AboutIcon & AboutPanel — Designated Version, Release Notes & Platform Overview
 ───────────────────────────────────────────────── */
-const SETTINGS_SECTIONS = ['account', 'theme', 'number-display', 'review', 'references'];
+const AboutIcon = () => (
+  <svg
+    viewBox="0 0 120 120"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className="settings-number-icon"
+    aria-hidden="true"
+  >
+    <circle cx="60" cy="60" r="42" stroke="currentColor" strokeWidth="6" />
+    <circle cx="60" cy="39" r="5" fill="currentColor" />
+    <line x1="60" y1="53" x2="60" y2="85" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+    <line x1="49" y1="85" x2="71" y2="85" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+  </svg>
+);
+
+const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
+  <RetroWindow
+    title="ABOUT OPERATIONS DAILY"
+    autoHeight
+    rightSlot={
+      <RetroChip as="span" active>
+        POD.VER.{APP_RELEASE_VERSION}
+      </RetroChip>
+    }
+    style={{ maxWidth: '1040px', width: '100%' }}
+    bodyStyle={{ gap: '20px' }}
+  >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.14em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
+        CURRENT RELEASE
+      </div>
+      <h2 style={{ margin: 0, fontSize: 'clamp(1.05rem, 1.8vw, 1.32rem)', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '0.06em' }}>
+        {CURRENT_RELEASE?.title}
+      </h2>
+      <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.55, color: 'var(--text-dim)' }}>
+        {CURRENT_RELEASE?.summary}
+      </p>
+    </div>
+
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
+      <RetroMetricCard label={`${QUIZ_COURSES.length} COURSES`} value="OR I · II · OM · ERGO" subtext="Full curriculum coverage" />
+      <RetroMetricCard label={`${ORDERED_SOLVER_TYPES.length} SOLVERS`} value={String(ORDERED_SOLVER_TYPES.length)} subtext="Step-by-step engines" onClick={() => onRouteNavigate('/solver')} />
+      <RetroMetricCard label={`${VALID_VISUAL_MODULES.size} VISUALS`} value={String(VALID_VISUAL_MODULES.size)} subtext="Interactive SVG studio" onClick={() => onRouteNavigate('/visuals')} />
+      <RetroMetricCard label={`${ALL_CHALLENGE_TRACKS.length} CHALLENGES`} value={String(ALL_CHALLENGE_TRACKS.length)} subtext="Seeded daily tracks" onClick={() => onRouteNavigate('/challenge')} />
+      <RetroMetricCard label="BUILT-IN QUIZZER" value="1–200" subtext="Up to 12h timer & export" onClick={() => onRouteNavigate('/quizzer')} />
+    </div>
+
+    {Array.isArray(CURRENT_RELEASE?.highlights) && CURRENT_RELEASE.highlights.length > 0 && (
+      <div className="solver-card-subtle" style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--neon)' }}>
+          RELEASE HIGHLIGHTS
+        </div>
+        <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.86rem', lineHeight: 1.55, color: 'var(--text-main)' }}>
+          {CURRENT_RELEASE.highlights.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', paddingTop: '6px' }}>
+      <RetroButton variant="secondary" onClick={() => onNavigate('references')}>
+        OPEN REFERENCES →
+      </RetroButton>
+      <RetroButton variant="primary" onClick={() => onNavigate('review')}>
+        BUG REPORT &amp; RECOMMENDATIONS →
+      </RetroButton>
+    </div>
+  </RetroWindow>
+);
+
+/* ─────────────────────────────────────────────────
+   SettingsPage — 6 cards (3×2): ACCOUNT · THEME · NUMBER DISPLAY · REVIEW · REFERENCES · ABOUT
+───────────────────────────────────────────────── */
+const SETTINGS_SECTIONS = ['account', 'theme', 'number-display', 'review', 'references', 'about'];
 
 const SettingsPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { section } = useParams();
-  const view = SETTINGS_SECTIONS.includes(section) ? section : null; // null | 'account' | 'theme' | 'number-display' | 'review' | 'references'
+  const view = SETTINGS_SECTIONS.includes(section) ? section : null; // null | 'account' | 'theme' | 'number-display' | 'review' | 'references' | 'about'
   const setView = (next) => navigate(next ? `/settings/${next}` : '/settings');
   const legacyView = location.state?.initialView;
 
@@ -530,16 +695,10 @@ const SettingsPage = () => {
         backTo={view ? () => setView(null) : '/'}
         label={view ? 'RETURN TO SETTINGS' : 'RETURN TO MAIN SYSTEM'}
       />
-      <div
-        className="settings-version-banner"
-        aria-label={`Operations Daily POD.VER.${APP_RELEASE_VERSION}`}
-      >
-        POD.VER.{APP_RELEASE_VERSION}
-      </div>
 
       <div className="settings-stage">
         {!view ? (
-          /* Settings Selection — 5 cards in a row */
+          /* Settings Selection — balanced 3×2 grid */
           <div className="settings-grid">
             <Window
               title="ACCOUNT"
@@ -571,15 +730,28 @@ const SettingsPage = () => {
               onClick={() => setView('references')}
               altText="Additional References"
             />
+            <Window
+              title="ABOUT"
+              svgIcon={<AboutIcon />}
+              onClick={() => setView('about')}
+              altText="About Operations Daily"
+            />
           </div>
         ) : view === 'account' ? (
-          <AuthModal onClose={() => setView(null)} />
+          <div className="account-backup-grid">
+            <AuthModal onClose={() => setView(null)} />
+            <div className="account-backup-right-slot">
+              <LocalBackupPanel />
+            </div>
+          </div>
         ) : view === 'theme' ? (
           <ThemePanel />
         ) : view === 'number-display' ? (
           <NumberDisplayPanel />
         ) : view === 'references' ? (
           <ReferencesPanel />
+        ) : view === 'about' ? (
+          <AboutPanel onNavigate={setView} onRouteNavigate={(route) => navigate(route)} />
         ) : (
           /* Review = Feedback QR + 5-Star Rating matching Feedback Form.png */
           <ReviewPanel />

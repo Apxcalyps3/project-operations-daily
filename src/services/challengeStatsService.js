@@ -59,7 +59,7 @@ function formatShortDateLabel(dateKey) {
 }
 
 /**
- * Computes rich personal Daily Challenge stats across all 14 tracks,
+ * Computes rich personal Daily Challenge stats across all challenge tracks,
  * matching the server-side Postgres trigger `public.recompute_leaderboard_stats`.
  */
 export function computeDetailedChallengeStats(solvedByTrack = {}, todayKey = getLocalTodayKey()) {
@@ -73,9 +73,10 @@ export function computeDetailedChallengeStats(solvedByTrack = {}, todayKey = get
   let weeklyLiveSolves = 0;
   let lastActiveDateKey = null;
 
-  const courseLiveSolves = { OR1: 0, OR2: 0, OM: 0 };
-  const courseArchiveSolves = { OR1: 0, OR2: 0, OM: 0 };
-  const courseTodayCount = { OR1: 0, OR2: 0, OM: 0 };
+  const courseKeys = Object.keys(COURSE_TRACKS);
+  const courseLiveSolves = Object.fromEntries(courseKeys.map((k) => [k, 0]));
+  const courseArchiveSolves = Object.fromEntries(courseKeys.map((k) => [k, 0]));
+  const courseTodayCount = Object.fromEntries(courseKeys.map((k) => [k, 0]));
 
   const activityByDate = new Map();
   const byTrack = {};

@@ -984,3 +984,129 @@ export const TpmOeeIcon = ({ className = 'w-full h-full' }) => (
     <path d="M52 38 H64 M86 68 H98 M122 68 H134" stroke="currentColor" strokeWidth="2.8" opacity="0.7" />
   </svg>
 );
+
+// ERGO — Physical Ergonomics Icon (Lifting posture + load box + NIOSH gauge)
+export const PhysicalErgoIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <circle cx="80" cy="40" r="14" stroke="currentColor" strokeWidth="5" fill="currentColor" fillOpacity="0.18" />
+    <path d="M80 54 L76 106 L52 152 M76 106 L104 148 M78 72 L116 96" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="114" y="78" width="54" height="44" rx="5" stroke="currentColor" strokeWidth="5" fill="currentColor" fillOpacity="0.22" />
+    <path d="M126 100 H156" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+    <line x1="26" y1="162" x2="174" y2="162" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <path d="M114 142 L168 142" stroke="currentColor" strokeWidth="3.5" strokeDasharray="6 4" />
+  </svg>
+);
+
+// ERGO — Cognitive Ergonomics Icon (Brain/decision target + Fitts crosshair)
+export const CognitiveErgoIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <circle cx="100" cy="100" r="64" stroke="currentColor" strokeWidth="5" fill="currentColor" fillOpacity="0.1" />
+    <circle cx="100" cy="100" r="38" stroke="currentColor" strokeWidth="4.5" strokeDasharray="8 6" />
+    <circle cx="100" cy="100" r="12" fill="currentColor" />
+    <line x1="100" y1="22" x2="100" y2="56" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <line x1="100" y1="144" x2="100" y2="178" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <line x1="22" y1="100" x2="56" y2="100" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <line x1="144" y1="100" x2="178" y2="100" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+  </svg>
+);
+
+// ERGO — Motion Study Icon (Two-handed synchronized timeline bars)
+export const MotionStudyIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <line x1="100" y1="26" x2="100" y2="174" stroke="currentColor" strokeWidth="4" strokeDasharray="6 6" />
+    <rect x="26" y="38" width="60" height="24" rx="5" fill="currentColor" fillOpacity="0.4" stroke="currentColor" strokeWidth="4" />
+    <rect x="114" y="38" width="44" height="24" rx="5" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="4" />
+    <rect x="44" y="80" width="42" height="24" rx="5" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="4" />
+    <rect x="114" y="80" width="60" height="24" rx="5" fill="currentColor" fillOpacity="0.45" stroke="currentColor" strokeWidth="4" />
+    <rect x="26" y="122" width="60" height="24" rx="5" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="4" />
+    <rect x="114" y="122" width="52" height="24" rx="5" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="4" />
+    <text x="56" y="174" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="18">L</text>
+    <text x="144" y="174" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="18">R</text>
+  </svg>
+);
+
+// ERGO — Time Study & Work Measurement Icon (Stopwatch + learning curve)
+export const TimeStudyIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <rect x="82" y="20" width="36" height="14" rx="4" fill="currentColor" />
+    <line x1="100" y1="34" x2="100" y2="48" stroke="currentColor" strokeWidth="6" />
+    <path d="M148 56 L160 44" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="100" cy="112" r="62" stroke="currentColor" strokeWidth="6" fill="currentColor" fillOpacity="0.12" />
+    <line x1="100" y1="112" x2="100" y2="70" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+    <line x1="100" y1="112" x2="132" y2="128" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <circle cx="100" cy="112" r="6" fill="currentColor" />
+  </svg>
+);
+
+// ERGO Visual — NIOSH Lifting Risk Multiplier Bars
+export const NioshVizIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <line x1="22" y1="158" x2="178" y2="158" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <line x1="22" y1="68" x2="178" y2="68" stroke="currentColor" strokeWidth="2.8" strokeDasharray="6 4" opacity="0.7" />
+    {[
+      { x: 28, h: 72 },
+      { x: 54, h: 86 },
+      { x: 80, h: 78 },
+      { x: 106, h: 64 },
+      { x: 132, h: 52 },
+      { x: 158, h: 82 },
+    ].map((b) => (
+      <rect key={b.x} x={b.x} y={158 - b.h} width="18" height={b.h} rx="3" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="3.5" />
+    ))}
+    <text x="100" y="50" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="20">RWL / LI</text>
+  </svg>
+);
+
+// ERGO Visual — Fitts & Hick Log Response Curve
+export const CognitiveCurveVizIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <line x1="30" y1="162" x2="176" y2="162" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <line x1="30" y1="34" x2="30" y2="162" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <path d="M36 154 C54 114, 96 72, 170 50" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" />
+    <circle cx="110" cy="84" r="9" fill="currentColor" />
+    <line x1="110" y1="84" x2="110" y2="162" stroke="currentColor" strokeWidth="2.8" strokeDasharray="5 5" />
+  </svg>
+);
+
+// ERGO Visual — Wright's Learning Curve & Motion Balance
+export const WorkCurveVizIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <line x1="30" y1="162" x2="176" y2="162" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <line x1="30" y1="34" x2="30" y2="162" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <path d="M38 42 C58 106, 98 136, 170 148" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" />
+    <path d="M38 66 C64 116, 108 144, 170 153" stroke="currentColor" strokeWidth="3.5" strokeDasharray="7 5" opacity="0.7" />
+    <circle cx="96" cy="118" r="8" fill="currentColor" />
+  </svg>
+);
+
+// ERGO Solver — Environmental Ergonomics & BOSH / ISO
+export const BoshEnvIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <path d="M100 26 L160 50 V98 C160 134 134 162 100 176 C66 162 40 134 40 98 V50 Z" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" />
+    <path d="M62 102 H80 L90 76 L106 126 L118 96 H138" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+// ERGO Visual — NASA-TLX Workload & Anthropometry
+export const NasaTlxVizIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <line x1="30" y1="158" x2="174" y2="158" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <rect x="42" y="74" width="22" height="84" rx="4" stroke="currentColor" strokeWidth="4.5" />
+    <rect x="74" y="106" width="22" height="52" rx="4" stroke="currentColor" strokeWidth="4.5" />
+    <rect x="106" y="54" width="22" height="104" rx="4" stroke="currentColor" strokeWidth="4.5" />
+    <rect x="138" y="88" width="22" height="70" rx="4" stroke="currentColor" strokeWidth="4.5" />
+    <text x="100" y="38" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="18">TLX</text>
+  </svg>
+);
+
+// ERGO Visual — BOSH / ISO Noise & WBGT
+export const BoshEnvVizIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <line x1="30" y1="158" x2="174" y2="158" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <line x1="30" y1="86" x2="174" y2="86" stroke="currentColor" strokeWidth="3.5" strokeDasharray="8 6" />
+    <rect x="46" y="64" width="28" height="94" rx="4" stroke="currentColor" strokeWidth="4.5" />
+    <rect x="88" y="96" width="28" height="62" rx="4" stroke="currentColor" strokeWidth="4.5" />
+    <rect x="130" y="116" width="28" height="42" rx="4" stroke="currentColor" strokeWidth="4.5" />
+    <text x="100" y="42" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="18">dB / WBGT</text>
+  </svg>
+);

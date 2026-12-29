@@ -69,11 +69,6 @@ const VisualEditorLayout = ({
                           </option>
                         ))}
                       </select>
-                      <span className="visual-select-caret" aria-hidden="true">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                      </span>
                     </div>
                   </label>
                 )}

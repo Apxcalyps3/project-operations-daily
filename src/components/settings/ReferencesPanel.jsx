@@ -62,7 +62,7 @@ const ReferencesPanel = () => {
       >
         <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.5, color: 'var(--text-dim)' }}>
           Curated textbooks, softwares &amp; webapps, and open academic documentation supporting Operations
-          Research (OR I &amp; OR II) and Operations Management (OM).
+          Research (OR I &amp; OR II), Operations Management (OM), and Ergonomics &amp; Motion Study (ERGO).
         </p>
 
         {/* Filter Controls */}

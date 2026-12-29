@@ -22,6 +22,11 @@ const TreePdpcVisual = lazy(() => import('../../components/visual/modules/TreePd
 const MatrixPrioritizationVisual = lazy(() => import('../../components/visual/modules/MatrixPrioritizationVisual'));
 const SipocCtqVisual = lazy(() => import('../../components/visual/modules/SipocCtqVisual'));
 const TpmOeeVisual = lazy(() => import('../../components/visual/modules/TpmOeeVisual'));
+const NioshLiftingVisual = lazy(() => import('../../components/visual/modules/NioshLiftingVisual'));
+const CognitiveCurveVisual = lazy(() => import('../../components/visual/modules/CognitiveCurveVisual'));
+const WorkStudyChartVisual = lazy(() => import('../../components/visual/modules/WorkStudyChartVisual'));
+const NasaTlxVisual = lazy(() => import('../../components/visual/modules/NasaTlxVisual'));
+const BoshEnvVisual = lazy(() => import('../../components/visual/modules/BoshEnvVisual'));
 
 const MODULE_MAP = {
   'optimization-2d': Optimization2DVisual,
@@ -44,6 +49,11 @@ const MODULE_MAP = {
   'matrix-prioritization': MatrixPrioritizationVisual,
   'sipoc-ctq': SipocCtqVisual,
   'tpm-oee': TpmOeeVisual,
+  'niosh-lifting': NioshLiftingVisual,
+  'cognitive-curve': CognitiveCurveVisual,
+  'work-study-chart': WorkStudyChartVisual,
+  'nasa-tlx': NasaTlxVisual,
+  'bosh-env': BoshEnvVisual,
 };
 
 const VisualWorkspacePage = () => {

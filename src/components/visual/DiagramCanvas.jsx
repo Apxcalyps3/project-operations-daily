@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   exportDiagramSVG,
@@ -7,7 +7,10 @@ import {
   parseImportedVisualJSON,
 } from '../../services/exportService';
 import { saveVisualRecord } from '../../services/api';
+import { checkMatchesCurrentDailyVisualConfig } from '../../services/visual/visualDailyLockout';
 import MathText from '../common/MathText';
+import ShareModal from '../share/ShareModal';
+import { RetroButton } from '../common/ui';
 
 /**
  * DiagramCanvas
@@ -34,6 +37,7 @@ const DiagramCanvas = ({
   showGrid: externalShowGrid = null,
   onToggleGrid = null,
   extraToolbar = null,
+  verifiedArchiveDateKey = null,
   children, // render function ({ showGrid, zoom, pan, svgRef, resetView }) or ReactNode
 }) => {
   const svgRef = useRef(null);
@@ -45,6 +49,16 @@ const DiagramCanvas = ({
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [routeArchiveKey, setRouteArchiveKey] = useState(
+    () => location.state?.verifiedArchiveDateKey || null
+  );
+  useEffect(() => {
+    if (location.state?.verifiedArchiveDateKey) {
+      setRouteArchiveKey(location.state.verifiedArchiveDateKey);
+    }
+  }, [location.state?.verifiedArchiveDateKey]);
+  const activeArchiveKey = verifiedArchiveDateKey || routeArchiveKey || null;
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -58,9 +72,19 @@ const DiagramCanvas = ({
   const [saveFeedback, setSaveFeedback] = useState(''); // '' | 'saved' | 'exists'
   const [loadedBanner, setLoadedBanner] = useState('');
   const [viewportWidth, setViewportWidth] = useState(720);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const showGrid = externalShowGrid !== null ? externalShowGrid : internalShowGrid;
-  const isLocked = statusBadge === 'DAILY CHALLENGE LOCKED';
+  const dailyLockout = useMemo(
+    () =>
+      checkMatchesCurrentDailyVisualConfig(moduleId, configData, {
+        verifiedArchiveDateKey: activeArchiveKey,
+      }),
+    [moduleId, configData, activeArchiveKey]
+  );
+  const isLocked = statusBadge === 'DAILY CHALLENGE LOCKED' || Boolean(dailyLockout?.isMatch);
+  const effectiveStatusBadge = isLocked ? 'DAILY CHALLENGE LOCKED' : statusBadge;
+  const effectiveStatusVariant = isLocked ? 'error' : statusVariant;
 
   useEffect(() => {
     const el = viewportRef.current;
@@ -188,7 +212,7 @@ const DiagramCanvas = ({
   };
 
   const handleExportPNG = async () => {
-    if (!svgRef.current || isExportingPng) return;
+    if (isLocked || !svgRef.current || isExportingPng) return;
     setIsExportingPng(true);
     try {
       const ok = await exportDiagramPNG(svgRef.current, exportPrefix, 2);
@@ -244,7 +268,7 @@ const DiagramCanvas = ({
       border: 'var(--badge-border)',
       text: 'var(--badge-text)',
     },
-  }[statusVariant] || {
+  }[effectiveStatusVariant] || {
     bg: 'var(--badge-bg)',
     border: 'var(--badge-border)',
     text: 'var(--badge-text)',
@@ -264,7 +288,7 @@ const DiagramCanvas = ({
             <MathText text={title} />
           </div>
         </div>
-        {statusBadge && (
+        {effectiveStatusBadge && (
           <span
             style={{
               fontSize: '0.72rem',
@@ -278,7 +302,7 @@ const DiagramCanvas = ({
               whiteSpace: 'nowrap',
             }}
           >
-            <MathText text={statusBadge} />
+            <MathText text={effectiveStatusBadge} />
           </span>
         )}
       </div>
@@ -341,6 +365,20 @@ const DiagramCanvas = ({
           {moduleId && configData && (
             <button
               type="button"
+              className="viz-toolbar-btn"
+              onClick={() => {
+                if (isLocked) return;
+                setShareOpen(true);
+              }}
+              disabled={isLocked}
+              title={isLocked ? 'Sharing disabled while Daily Challenge is active' : 'Share this visual diagram'}
+            >
+              SHARE ↗
+            </button>
+          )}
+          {moduleId && configData && (
+            <button
+              type="button"
               className={`viz-toolbar-btn ${saveFeedback ? 'is-active' : ''}`}
               onClick={handleManualSave}
               disabled={isLocked}
@@ -376,11 +414,13 @@ const DiagramCanvas = ({
             <button
               type="button"
               className="viz-toolbar-btn"
+              disabled={isLocked}
               onClick={() => {
+                if (isLocked) return;
                 exportVisualConfigJSON(moduleId, configData, exportPrefix);
                 recordVisualSnapshot('EXPORT_JSON');
               }}
-              title="Export Visuals JSON Config"
+              title={isLocked ? 'Export disabled while Daily Challenge is active' : 'Export Visuals JSON Config'}
             >
               JSON ⤓
             </button>
@@ -388,12 +428,14 @@ const DiagramCanvas = ({
           <button
             type="button"
             className="viz-toolbar-btn"
+            disabled={isLocked}
             onClick={() => {
+              if (isLocked) return;
               if (exportDiagramSVG(svgRef.current, exportPrefix)) {
                 recordVisualSnapshot('EXPORT_SVG');
               }
             }}
-            title="Export Theme-Resolved SVG"
+            title={isLocked ? 'Export disabled while Daily Challenge is active' : 'Export Theme-Resolved SVG'}
           >
             SVG ⤓
           </button>
@@ -401,8 +443,8 @@ const DiagramCanvas = ({
             type="button"
             className="viz-toolbar-btn"
             onClick={handleExportPNG}
-            disabled={isExportingPng}
-            title="Export 2x High-DPI PNG"
+            disabled={isLocked || isExportingPng}
+            title={isLocked ? 'Export disabled while Daily Challenge is active' : 'Export 2x High-DPI PNG'}
           >
             {isExportingPng ? 'PNG...' : 'PNG ⤓'}
           </button>
@@ -436,54 +478,77 @@ const DiagramCanvas = ({
         </div>
       )}
 
-      {/* SVG Viewport */}
-      <div
-        ref={viewportRef}
-        className="viz-svg-viewport"
-        style={{ cursor: disablePan ? 'default' : isPanning ? 'grabbing' : 'grab' }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-      >
-        <svg
-          ref={svgRef}
-          className="viz-svg-root"
-          viewBox={`${vbX.toFixed(2)} ${vbY.toFixed(2)} ${vbWidth.toFixed(2)} ${vbHeight.toFixed(2)}`}
-          preserveAspectRatio="xMidYMid meet"
-        >
-          {typeof children === 'function'
-            ? children({ showGrid, zoom, pan, resetView })
-            : children}
-        </svg>
-
-        {tooltip && (
-          <div
-            className="viz-tooltip"
-            style={{
-              left: `${Math.min(
-                Math.max(tooltip.x + 14, 8),
-                Math.max(8, viewportWidth - 220)
-              )}px`,
-              top: `${Math.max(tooltip.y - 14, 8)}px`,
-            }}
-          >
-            {tooltip.title && (
-              <div style={{ fontWeight: 800, color: 'var(--text-main)', marginBottom: '3px' }}>
-                <MathText text={tooltip.title} />
-              </div>
-            )}
-            {(tooltip.lines || []).map((line, i) => (
-              <div key={i} style={{ color: 'var(--text-dim)' }}>
-                <MathText text={line} />
-              </div>
-            ))}
+      {/* SVG Viewport or Daily Challenge Integrity Lockout Mask */}
+      {isLocked ? (
+        <div className="viz-daily-lockout-overlay" role="alert">
+          <div className="viz-daily-lockout-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              <circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none" />
+            </svg>
           </div>
-        )}
-      </div>
+          <h3 className="viz-daily-lockout-title">CHALLENGE INTEGRITY LOCKOUT</h3>
+          <span className="viz-daily-lockout-track">
+            {dailyLockout?.track || 'ACTIVE DAILY CHALLENGE'}
+          </span>
+          <p className="viz-daily-lockout-copy">
+            {dailyLockout?.message ||
+              "These parameters match today's active Daily Challenge. The diagram, computed KPIs, Save, Export, and Share are locked until you modify the inputs."}
+          </p>
+          <RetroButton variant="primary" onClick={() => navigate('/challenge')}>
+            GO TO DAILY CHALLENGE →
+          </RetroButton>
+        </div>
+      ) : (
+        <div
+          ref={viewportRef}
+          className="viz-svg-viewport"
+          style={{ cursor: disablePan ? 'default' : isPanning ? 'grabbing' : 'grab' }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+        >
+          <svg
+            ref={svgRef}
+            className="viz-svg-root"
+            viewBox={`${vbX.toFixed(2)} ${vbY.toFixed(2)} ${vbWidth.toFixed(2)} ${vbHeight.toFixed(2)}`}
+            preserveAspectRatio="xMidYMid meet"
+          >
+            {typeof children === 'function'
+              ? children({ showGrid, zoom, pan, resetView })
+              : children}
+          </svg>
 
-      {/* Metrics Strip */}
-      {metrics.length > 0 && (
+          {tooltip && (
+            <div
+              className="viz-tooltip"
+              style={{
+                left: `${Math.min(
+                  Math.max(tooltip.x + 14, 8),
+                  Math.max(8, viewportWidth - 220)
+                )}px`,
+                top: `${Math.max(tooltip.y - 14, 8)}px`,
+              }}
+            >
+              {tooltip.title && (
+                <div style={{ fontWeight: 800, color: 'var(--text-main)', marginBottom: '3px' }}>
+                  <MathText text={tooltip.title} />
+                </div>
+              )}
+              {(tooltip.lines || []).map((line, i) => (
+                <div key={i} style={{ color: 'var(--text-dim)' }}>
+                  <MathText text={line} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Metrics Strip (hidden when locked so zero computed values leak) */}
+      {!isLocked && metrics.length > 0 && (
         <div className="viz-metrics-strip">
           {metrics.map((m, idx) => (
             <div key={idx} className="viz-metric-pill">
@@ -499,7 +564,7 @@ const DiagramCanvas = ({
       )}
 
       {/* Legend */}
-      {showLegend && legendItems.length > 0 && (
+      {!isLocked && showLegend && legendItems.length > 0 && (
         <div className="viz-legend">
           {legendItems.map((item, idx) => (
             <div key={idx} className="viz-legend-item">
@@ -519,6 +584,14 @@ const DiagramCanvas = ({
             </div>
           ))}
         </div>
+      )}
+      {moduleId && configData && (
+        <ShareModal
+          isOpen={shareOpen}
+          onClose={() => setShareOpen(false)}
+          kind="VISUAL"
+          sourceData={{ moduleId, config: configData, title }}
+        />
       )}
     </div>
   );

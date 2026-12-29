@@ -1,12 +1,18 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 
 import HomePage from './pages/HomePage';
 import Header from './components/layout/Header';
 import TopSettingsButton from './components/layout/TopSettingsButton';
+import TopAchievementsButton from './components/layout/TopAchievementsButton';
 import NotificationBell from './components/layout/NotificationBell';
 import TutorialButton from './components/layout/TutorialButton';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
+import ActiveQuizBanner from './components/quiz/ActiveQuizBanner';
+import SolverLockedModal from './components/quiz/SolverLockedModal';
+import { getActiveOngoingQuiz, ACTIVE_QUIZ_EVENT } from './services/quiz/quizSessionStore';
+import AchievementToast from './components/achievements/AchievementToast';
+import { runRetroactiveBackfill } from './services/achievements/achievementEngine';
 
 import retroGridBg from './assets/icons/icon-bg.svg';
 import { ThemeProvider } from './context/ThemeContext';
@@ -38,11 +44,19 @@ const ForecastingSolverPage = lazy(() => import('./pages/om/ForecastingSolverPag
 const CostBenefitSolverPage = lazy(() => import('./pages/om/CostBenefitSolverPage'));
 const LeanQualitySolverPage = lazy(() => import('./pages/om/LeanQualitySolverPage'));
 const SixSigmaSolverPage = lazy(() => import('./pages/om/SixSigmaSolverPage'));
+const PhysicalErgoSolverPage = lazy(() => import('./pages/ergo/PhysicalErgoSolverPage'));
+const CognitiveErgoSolverPage = lazy(() => import('./pages/ergo/CognitiveErgoSolverPage'));
+const MotionStudySolverPage = lazy(() => import('./pages/ergo/MotionStudySolverPage'));
+const TimeStudySolverPage = lazy(() => import('./pages/ergo/TimeStudySolverPage'));
+const BoshEnvSolverPage = lazy(() => import('./pages/ergo/BoshEnvSolverPage'));
 const DailyChallengePage = lazy(() => import('./pages/DailyChallengePage'));
+const QuizzerPage = lazy(() => import('./pages/QuizzerPage'));
 const HistoryPage = lazy(() => import('./pages/HistoryPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const VisualHubPage = lazy(() => import('./pages/visual/VisualHubPage'));
 const VisualWorkspacePage = lazy(() => import('./pages/visual/VisualWorkspacePage'));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
+const ShareLandingPage = lazy(() => import('./pages/ShareLandingPage'));
 
 const RouteLoadingFallback = () => (
   <div
@@ -89,7 +103,44 @@ const VisualLegacyRedirect = () => {
   return <Navigate to={`/visuals/${module}`} state={location.state} replace />;
 };
 
+const SolverRouteLockGuard = () => {
+  const location = useLocation();
+  const [ongoingQuiz, setOngoingQuiz] = useState(() => getActiveOngoingQuiz());
+
+  useEffect(() => {
+    const sync = () => setOngoingQuiz(getActiveOngoingQuiz());
+    sync();
+    window.addEventListener(ACTIVE_QUIZ_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(ACTIVE_QUIZ_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const normalizedPath = location.pathname.replace(/\/+$/, '');
+  const isSolverDetailRoute =
+    normalizedPath.startsWith('/solver/') &&
+    !['/solver/or-1', '/solver/or-2', '/solver/om', '/solver/ergo', '/solver/special'].includes(
+      normalizedPath
+    );
+  const isVisualDetailRoute = /^\/visuals?\/.+/.test(normalizedPath);
+
+  if (!ongoingQuiz) return null;
+  if (isSolverDetailRoute) {
+    return <SolverLockedModal open blocking mode="solver" ongoingQuiz={ongoingQuiz} />;
+  }
+  if (isVisualDetailRoute) {
+    return <SolverLockedModal open blocking mode="visual" ongoingQuiz={ongoingQuiz} />;
+  }
+  return null;
+};
+
 function App() {
+  useEffect(() => {
+    runRetroactiveBackfill();
+  }, []);
+
   return (
     <ThemeProvider>
       <NumberFormatProvider>
@@ -97,9 +148,11 @@ function App() {
           <Router>
             <div className="top-right-actions">
               <TutorialButton />
+              <TopAchievementsButton />
               <NotificationBell />
               <TopSettingsButton />
             </div>
+            <AchievementToast />
             {/* Retro Perspective Grid Background Image */}
             <div className="perspective-grid-bg">
               <img
@@ -114,6 +167,12 @@ function App() {
             <div className="page-shell">
               {/* Global Header with Logo, Subtitle, and Version */}
               <Header />
+
+              {/* Active Ongoing Quiz Warning Banner on Solver & Visuals routes */}
+              <ActiveQuizBanner />
+
+              {/* Blocking Modal if user tries to open any /solver/* route directly during an ongoing quiz */}
+              <SolverRouteLockGuard />
 
               {/* Routes — following Flowchart */}
               <GlobalErrorBoundary>
@@ -151,11 +210,18 @@ function App() {
                     <Route path="/solver/om/cost-benefit" element={<CostBenefitSolverPage />} />
                     <Route path="/solver/om/lean-quality" element={<LeanQualitySolverPage />} />
                     <Route path="/solver/om/six-sigma" element={<SixSigmaSolverPage />} />
+                    <Route path="/solver/ergo" element={<Navigate to="/solver" state={{ initialCourse: 'ERGO' }} replace />} />
+                    <Route path="/solver/ergo/physical" element={<PhysicalErgoSolverPage />} />
+                    <Route path="/solver/ergo/cognitive" element={<CognitiveErgoSolverPage />} />
+                    <Route path="/solver/ergo/motion-study" element={<MotionStudySolverPage />} />
+                    <Route path="/solver/ergo/time-study" element={<TimeStudySolverPage />} />
+              <Route path="/solver/ergo/bosh-env" element={<BoshEnvSolverPage />} />
                     <Route path="/challenge" element={<DailyChallengePage />} />
                     <Route path="/challenge/stats" element={<DailyChallengePage initialTab="stats" />} />
               <Route path="/challenge/:track" element={<DailyChallengePage />} />
                     <Route path="/challenge/leaderboard" element={<DailyChallengePage initialTab="leaderboard" />} />
                     <Route path="/daily" element={<Navigate to="/challenge" replace />} />
+                    <Route path="/quizzer" element={<QuizzerPage />} />
                     <Route path="/history/:section?" element={<HistoryPage />} />
                     <Route path="/settings/acc" element={<Navigate to="/settings/account" replace />} />
               <Route path="/settings/:section?" element={<SettingsPage />} />
@@ -163,6 +229,9 @@ function App() {
                     <Route path="/visuals/:module" element={<VisualWorkspacePage />} />
                     <Route path="/visual" element={<Navigate to="/visuals" replace />} />
                     <Route path="/visual/:module" element={<VisualLegacyRedirect />} />
+                    <Route path="/achievements" element={<AchievementsPage />} />
+                    <Route path="/share/inline/:encoded" element={<ShareLandingPage inline />} />
+                    <Route path="/share/:code" element={<ShareLandingPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </Suspense>

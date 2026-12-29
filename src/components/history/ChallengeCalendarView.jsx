@@ -4,10 +4,13 @@ import ChallengeDetailModal from './ChallengeDetailModal';
 import StreakBanner from '../challenge/StreakBanner';
 import CourseFilterBar, { useCourseFilter } from '../common/CourseFilterBar';
 
+import { computeAllChallengeStreaks, COURSE_TRACKS } from '../../services/streakService';
+
 const CHALLENGE_HISTORY_COURSE_OPTIONS = [
-  { id: 'OR1', label: 'OR I (4)' },
-  { id: 'OR2', label: 'OR II (4)' },
-  { id: 'OM', label: 'OM (6)' },
+  { id: 'OR1', label: `OR I (${COURSE_TRACKS.OR1.length})` },
+  { id: 'OR2', label: `OR II (${COURSE_TRACKS.OR2.length})` },
+  { id: 'OM', label: `OM (${COURSE_TRACKS.OM.length})` },
+  { id: 'ERGO', label: `ERGO (${COURSE_TRACKS.ERGO.length})` },
 ];
 import {
   getChallengeModelForDate,
@@ -18,7 +21,6 @@ import {
   getChallengeHistory,
   fetchAllChallengeHistoryFromCloud,
 } from '../../services/api';
-import { computeAllChallengeStreaks } from '../../services/streakService';
 
 /* ─────────────────────────────────────────────────
    ChallengeCalendarView
@@ -45,6 +47,11 @@ const ChallengeCalendarView = () => {
     OM_FC: getChallengeHistory('OM_FC'),
     OM_CB: getChallengeHistory('OM_CB'),
     OM_LQ: getChallengeHistory('OM_LQ'),
+    ERGO_PE: getChallengeHistory('ERGO_PE'),
+    ERGO_CE: getChallengeHistory('ERGO_CE'),
+    ERGO_MS: getChallengeHistory('ERGO_MS'),
+    ERGO_TS: getChallengeHistory('ERGO_TS'),
+    ERGO_BE: getChallengeHistory('ERGO_BE'),
   }));
 
   useEffect(() => {
@@ -78,7 +85,9 @@ const ChallengeCalendarView = () => {
     <div className="retro-window" style={{ maxWidth: '1220px', width: '100%' }}>
       <div className="retro-window-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
         <div className="window-title" style={{ minWidth: 0, flex: '1 1 auto' }}>
-          {course === 'OM'
+          {course === 'ERGO'
+            ? 'ERGONOMICS & MOTION STUDY CHALLENGE HISTORY'
+            : course === 'OM'
             ? 'OPERATIONS MANAGEMENT CHALLENGE HISTORY'
             : course === 'OR2'
             ? 'OPERATIONS RESEARCH II CHALLENGE HISTORY'
@@ -195,7 +204,50 @@ const ChallengeCalendarView = () => {
             justifyItems: 'center',
           }}
         >
-          {course === 'OM' ? (
+          {course === 'ERGO' ? (
+            <>
+              <CalendarSection
+                title="DAILY PHYSICAL ERGONOMICS"
+                storageKey={CHALLENGE_KEYS.ERGO_PE}
+                track="ERGO_PE"
+                solvedDates={solvedByTrack.ERGO_PE}
+                trackStreak={streaks.byTrack.ERGO_PE}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY COGNITIVE ERGONOMICS"
+                storageKey={CHALLENGE_KEYS.ERGO_CE}
+                track="ERGO_CE"
+                solvedDates={solvedByTrack.ERGO_CE}
+                trackStreak={streaks.byTrack.ERGO_CE}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY MOTION STUDY"
+                storageKey={CHALLENGE_KEYS.ERGO_MS}
+                track="ERGO_MS"
+                solvedDates={solvedByTrack.ERGO_MS}
+                trackStreak={streaks.byTrack.ERGO_MS}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY TIME STUDY"
+                storageKey={CHALLENGE_KEYS.ERGO_TS}
+                track="ERGO_TS"
+                solvedDates={solvedByTrack.ERGO_TS}
+                trackStreak={streaks.byTrack.ERGO_TS}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY BOSH & ISO"
+                storageKey={CHALLENGE_KEYS.ERGO_BE}
+                track="ERGO_BE"
+                solvedDates={solvedByTrack.ERGO_BE}
+                trackStreak={streaks.byTrack.ERGO_BE}
+                onInspectChallenge={handleInspectChallenge}
+              />
+            </>
+          ) : course === 'OM' ? (
             <>
               <CalendarSection
                 title="DAILY SCHEDULING THEORY"

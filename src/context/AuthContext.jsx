@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, isSupabaseConfigured, OperationType, handleSupabaseError } from '../services/supabase';
+import { fetchDirectShareInbox } from '../services/shareService';
 import {
   setActiveSessionUser,
   syncUserCloudData,
@@ -174,6 +175,7 @@ export const AuthProvider = ({ children }) => {
           syncUserCloudData(),
           fetchReminderPreferences(),
           fetchLeaderboardPreferences(),
+          fetchDirectShareInbox(),
         ]);
         if (prefs) {
           setReminderPrefs({ ...prefs, loading: false });

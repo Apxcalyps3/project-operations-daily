@@ -5,6 +5,7 @@ export const HUB_COURSE_LABELS = {
   OR1: 'OR I',
   OR2: 'OR II',
   OM: 'OM',
+  ERGO: 'ERGO',
 };
 
 const getHubSearchFields = (item) => {

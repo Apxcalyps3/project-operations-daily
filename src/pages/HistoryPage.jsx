@@ -5,20 +5,24 @@ import Navbar from '../components/layout/Navbar';
 import SolverHistoryList from '../components/history/SolverHistoryList';
 import ChallengeCalendarView from '../components/history/ChallengeCalendarView';
 import VisualsHistoryList from '../components/history/VisualsHistoryList';
+import QuizHistoryList from '../components/history/QuizHistoryList';
+import SharedInboxList from '../components/history/SharedInboxList';
 
 import iconSolverH from '../assets/icons/icon-hs.svg';
 import iconChallengeH from '../assets/icons/icon-hc.svg';
-import iconVisual from '../assets/icons/icon-visual.svg';
+import iconVisualH from '../assets/icons/icon-hv.svg';
+import iconQuizH from '../assets/icons/icon-hq.svg';
+import iconSharedH from '../assets/icons/icon-hi.svg';
 
 /* ─────────────────────────────────────────────────
    HistoryPage — Direct History Hub & Panel Orchestrator
 ───────────────────────────────────────────────── */
-const HISTORY_SECTIONS = ['solvers', 'challenges', 'visuals'];
+const HISTORY_SECTIONS = ['solvers', 'challenges', 'visuals', 'quizzes', 'shared'];
 
 const HistoryPage = () => {
   const navigate = useNavigate();
   const { section } = useParams();
-  const view = HISTORY_SECTIONS.includes(section) ? section : null; // null | 'solvers' | 'challenges' | 'visuals'
+  const view = HISTORY_SECTIONS.includes(section) ? section : null;
   const setView = (next) => navigate(next ? `/history/${next}` : '/history');
 
   if (section && !HISTORY_SECTIONS.includes(section)) {
@@ -33,8 +37,7 @@ const HistoryPage = () => {
       />
 
       {!view ? (
-        /* Selection — Solver History / Challenge History / Visuals History */
-        <div className="course-selection-grid px-4">
+        <div className="history-selection-grid px-4">
           <Window
             title="SOLVER HISTORY"
             iconSrc={iconSolverH}
@@ -51,9 +54,23 @@ const HistoryPage = () => {
           />
           <Window
             title="VISUALS HISTORY"
-            iconSrc={iconVisual}
+            iconSrc={iconVisualH}
             onClick={() => setView('visuals')}
             altText="Visuals History"
+            className="course-window-card"
+          />
+          <Window
+            title="QUIZ HISTORY"
+            iconSrc={iconQuizH}
+            onClick={() => setView('quizzes')}
+            altText="Quiz History"
+            className="course-window-card"
+          />
+          <Window
+            title="SHARED INBOX"
+            iconSrc={iconSharedH}
+            onClick={() => setView('shared')}
+            altText="Shared Inbox"
             className="course-window-card"
           />
         </div>
@@ -61,6 +78,10 @@ const HistoryPage = () => {
         <SolverHistoryList />
       ) : view === 'visuals' ? (
         <VisualsHistoryList />
+      ) : view === 'quizzes' ? (
+        <QuizHistoryList />
+      ) : view === 'shared' ? (
+        <SharedInboxList />
       ) : (
         <ChallengeCalendarView />
       )}

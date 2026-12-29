@@ -14,6 +14,7 @@ const Window = ({
   altText = 'Window Icon',
   className = '',
   comingSoon = false,
+  locked = false,
   badge = null,
 }) => {
   const handleClick = (e) => {
@@ -24,11 +25,66 @@ const Window = ({
 
   // Structured retro window card is used when title or svgIcon is provided
   const isScripted = Boolean(title || svgIcon);
-  const accessibleLabel = comingSoon ? `${title || altText} (Coming Soon)` : (title || altText);
+  const accessibleLabel = locked
+    ? `${title || altText} (Locked — Quiz in Progress)`
+    : comingSoon
+      ? `${title || altText} (Coming Soon)`
+      : (title || altText);
 
   const comingSoonOverlay = comingSoon ? (
     <div className="window-coming-soon-overlay" aria-hidden="true">
       <div className="window-coming-soon-label">COMING SOON</div>
+    </div>
+  ) : null;
+
+  const lockedOverlay = locked ? (
+    <div className="window-locked-overlay" aria-hidden="true">
+      <svg
+        className="window-locked-chains"
+        viewBox="0 0 240 180"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+      >
+        {/* Diagonal chain strand 1 (top-left to bottom-right) */}
+        <g transform="translate(120 90) rotate(34)">
+          {[-130, -104, -78, -52, -26, 0, 26, 52, 78, 104, 130].map((cx, i) =>
+            i % 2 === 0 ? (
+              <g key={`c1-${cx}`}>
+                <rect x={cx - 16} y={-7.5} width={32} height={15} rx={7.5} className="chain-link-bg" />
+                <rect x={cx - 16} y={-7.5} width={32} height={15} rx={7.5} className="chain-link" />
+              </g>
+            ) : (
+              <g key={`c1-${cx}`}>
+                <line x1={cx - 13} y1={0} x2={cx + 13} y2={0} className="chain-link-bar-bg" />
+                <line x1={cx - 13} y1={0} x2={cx + 13} y2={0} className="chain-link-bar" />
+              </g>
+            )
+          )}
+        </g>
+        {/* Diagonal chain strand 2 (top-right to bottom-left) */}
+        <g transform="translate(120 90) rotate(-34)">
+          {[-130, -104, -78, -52, -26, 0, 26, 52, 78, 104, 130].map((cx, i) =>
+            i % 2 === 0 ? (
+              <g key={`c2-${cx}`}>
+                <rect x={cx - 16} y={-7.5} width={32} height={15} rx={7.5} className="chain-link-bg" />
+                <rect x={cx - 16} y={-7.5} width={32} height={15} rx={7.5} className="chain-link" />
+              </g>
+            ) : (
+              <g key={`c2-${cx}`}>
+                <line x1={cx - 13} y1={0} x2={cx + 13} y2={0} className="chain-link-bar-bg" />
+                <line x1={cx - 13} y1={0} x2={cx + 13} y2={0} className="chain-link-bar" />
+              </g>
+            )
+          )}
+        </g>
+      </svg>
+      <div className="window-locked-padlock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          <circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
     </div>
   ) : null;
 
@@ -43,7 +99,7 @@ const Window = ({
           handleClick(e);
         }
       }}
-      className={`window-card relative cursor-pointer select-none transition-all duration-300 hover:scale-105 active:scale-95 group ${comingSoon ? 'window-card-coming-soon' : ''} ${className}`}
+      className={`window-card relative cursor-pointer select-none transition-all duration-300 hover:scale-105 active:scale-95 group ${comingSoon ? 'window-card-coming-soon' : ''} ${locked ? 'window-card-locked' : ''} ${className}`}
       aria-label={accessibleLabel}
     >
       {isScripted ? (
@@ -77,9 +133,9 @@ const Window = ({
               )}
             </div>
 
-            {comingSoonOverlay}
+            {lockedOverlay || comingSoonOverlay}
 
-            {!comingSoon && badge && (
+            {!comingSoon && !locked && badge && (
               <span className={`window-track-badge is-${badge.tone || 'active'}`}>
                 {badge.label}
               </span>
