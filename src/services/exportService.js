@@ -609,6 +609,198 @@ export function exportAhpToCSV(results, defaultPrefix = 'ahp_analysis') {
 }
 
 
+/* ── Ergonomics & Motion Study (ERGO) CSV Exports ── */
+export function exportPhysicalErgoToCSV(results, defaultPrefix = 'physical_ergonomics') {
+  const lines = [['MODE', results?.mode || '']];
+  if (results?.mode === 'NIOSH') {
+    lines.push(
+      ['UNITS', results.units],
+      ['LOAD CONSTANT (LC)', `${results.LC} ${results.massUnit}`],
+      ['ACTUAL LOAD', `${results.loadWeight} ${results.massUnit}`],
+      ['RWL', `${results.rwl} ${results.massUnit}`],
+      ['LIFTING INDEX (LI)', results.li ?? 'INF'],
+      ['RISK LEVEL', results.riskLevel],
+      [],
+      ['MULTIPLIER', 'VALUE']
+    );
+    Object.entries(results.multipliers || {}).forEach(([k, v]) => lines.push([k, v]));
+  } else if (results?.mode === 'METABOLIC') {
+    lines.push(
+      ['TASK ENERGY (kcal/min)', results.taskEnergyKcalMin],
+      ['MAX ACCEPTABLE (kcal/min)', results.maxAcceptableKcalMin],
+      ['BASAL (kcal/min)', results.basalKcalMin],
+      ['SHIFT (min)', results.shiftMinutes],
+      ['REST ALLOWANCE (%)', results.restAllowancePct],
+      ['REST / HOUR (min)', results.restMinutesPerHour],
+      ['SHIFT REST (min)', results.restMinutesPerShift],
+      ['SHIFT ACTIVE WORK (min)', results.workMinutesPerShift]
+    );
+  }
+  downloadCSV(lines, defaultPrefix);
+}
+
+export function exportCognitiveErgoToCSV(results, defaultPrefix = 'cognitive_ergonomics') {
+  const lines = [['MODE', results?.mode || '']];
+  if (results?.mode === 'FITTS') {
+    lines.push(
+      ['a (ms)', results.aMs],
+      ['b (ms/bit)', results.bMs],
+      ['DISTANCE (D)', results.distanceD],
+      ['WIDTH (W)', results.targetWidthW],
+      ['ID (bits)', results.idBits],
+      ['MT (ms)', results.mtMs],
+      ['THROUGHPUT (bits/s)', results.throughputBps]
+    );
+  } else if (results?.mode === 'HICK') {
+    lines.push(
+      ['a (ms)', results.aMs],
+      ['b (ms/bit)', results.bMs],
+      ['CHOICES (n)', results.numChoices],
+      ['ENTROPY H (bits)', results.entropyBits],
+      ['RT (ms)', results.rtMs]
+    );
+  } else if (results?.mode === 'SDT') {
+    lines.push(
+      ['HITS', results.hits],
+      ['MISSES', results.misses],
+      ['FALSE ALARMS', results.falseAlarms],
+      ['CORRECT REJECTIONS', results.correctRejections],
+      ['HIT RATE', results.hitRate],
+      ['FA RATE', results.faRate],
+      ["SENSITIVITY (d')", results.dPrime],
+      ['CRITERION (c)', results.criterionC],
+      ['BETA', results.beta],
+      ['ACCURACY (%)', results.accuracyPct],
+      ['BIAS', results.biasLabel]
+    );
+  }
+  downloadCSV(lines, defaultPrefix);
+}
+
+export function exportMotionStudyToCSV(results, defaultPrefix = 'motion_study') {
+  const lines = [['MODE', results?.mode || '']];
+  if (results?.mode === 'PMTS') {
+    lines.push(
+      ['SYSTEM', results.system],
+      ['ALLOWANCE (%)', results.allowancePct],
+      ['TOTAL TMU', results.totalTmu],
+      ['NORMAL TIME (s)', results.normalSeconds],
+      ['STANDARD TIME (s)', results.stdSeconds],
+      ['OUTPUT RATE (u/hr)', results.outputPerHour],
+      [],
+      ['#', 'CODE', 'DESCRIPTION', 'RAW VALUE', 'TMU']
+    );
+    (results.elements || []).forEach((el) => lines.push([el.idx, el.code, el.description, el.rawValue, el.tmu]));
+  } else if (results?.mode === 'TWO_HAND') {
+    lines.push(
+      ['CYCLE TIME (s)', results.cycleTime],
+      ['LEFT ACTIVE (s)', results.leftActive],
+      ['LEFT UTIL (%)', results.leftUtilPct],
+      ['RIGHT ACTIVE (s)', results.rightActive],
+      ['RIGHT UTIL (%)', results.rightUtilPct],
+      ['BALANCE EFFICIENCY (%)', results.balanceEfficiencyPct],
+      ['BALANCE DELAY (%)', results.balanceDelayPct],
+      [],
+      ['STEP', 'LEFT DESC', 'LEFT TIME (s)', 'LEFT TYPE', 'RIGHT DESC', 'RIGHT TIME (s)', 'RIGHT TYPE', 'CONTROLLING (s)']
+    );
+    (results.elements || []).forEach((el) =>
+      lines.push([el.idx, el.leftDesc, el.leftTime, el.leftType, el.rightDesc, el.rightTime, el.rightType, el.stepDur])
+    );
+  }
+  downloadCSV(lines, defaultPrefix);
+}
+
+export function exportTimeStudyToCSV(results, defaultPrefix = 'time_study') {
+  const lines = [['MODE', results?.mode || '']];
+  if (results?.mode === 'STANDARD_TIME') {
+    lines.push(
+      ['METHOD', results.allowanceMethod],
+      ['SAMPLE COUNT (n)', results.n],
+      ['OBSERVED TIME (min)', results.observedTime],
+      ['STD DEV (min)', results.stdDev],
+      ['RATING (%)', results.ratingPct],
+      ['ALLOWANCE (%)', results.allowancePct],
+      ['NORMAL TIME (min)', results.normalTime],
+      ['STANDARD TIME (min)', results.standardTime],
+      ['OUTPUT RATE (u/hr)', results.outputPerHour],
+      ['REQUIRED SAMPLE SIZE', results.requiredSampleSize]
+    );
+  } else if (results?.mode === 'WORK_SAMPLING') {
+    lines.push(
+      ['ESTIMATED p', results.pEstimate],
+      ['z VALUE', results.zValue],
+      ['MARGIN ERROR (e)', results.marginError],
+      ['REQUIRED SAMPLE SIZE', results.requiredSampleSize],
+      ['OBSERVED pHat', results.pHat ?? ''],
+      ['CI LOW', results.ciLow ?? ''],
+      ['CI HIGH', results.ciHigh ?? '']
+    );
+  } else if (results?.mode === 'LEARNING_CURVE') {
+    lines.push(
+      ['FIRST UNIT TIME', results.firstUnitTime],
+      ['LEARNING RATE (%)', results.learningRatePct],
+      ['EXPONENT (b)', results.b],
+      ['TARGET UNIT (n)', results.targetUnit],
+      ['UNIT TIME', results.unitTime],
+      ['CUMULATIVE TIME', results.cumulativeTime],
+      ['CUMULATIVE AVG / UNIT', results.cumulativeAvgTime]
+    );
+  }
+  downloadCSV(lines, defaultPrefix);
+}
+
+export function exportBoshEnvToCSV(results, defaultPrefix = 'bosh_env_ergonomics') {
+  const lines = [['MODE', results?.mode || '']];
+  if (results?.mode === 'NOISE') {
+    lines.push(
+      ['EXCHANGE RATE (dB)', results.exchangeRateDb],
+      ['CRITERION (dBA)', results.criterionDb],
+      ['TOTAL DOSE (%)', results.dosePct],
+      ['8-HR TWA (dBA)', results.twaDb],
+      ['PROTECTED TWA (dBA)', results.protectedTwa],
+      ['COMBINED SPL (dBA)', results.combinedSpl ?? ''],
+      ['STATUS', results.statusText]
+    );
+  } else if (results?.mode === 'WBGT') {
+    lines.push(
+      ['SETTING', results.setting],
+      ['METABOLIC CLASS', results.metabolicClass],
+      ['WBGT (C)', results.wbgt],
+      ['REGIMEN', results.regimen]
+    );
+  } else if (results?.mode === 'LUMEN') {
+    lines.push(
+      ['TARGET LUX', results.targetLux],
+      ['AREA (m2)', results.areaM2],
+      ['EXACT LUMINAIRES', results.exactLuminaires],
+      ['REQUIRED LUMINAIRES', results.requiredLuminaires],
+      ['ACHIEVED LUX', results.achievedLux],
+      ['POINT LUX', results.pointLux]
+    );
+  } else if (results?.mode === 'VIBRATION') {
+    lines.push(
+      ['TYPE', results.vibrationType],
+      ['RMS ACCEL (m/s2)', results.rmsAccel],
+      ['HOURS', results.exposureHours],
+      ['A(8) (m/s2)', results.a8],
+      ['EAV', results.eav],
+      ['ELV', results.elv],
+      ['STATUS', results.statusText]
+    );
+  } else if (results?.mode === 'SAFETY') {
+    lines.push(
+      ['FR (1e6)', results.fr],
+      ['SR (1e6)', results.sr],
+      ['TRIR (200k)', results.trir],
+      ['LTIR (200k)', results.ltir],
+      ['DART (200k)', results.dartRate],
+      ['MIXTURE INDEX', results.mixtureIndex],
+      ['COMPLIANT', results.chemSafe ? 'YES' : 'NO']
+    );
+  }
+  downloadCSV(lines, defaultPrefix);
+}
+
 /* ── Visual Studio SVG / PNG / JSON Diagram Exports ── */
 export {
   exportDiagramSVG,

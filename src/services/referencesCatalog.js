@@ -19,6 +19,7 @@ export const REFERENCE_COURSES = [
   { id: 'OR I', label: 'OR I' },
   { id: 'OR II', label: 'OR II' },
   { id: 'OM', label: 'OM' },
+  { id: 'ERGO', label: 'ERGO' },
   { id: 'VISUALS', label: 'VISUALS' },
 ];
 
@@ -254,6 +255,116 @@ export const REFERENCES_CATALOG = [
       'Foundational TPM reference introducing Overall Equipment Effectiveness (OEE), Six Big Losses, autonomous & preventive maintenance, SMED quick changeovers, and 5S workplace standardization.',
     url: 'https://www.routledge.com/search?kw=Nakajima+TPM',
     tags: ['TPM', 'OEE', 'Six Big Losses', 'SMED', '5S', 'Preventive Maintenance'],
+  },
+  {
+    id: 'waters-niosh-1994',
+    title: 'Applications Manual for the Revised NIOSH Lifting Equation',
+    authorOrOrg: 'Thomas R. Waters, Vern Putz-Anderson & Arun Garg · NIOSH (DHHS Pub. 94-110)',
+    category: 'BOOKS',
+    courses: ['ERGO', 'VISUALS'],
+    summary:
+      'Official NIOSH ergonomic manual defining the Load Constant (23 kg / 51 lb), six task multipliers (HM, VM, DM, AM, FM, CM), Recommended Weight Limit (RWL), and Lifting Index (LI) risk bands.',
+    url: 'https://www.cdc.gov/niosh/docs/94-110/',
+    tags: ['NIOSH', 'RWL', 'Lifting Index', 'Physical Ergonomics', 'Manual Handling'],
+  },
+  {
+    id: 'niebel-freivalds',
+    title: "Methods, Standards, and Work Design",
+    authorOrOrg: 'Benjamin W. Niebel & Andris Freivalds · McGraw-Hill',
+    category: 'BOOKS',
+    courses: ['ERGO', 'OM'],
+    summary:
+      'Classic industrial engineering textbook covering motion study, two-handed process charts, MTM-1/MOST predetermined motion times, stopwatch time study, allowances, work sampling, and learning curves.',
+    url: 'https://www.mheducation.com/',
+    tags: ['Motion Study', 'Time Study', 'MTM-1', 'Work Sampling', 'Learning Curve'],
+  },
+  {
+    id: 'wickens-human-factors',
+    title: 'An Introduction to Human Factors Engineering',
+    authorOrOrg: 'Christopher D. Wickens, Justin G. Hollands, Simon Banbury & Raja Parasuraman · Routledge',
+    category: 'BOOKS',
+    courses: ['ERGO', 'VISUALS'],
+    summary:
+      "Authoritative text on cognitive ergonomics and human information processing including Signal Detection Theory (d′, β), Hick–Hyman Law, Fitts's Law, vigilance, and display/control compatibility.",
+    url: 'https://www.routledge.com/An-Introduction-to-Human-Factors-Engineering/Wickens-Hollands-Banbury-Parasuraman/p/book/9780205796670',
+    tags: ['Cognitive Ergonomics', 'Fitts Law', 'Hick-Hyman', 'Signal Detection', 'Human Factors'],
+  },
+  {
+    id: 'groover-work-systems',
+    title: 'Work Systems: The Methods, Measurement & Management of Work',
+    authorOrOrg: 'Mikell P. Groover · Pearson',
+    category: 'BOOKS',
+    courses: ['ERGO', 'OM'],
+    summary:
+      'Practical engineering guide covering work systems, motion economy, predetermined time systems, direct time study, standard data, work sampling, and ergonomics workplace design.',
+    url: 'https://www.pearson.com/',
+    tags: ['Work Systems', 'MOST', 'Standard Time', 'Ergonomics', 'Methods Engineering'],
+  },
+  {
+    id: 'sanders-mccormick',
+    title: 'Human Factors in Engineering and Design',
+    authorOrOrg: 'Mark S. Sanders & Ernest J. McCormick · McGraw-Hill',
+    category: 'BOOKS',
+    courses: ['ERGO'],
+    summary:
+      'Foundational reference covering anthropometry, biomechanics, physical workload, metabolic energy expenditure, human-machine displays, controls, and environmental ergonomics.',
+    url: 'https://www.mheducation.com/',
+    tags: ['Human Factors', 'Biomechanics', 'Metabolic Rest', 'Anthropometry', 'Ergonomics'],
+  },
+  {
+    id: 'hart-staveland-nasa-tlx',
+    title: 'Development of NASA-TLX (Task Load Index)',
+    authorOrOrg: 'Sandra G. Hart & Lowell E. Staveland · Advances in Psychology (1988)',
+    category: 'BOOKS',
+    courses: ['ERGO'],
+    summary:
+      'Seminal methodology introducing the six-subscale subjective workload rating scale (Mental, Physical, Temporal, Performance, Effort, Frustration) and 15-pair weighting procedure.',
+    url: 'https://humansystems.arc.nasa.gov/groups/tlx/',
+    tags: ['NASA-TLX', 'Workload', 'Cognitive Ergonomics', 'Human Factors'],
+  },
+  {
+    id: 'dole-bwc-oshs',
+    title: 'Occupational Safety and Health Standards (OSHS) & BOSH Manual (RA 11058)',
+    authorOrOrg: 'Department of Labor and Employment — Bureau of Working Conditions (Philippines)',
+    category: 'BOOKS',
+    courses: ['ERGO'],
+    summary:
+      'Philippine statutory workplace safety standards covering noise exposure limits, illumination, ventilation, industrial hygiene, chemical TLVs, and BOSH injury Frequency/Severity Rates.',
+    url: 'https://bwc.dole.gov.ph/',
+    tags: ['BOSH', 'DOLE', 'OSHS', 'RA 11058', 'Safety Metrics', 'TLV'],
+  },
+  {
+    id: 'iso-11228',
+    title: 'ISO 11228 (Parts 1–3): Ergonomics — Manual Handling',
+    authorOrOrg: 'International Organization for Standardization (ISO)',
+    category: 'BOOKS',
+    courses: ['ERGO'],
+    summary:
+      'International standards for lifting and carrying (Part 1), pushing and pulling (Part 2), and handling of low loads at high frequency (Part 3).',
+    url: 'https://www.iso.org/standard/76820.html',
+    tags: ['ISO 11228', 'Manual Handling', 'NIOSH', 'Lifting', 'Ergonomics'],
+  },
+  {
+    id: 'iso-7243-1999-8995',
+    title: 'ISO 7243, ISO 1999 & ISO 8995-1: Heat Stress, Noise & Lighting',
+    authorOrOrg: 'International Organization for Standardization (ISO)',
+    category: 'BOOKS',
+    courses: ['ERGO'],
+    summary:
+      'Core environmental ergonomics standards covering WBGT heat stress assessment (ISO 7243), occupational noise-induced hearing loss estimation (ISO 1999), and workplace lighting design (ISO 8995-1).',
+    url: 'https://www.iso.org/standard/67188.html',
+    tags: ['ISO 7243', 'WBGT', 'ISO 1999', 'Noise', 'ISO 8995-1', 'Lighting'],
+  },
+  {
+    id: 'rula-reba-tools',
+    title: 'RULA (1993) & REBA (2000) Postural Assessment Tools',
+    authorOrOrg: 'Lynn McAtamney, E. Nigel Corlett & Sue Hignett · Applied Ergonomics',
+    category: 'BOOKS',
+    courses: ['ERGO'],
+    summary:
+      'Widely adopted observational screening methods for rapid upper-limb (RULA, 1–7) and entire-body (REBA, 1–15) musculoskeletal disorder risk evaluation.',
+    url: 'https://www.sciencedirect.com/journal/applied-ergonomics',
+    tags: ['RULA', 'REBA', 'Posture', 'MSD', 'Ergonomics'],
   },
 
   // ─── ONLINE SOLVERS & VISUALIZERS ───

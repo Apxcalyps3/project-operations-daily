@@ -11,53 +11,24 @@ import { exportHistoryToJSON } from '../../services/exportService';
 import { TrashIcon } from '../common/RetroIcons';
 import { matchesSearchQuery } from '../../services/searchMatcher';
 import CourseFilterBar, { useCourseFilter } from '../common/CourseFilterBar';
+import ShareModal from '../share/ShareModal';
+import {
+  ORDERED_SOLVER_TYPES,
+  OR1_SOLVER_TYPES as OR1_TYPES,
+  OR2_SOLVER_TYPES as OR2_TYPES,
+  OM_SOLVER_TYPES as OM_TYPES,
+  ERGO_SOLVER_TYPES as ERGO_TYPES,
+  SOLVER_LABEL_MAP as TYPE_DISPLAY_LABELS,
+  getSolverRoute,
+} from '../../services/solverRoutes';
 
 const HISTORY_COURSE_OPTIONS = [
   { id: 'ALL', label: 'ALL' },
   { id: 'OR1', label: 'OR I' },
   { id: 'OR2', label: 'OR II' },
   { id: 'OM', label: 'OM' },
+  { id: 'ERGO', label: 'ERGO' },
 ];
-
-const ORDERED_SOLVER_TYPES = [
-  'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS',
-  'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP',
-  'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS',
-];
-
-const OR1_TYPES = new Set(['LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS']);
-const OR2_TYPES = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP']);
-const OM_TYPES = new Set(['ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS']);
-
-const TYPE_DISPLAY_LABELS = {
-  ALL: 'ALL',
-  LP: 'LINEAR PROGRAMMING',
-  IP: 'INTEGER PROGRAMMING',
-  SA: 'SENSITIVITY ANALYSIS',
-  SENSITIVITY: 'SENSITIVITY ANALYSIS',
-  TP: 'TRANSPORTATION',
-  AS: 'ASSIGNMENT',
-  SR: 'SHORTEST ROUTE',
-  NF: 'NETWORK FLOW',
-  PS: 'PROJECT SCHEDULING',
-  DP: 'DYNAMIC PROGRAMMING',
-  QT: 'QUEUEING THEORY',
-  MC: 'MARKOV CHAINS',
-  IC: 'INVENTORY CONTROL',
-  DA: 'DECISION THEORY',
-  DT: 'DECISION THEORY',
-  GT: 'GAME THEORY',
-  GP: 'GOAL PROGRAMMING',
-  NLP: 'NONLINEAR PROGRAMMING',
-  AHP: 'AHP & PAIRWISE',
-  ST: 'SCHEDULING THEORY',
-  FL: 'FACILITY LOCATION',
-  LY: 'FACILITY LAYOUT',
-  FC: 'FORECASTING & PLANNING',
-  CB: 'COST–BENEFIT ANALYSIS',
-  LQ: 'LEAN, MAINTENANCE & QUALITY',
-  SS: 'SIX SIGMA & DOE',
-};
 
 const SolverHistoryList = () => {
   const navigate = useNavigate();
@@ -66,6 +37,7 @@ const SolverHistoryList = () => {
   const [selectedType, setSelectedType] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [shareItem, setShareItem] = useState(null);
 
   useEffect(() => {
     setSelectedType('ALL');
@@ -102,55 +74,7 @@ const SolverHistoryList = () => {
         ? { ...rawModel, results: undefined }
         : rawModel;
 
-    if (normType === 'SENSITIVITY' || normType === 'SA') {
-      navigate('/solver/sensitivity', { state: { model: modelToLoad } });
-    } else if (normType === 'IP') {
-      navigate('/solver/ip', { state: { model: modelToLoad } });
-    } else if (normType === 'TP') {
-      navigate('/solver/special/transportation', { state: { model: modelToLoad } });
-    } else if (normType === 'AS') {
-      navigate('/solver/special/assignment', { state: { model: modelToLoad } });
-    } else if (normType === 'SR') {
-      navigate('/solver/special/shortest-route', { state: { model: modelToLoad } });
-    } else if (normType === 'NF') {
-      navigate('/solver/special/network-flow', { state: { model: modelToLoad } });
-    } else if (normType === 'PS') {
-      navigate('/solver/special/project-scheduling', { state: { model: modelToLoad } });
-    } else if (normType === 'DP') {
-      navigate('/solver/or-2/dynamic-programming', { state: { model: modelToLoad } });
-    } else if (normType === 'QT') {
-      navigate('/solver/or-2/queueing', { state: { model: modelToLoad } });
-    } else if (normType === 'MC') {
-      navigate('/solver/or-2/markov-chains', { state: { model: modelToLoad } });
-    } else if (normType === 'IC') {
-      navigate('/solver/or-2/inventory', { state: { model: modelToLoad } });
-    } else if (normType === 'DA' || normType === 'DT') {
-      navigate('/solver/or-2/decision-theory', { state: { model: modelToLoad } });
-    } else if (normType === 'GT') {
-      navigate('/solver/or-2/game-theory', { state: { model: modelToLoad } });
-    } else if (normType === 'GP') {
-      navigate('/solver/or-2/goal-programming', { state: { model: modelToLoad } });
-    } else if (normType === 'NLP') {
-      navigate('/solver/or-2/nonlinear-programming', { state: { model: modelToLoad } });
-    } else if (normType === 'AHP') {
-      navigate('/solver/ahp', { state: { model: modelToLoad } });
-    } else if (normType === 'ST') {
-      navigate('/solver/om/scheduling-theory', { state: { model: modelToLoad } });
-    } else if (normType === 'FL') {
-      navigate('/solver/om/facility-location', { state: { model: modelToLoad } });
-    } else if (normType === 'LY') {
-      navigate('/solver/om/facility-layout', { state: { model: modelToLoad } });
-    } else if (normType === 'FC') {
-      navigate('/solver/om/forecasting', { state: { model: modelToLoad } });
-    } else if (normType === 'CB') {
-      navigate('/solver/om/cost-benefit', { state: { model: modelToLoad } });
-    } else if (normType === 'LQ') {
-      navigate('/solver/om/lean-quality', { state: { model: modelToLoad } });
-    } else if (normType === 'SS') {
-      navigate('/solver/om/six-sigma', { state: { model: modelToLoad } });
-    } else {
-      navigate('/solver/lp', { state: { model: modelToLoad } });
-    }
+    navigate(getSolverRoute(normType), { state: { model: modelToLoad } });
   };
 
   const handleDeleteItem = (e, item) => {
@@ -161,7 +85,8 @@ const SolverHistoryList = () => {
 
   const isOR2 = course === 'OR2';
   const isOM = course === 'OM';
-  const allowedSet = course === 'ALL' ? null : isOM ? OM_TYPES : isOR2 ? OR2_TYPES : OR1_TYPES;
+  const isERGO = course === 'ERGO';
+  const allowedSet = course === 'ALL' ? null : isERGO ? ERGO_TYPES : isOM ? OM_TYPES : isOR2 ? OR2_TYPES : OR1_TYPES;
 
   const handleClearAll = () => {
     const remaining = clearSolveHistory(allowedSet);
@@ -170,6 +95,7 @@ const SolverHistoryList = () => {
   };
 
   const filterTabs = useMemo(() => {
+    if (isERGO) return ['ALL', 'PE', 'CE', 'MS', 'TS', 'BE'];
     if (isOM) return ['ALL', 'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS'];
     if (isOR2) return ['ALL', 'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP'];
     if (course === 'OR1') return ['ALL', 'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS'];
@@ -182,7 +108,7 @@ const SolverHistoryList = () => {
       present.add(norm);
     });
     return ['ALL', ...ORDERED_SOLVER_TYPES.filter((t) => present.has(t))];
-  }, [course, isOM, isOR2, history]);
+  }, [course, isERGO, isOM, isOR2, history]);
 
   const courseHistory = useMemo(() => {
     if (!allowedSet) return history;
@@ -221,6 +147,8 @@ const SolverHistoryList = () => {
         <div className="window-title" style={{ minWidth: 0, flex: '1 1 auto' }}>
           {course === 'ALL'
             ? 'ALL SOLVER HISTORY'
+            : isERGO
+            ? 'ERGONOMICS & MOTION STUDY SOLVER HISTORY'
             : isOM
             ? 'OPERATIONS MANAGEMENT SOLVER HISTORY'
             : isOR2
@@ -513,6 +441,18 @@ const SolverHistoryList = () => {
                     {item.description || `SOLVED ${TYPE_DISPLAY_LABELS[String(item.type || '').toUpperCase()] || item.type} PROBLEM ${item.timestamp}`}
                   </span>
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShareItem(item);
+                      }}
+                      title="Share this solver problem"
+                      className="retro-btn retro-btn--sm"
+                      style={{ padding: '2px 8px', fontSize: '0.72rem' }}
+                    >
+                      SHARE ↗
+                    </button>
                     <span
                       style={{
                         fontSize: '0.76rem',
@@ -551,6 +491,20 @@ const SolverHistoryList = () => {
           )}
         </div>
       </div>
+      <ShareModal
+        isOpen={Boolean(shareItem)}
+        onClose={() => setShareItem(null)}
+        kind="SOLVER"
+        sourceData={
+          shareItem
+            ? {
+                solverType: shareItem.type || 'LP',
+                model: shareItem.details?.model || shareItem.details || {},
+                title: shareItem.description || TYPE_DISPLAY_LABELS[String(shareItem.type || '').toUpperCase()] || shareItem.type,
+              }
+            : null
+        }
+      />
     </div>
   );
 };

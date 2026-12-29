@@ -29,6 +29,12 @@ import {
   matchesOMModelForDateAndTrack,
   checkMatchesOMCurrentDailyProblem,
 } from './omDailyChallengesService';
+import {
+  ERGO_CHALLENGE_KEYS,
+  getERGOChallengeModelForDate,
+  matchesERGOModelForDateAndTrack,
+  checkMatchesERGOCurrentDailyProblem,
+} from './ergoDailyChallengesService';
 
 export const CHALLENGE_KEYS = {
   LP: 'op_challenge_lp_solved',
@@ -37,6 +43,7 @@ export const CHALLENGE_KEYS = {
   SP: 'op_challenge_sp_solved',
   ...OR2_CHALLENGE_KEYS,
   ...OM_CHALLENGE_KEYS,
+  ...ERGO_CHALLENGE_KEYS,
 };
 
 export const APP_LAUNCH_YEAR = 2026;
@@ -576,6 +583,9 @@ export function getChallengeModelForDate(track = 'LP', dateStr = getDayKey()) {
   if (norm.startsWith('OM_')) {
     return getOMChallengeModelForDate(norm, dateStr);
   }
+  if (norm.startsWith('ERGO_')) {
+    return getERGOChallengeModelForDate(norm, dateStr);
+  }
   switch (norm) {
     case 'LP':
       return getDailyLPModel(dateStr);
@@ -749,6 +759,7 @@ function matchesProjectScheduling(candidate, target) {
 
 const OR2_SOLVER_TRACKS = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP']);
 const OM_SOLVER_TRACKS = new Set(['ST', 'FL', 'LY', 'FC', 'CB', 'LQ']);
+const ERGO_SOLVER_TRACKS = new Set(['PE', 'CE', 'MS', 'TS', 'BE']);
 
 function matchesModelForDateAndTrack(normTrack, candidateModel, dateKey) {
   if (OR2_SOLVER_TRACKS.has(normTrack)) {
@@ -756,6 +767,9 @@ function matchesModelForDateAndTrack(normTrack, candidateModel, dateKey) {
   }
   if (OM_SOLVER_TRACKS.has(normTrack)) {
     return matchesOMModelForDateAndTrack(normTrack, candidateModel, dateKey);
+  }
+  if (ERGO_SOLVER_TRACKS.has(normTrack)) {
+    return matchesERGOModelForDateAndTrack(normTrack, candidateModel, dateKey);
   }
   if (normTrack === 'LP') {
     return matchesLinearProgram(candidateModel, getDailyLPModel(dateKey));
@@ -886,6 +900,12 @@ export function checkMatchesCurrentDailyProblem(track, candidateModel, options =
   if (OM_SOLVER_TRACKS.has(normTrack)) {
     const omLock = checkMatchesOMCurrentDailyProblem(normTrack, candidateModel, todayKey);
     if (omLock) return omLock;
+  }
+
+  // Ergonomics & Motion Study Solvers (PE, CE, MS, TS, BE)
+  if (ERGO_SOLVER_TRACKS.has(normTrack)) {
+    const ergoLock = checkMatchesERGOCurrentDailyProblem(normTrack, candidateModel, todayKey);
+    if (ergoLock) return ergoLock;
   }
 
   return { isMatch: false };

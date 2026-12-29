@@ -9,12 +9,14 @@ export const COURSE_TRACKS = {
   OR1: ['LP', 'IP', 'SA', 'SP'],
   OR2: ['OR2_DP', 'OR2_ST', 'OR2_DG', 'OR2_NL'],
   OM: ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_LQ'],
+  ERGO: ['ERGO_PE', 'ERGO_CE', 'ERGO_MS', 'ERGO_TS', 'ERGO_BE'],
 };
 
 export const ALL_CHALLENGE_TRACKS = [
   ...COURSE_TRACKS.OR1,
   ...COURSE_TRACKS.OR2,
   ...COURSE_TRACKS.OM,
+  ...COURSE_TRACKS.ERGO,
 ];
 
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;

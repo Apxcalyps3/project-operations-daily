@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 
 export const COURSE_FILTER_STORAGE_KEY = 'pod_selected_course_filter';
 
-const ALL_VALID_COURSES = ['ALL', 'OR1', 'OR2', 'OM'];
-const STRICT_COURSES = ['OR1', 'OR2', 'OM'];
+const ALL_VALID_COURSES = ['ALL', 'OR1', 'OR2', 'OM', 'ERGO'];
+const STRICT_COURSES = ['OR1', 'OR2', 'OM', 'ERGO'];
 
 const normalizeCourse = (value) => (value ? String(value).trim().toUpperCase() : '');
 

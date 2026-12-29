@@ -16,12 +16,14 @@ import { exportHistoryToJSON } from '../../services/exportService';
 import { TrashIcon } from '../common/RetroIcons';
 import { matchesSearchQuery } from '../../services/searchMatcher';
 import CourseFilterBar, { useCourseFilter } from '../common/CourseFilterBar';
+import ShareModal from '../share/ShareModal';
 
 const HISTORY_COURSE_OPTIONS = [
   { id: 'ALL', label: 'ALL' },
   { id: 'OR1', label: 'OR I' },
   { id: 'OR2', label: 'OR II' },
   { id: 'OM', label: 'OM' },
+  { id: 'ERGO', label: 'ERGO' },
 ];
 
 const SOURCE_LABELS = {
@@ -40,6 +42,7 @@ const VisualsHistoryList = () => {
   const [confirmClear, setConfirmClear] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [draftName, setDraftName] = useState('');
+  const [shareItem, setShareItem] = useState(null);
 
   useEffect(() => {
     setSelectedModule('ALL');
@@ -157,6 +160,8 @@ const VisualsHistoryList = () => {
         <div className="window-title" style={{ minWidth: 0, flex: '1 1 auto' }}>
           {course === 'ALL'
             ? 'ALL VISUALS HISTORY'
+            : course === 'ERGO'
+            ? 'ERGONOMICS & MOTION STUDY VISUALS HISTORY'
             : isOM
             ? 'OPERATIONS MANAGEMENT VISUALS HISTORY'
             : isOR2
@@ -564,6 +569,18 @@ const VisualsHistoryList = () => {
                           ✎
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShareItem(item);
+                        }}
+                        title="Share this visual diagram"
+                        className="retro-btn retro-btn--sm"
+                        style={{ padding: '2px 8px', fontSize: '0.72rem' }}
+                      >
+                        SHARE ↗
+                      </button>
                       <span
                         style={{
                           fontSize: '0.76rem',
@@ -604,6 +621,20 @@ const VisualsHistoryList = () => {
           )}
         </div>
       </div>
+      <ShareModal
+        isOpen={Boolean(shareItem)}
+        onClose={() => setShareItem(null)}
+        kind="VISUAL"
+        sourceData={
+          shareItem
+            ? {
+                moduleId: shareItem.moduleId,
+                config: shareItem.config || {},
+                title: shareItem.description || VISUAL_MODULE_META[shareItem.moduleId]?.title || shareItem.moduleId,
+              }
+            : null
+        }
+      />
     </div>
   );
 };

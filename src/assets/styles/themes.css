@@ -10,12 +10,15 @@
   --surface-subtle: rgba(13, 40, 24, 0.35);
   --surface-elevated: #0a2012;
   --surface-highlight: rgba(74, 222, 128, 0.14);
+  --surface-floating: rgba(4, 10, 6, 0.94);
+  --surface-card: #050a07;
   --border-panel: #333333;
   --border-muted: #333333;
+  --border-dim: var(--border-panel, #333333);
   --border-subtle: rgba(74, 222, 128, 0.32);
   --text-main: #4ade80;
   --text-dim: #86efac;
-  --text-muted: rgba(134, 239, 172, 0.72);
+  --text-muted: rgba(134, 239, 172, 0.80);
   --badge-bg: rgba(74, 222, 128, 0.15);
   --badge-border: #4ade80;
   --badge-text: #4ade80;
@@ -35,7 +38,8 @@
   --table-th-bg: #143521;
   --table-border: #4ade80;
   --btn-bg: #000000;
-  --btn-border: #4ade80;
+  --btn-border: #333333;
+  --btn-border-active: var(--neon);
   --btn-text: #4ade80;
   --btn-hover-bg: #0d2818;
   --btn-hover-text: #4ade80;
@@ -108,8 +112,11 @@
   --surface-subtle: #f4f9f6;
   --surface-elevated: #e5f1ea;
   --surface-highlight: #d1fae5;
+  --surface-floating: rgba(255, 255, 255, 0.96);
+  --surface-card: #ffffff;
   --border-panel: #064e3b;
   --border-muted: #0a4d33;
+  --border-dim: var(--border-panel, #064e3b);
   --border-subtle: rgba(6, 78, 59, 0.32);
   --text-main: #022c22;
   --text-dim: #064e3b;
@@ -134,6 +141,7 @@
   --table-border: #064e3b;
   --btn-bg: #dcfce7;
   --btn-border: #064e3b;
+  --btn-border-active: var(--neon);
   --btn-text: #022c22;
   --btn-hover-bg: #bbf7d0;
   --btn-hover-text: #022c22;

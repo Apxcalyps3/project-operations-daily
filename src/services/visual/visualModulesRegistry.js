@@ -1,7 +1,7 @@
 /**
  * visualModulesRegistry.js
- * Single source of truth for all 20 Visuals modules, mode-aware course resolution
- * (OR I, OR II, OM), and concise auto-description generation for Visuals History.
+ * Single source of truth for all 25 Visuals modules, mode-aware course resolution
+ * (OR I, OR II, OM, ERGO), and concise auto-description generation for Visuals History.
  */
 
 export const VALID_VISUAL_MODULES = new Set([
@@ -25,9 +25,14 @@ export const VALID_VISUAL_MODULES = new Set([
   'matrix-prioritization',
   'sipoc-ctq',
   'tpm-oee',
+  'niosh-lifting',
+  'cognitive-curve',
+  'work-study-chart',
+  'nasa-tlx',
+  'bosh-env',
 ]);
 
-export const VALID_VISUAL_COURSES = new Set(['OR1', 'OR2', 'OM']);
+export const VALID_VISUAL_COURSES = new Set(['OR1', 'OR2', 'OM', 'ERGO']);
 
 export const VALID_VISUAL_SOURCES = new Set([
   'SAVE',
@@ -157,12 +162,43 @@ export const VISUAL_MODULE_META = {
     shortLabel: 'TPM / OEE',
     hubCategory: 'OM & IE',
   },
+  'niosh-lifting': {
+    slug: 'niosh-lifting',
+    title: 'NIOSH LIFTING RISK',
+    shortLabel: 'NIOSH RWL/LI',
+    hubCategory: 'ERGO',
+  },
+  'cognitive-curve': {
+    slug: 'cognitive-curve',
+    title: 'FITTS & HICK CURVE',
+    shortLabel: 'FITTS / HICK',
+    hubCategory: 'ERGO',
+  },
+  'work-study-chart': {
+    slug: 'work-study-chart',
+    title: 'MOTION & LEARNING CURVE',
+    shortLabel: 'MOTION / LEARN',
+    hubCategory: 'ERGO',
+  },
+  'nasa-tlx': {
+    slug: 'nasa-tlx',
+    title: 'NASA-TLX & ANTHROPOMETRY',
+    shortLabel: 'NASA-TLX / P5–P95',
+    hubCategory: 'ERGO',
+  },
+  'bosh-env': {
+    slug: 'bosh-env',
+    title: 'BOSH / ISO NOISE & WBGT',
+    shortLabel: 'NOISE / WBGT',
+    hubCategory: 'ERGO',
+  },
 };
 
 const COURSE_MODULE_MAP = {
   OR1: ['optimization-2d', 'optimization-3d', 'pert-cpm', 'network-flow'],
   OR2: ['optimization-2d', 'optimization-3d', 'decision-tree', 'markov-chain', 'queueing-sim', 'matrix-prioritization'],
   OM: ['fishbone', 'why-why', 'rel-chart', 'facility-layout', 'vsm', 'spc-chart', 'pareto-chart', 'qc-stats-plot', 'affinity-relations', 'tree-pdpc', 'matrix-prioritization', 'sipoc-ctq', 'tpm-oee'],
+  ERGO: ['niosh-lifting', 'cognitive-curve', 'work-study-chart', 'nasa-tlx', 'bosh-env'],
 };
 
 /**
@@ -203,6 +239,9 @@ export function resolveVisualCourse(moduleId, config = {}) {
     slug === 'tpm-oee'
   ) {
     return 'OM';
+  }
+  if (slug === 'niosh-lifting' || slug === 'cognitive-curve' || slug === 'work-study-chart' || slug === 'nasa-tlx' || slug === 'bosh-env') {
+    return 'ERGO';
   }
   return 'OR1';
 }

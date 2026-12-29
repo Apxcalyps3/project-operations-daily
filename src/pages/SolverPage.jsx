@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Window from '../components/layout/Window';
 import Navbar from '../components/layout/Navbar';
 import CourseFilterBar, { useCourseFilter } from '../components/common/CourseFilterBar';
+import SolverLockedModal from '../components/quiz/SolverLockedModal';
+import { getActiveOngoingQuiz, ACTIVE_QUIZ_EVENT } from '../services/quiz/quizSessionStore';
 import HubSearchBar, {
   HubSearchEmptyState,
   HUB_COURSE_LABELS,
@@ -35,6 +37,11 @@ import {
   CostBenefitIcon,
   LeanQualityIcon,
   SixSigmaIcon,
+  PhysicalErgoIcon,
+  CognitiveErgoIcon,
+  MotionStudyIcon,
+  TimeStudyIcon,
+  BoshEnvIcon,
 } from '../components/common/RetroIcons';
 
 const SOLVER_MODULES = [
@@ -257,18 +264,68 @@ const SOLVER_MODULES = [
     altText: 'Six Sigma Statistics, ANOVA, Gage R&R & Factorial DOE Solver',
     keywords: ['SS', 'Six Sigma', 'DMAIC', 'DOE', 'Hypothesis', 't-Test', 'ANOVA', 'F-Test', 'p-Value', 'Gage R&R', 'MSA', 'Repeatability', 'Reproducibility', 'Factorial', '2^2', '2^3', 'Interaction'],
   },
+  // ERGO (5)
+  {
+    id: 'pe',
+    course: 'ERGO',
+    title: 'PHYSICAL ERGONOMICS',
+    Icon: PhysicalErgoIcon,
+    route: '/solver/ergo/physical',
+    altText: 'Physical Ergonomics — NIOSH Lifting & Metabolic Rest Solver',
+    keywords: ['PE', 'ERGO', 'Ergonomics', 'NIOSH', 'RWL', 'Lifting Index', 'HM', 'VM', 'DM', 'AM', 'FM', 'CM', 'Metabolic', 'Rest Allowance', 'Murrell'],
+  },
+  {
+    id: 'ce',
+    course: 'ERGO',
+    title: 'COGNITIVE ERGONOMICS',
+    Icon: CognitiveErgoIcon,
+    route: '/solver/ergo/cognitive',
+    altText: 'Cognitive Ergonomics — Fitts, Hick–Hyman & Signal Detection Solver',
+    keywords: ['CE', 'ERGO', 'Cognitive', 'Fitts', 'Hick', 'Hyman', 'Reaction Time', 'Index of Difficulty', 'Entropy', 'SDT', 'Signal Detection', 'd-prime', 'Human Factors'],
+  },
+  {
+    id: 'ms',
+    course: 'ERGO',
+    title: 'MOTION STUDY',
+    Icon: MotionStudyIcon,
+    route: '/solver/ergo/motion-study',
+    altText: 'Motion Study — MTM-1, MOST & Two-Handed Balance Solver',
+    keywords: ['MS', 'ERGO', 'Motion Study', 'MTM', 'MTM-1', 'MOST', 'PMTS', 'TMU', 'Two-Handed', 'Left Right Hand', 'Balance Efficiency'],
+  },
+  {
+    id: 'ts',
+    course: 'ERGO',
+    title: 'TIME STUDY & WORK MEASUREMENT',
+    Icon: TimeStudyIcon,
+    route: '/solver/ergo/time-study',
+    altText: 'Time Study, Work Sampling & Learning Curve Solver',
+    keywords: ['TS', 'ERGO', 'Time Study', 'Work Measurement', 'Observed Time', 'Normal Time', 'Standard Time', 'Westinghouse', 'Allowance', 'Work Sampling', 'Learning Curve', 'Wright'],
+  },
+  {
+    id: 'be',
+    course: 'ERGO',
+    title: 'ENVIRONMENTAL ERGO & BOSH / ISO',
+    Icon: BoshEnvIcon,
+    route: '/solver/ergo/bosh-env',
+    altText: 'Noise, Heat Stress WBGT, Lumen Illumination, Vibration & BOSH Safety Metrics Solver',
+    keywords: ['BE', 'ERGO', 'BOSH', 'OSH', 'OSHS', 'DOLE', 'ISO', 'Noise', 'TWA', 'dBA', 'WBGT', 'Heat Stress', 'Lumen', 'Illumination', 'Vibration', 'HAV', 'WBV', 'FR', 'SR', 'TRIR', 'TLV'],
+  },
 ];
 
+const countByCourse = (courseId) =>
+  SOLVER_MODULES.filter((item) => item.course === courseId).length;
+
 const SOLVER_FILTER_OPTIONS = [
-  { id: 'ALL', label: 'ALL (24)' },
-  { id: 'OR1', label: 'OR I (8)' },
-  { id: 'OR2', label: 'OR II (9)' },
-  { id: 'OM', label: 'OM (7)' },
+  { id: 'ALL', label: `ALL (${SOLVER_MODULES.length})` },
+  { id: 'OR1', label: `OR I (${countByCourse('OR1')})` },
+  { id: 'OR2', label: `OR II (${countByCourse('OR2')})` },
+  { id: 'OM', label: `OM (${countByCourse('OM')})` },
+  { id: 'ERGO', label: `ERGO (${countByCourse('ERGO')})` },
 ];
 
 /**
  * SolverPage (/solver)
- * Unified 24-card Solver hub with course filter chips (ALL | OR I | OR II | OM).
+ * Unified 29-card Solver hub with course filter chips (ALL | OR I | OR II | OM | ERGO).
  */
 const SolverPage = () => {
   const navigate = useNavigate();
@@ -279,6 +336,23 @@ const SolverPage = () => {
   });
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [ongoingQuiz, setOngoingQuiz] = useState(() => getActiveOngoingQuiz());
+  const [lockedPromptTitle, setLockedPromptTitle] = useState('');
+
+  useEffect(() => {
+    const sync = () => {
+      const active = getActiveOngoingQuiz();
+      setOngoingQuiz(active);
+      if (!active) setLockedPromptTitle('');
+    };
+    sync();
+    window.addEventListener(ACTIVE_QUIZ_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(ACTIVE_QUIZ_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const { visibleSolvers, resultSummary } = useMemo(() => {
     const courseScoped =
@@ -328,7 +402,7 @@ const SolverPage = () => {
       <HubSearchBar
         value={searchQuery}
         onChange={setSearchQuery}
-        placeholder="Search solvers, methods, or acronyms (e.g. Big M, Dijkstra, ANOVA, SMED)..."
+        placeholder="Search solvers..."
         ariaLabel="Search solvers"
         resultSummary={resultSummary}
       />
@@ -341,7 +415,14 @@ const SolverPage = () => {
               title={title}
               iconSrc={iconSrc}
               svgIcon={Icon ? <Icon /> : undefined}
-              onClick={() => navigate(route)}
+              locked={Boolean(ongoingQuiz)}
+              onClick={() => {
+                if (ongoingQuiz) {
+                  setLockedPromptTitle(title);
+                } else {
+                  navigate(route);
+                }
+              }}
               altText={altText}
             />
           ))}
@@ -353,6 +434,13 @@ const SolverPage = () => {
           onClear={() => setSearchQuery('')}
         />
       )}
+
+      <SolverLockedModal
+        open={Boolean(lockedPromptTitle && ongoingQuiz)}
+        solverTitle={lockedPromptTitle}
+        ongoingQuiz={ongoingQuiz}
+        onClose={() => setLockedPromptTitle('')}
+      />
     </div>
   );
 };

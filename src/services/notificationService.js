@@ -1,6 +1,8 @@
 import { CHALLENGE_KEYS } from './dailyChallengesService.js';
 import { computeAllChallengeStreaks, ALL_CHALLENGE_TRACKS } from './streakService.js';
 import { APP_RELEASE_VERSION, CURRENT_RELEASE } from '../../shared/releaseNotes.js';
+import { ACHIEVEMENTS_STORAGE_KEY } from './achievements/achievementStore.js';
+import { ACHIEVEMENT_BY_ID } from './achievements/achievementCatalog.js';
 
 export { APP_RELEASE_VERSION, CURRENT_RELEASE };
 export const NOTIF_STATE_KEY = 'operations_daily_notif_state';
@@ -313,6 +315,65 @@ export function computeActiveNotifications({
       actionRoute: CURRENT_RELEASE.actionRoute,
       dateKey: todayKey,
     });
+  }
+
+  // 5. Unread Direct Shared Items (read directly from local cache to avoid circular import)
+  if (store) {
+    try {
+      const rawInbox = store.getItem('operations_daily_share_inbox_cache_v1');
+      if (rawInbox) {
+        const parsedInbox = JSON.parse(rawInbox);
+        const unread = Array.isArray(parsedInbox?.received)
+          ? parsedInbox.received.filter((item) => !item?.isRead && !item?.isDismissed).slice(0, 4)
+          : [];
+        for (const share of unread) {
+          candidates.push({
+            id: `direct-share-${share.id}`,
+            category: `SHARED ${share.kind || 'ITEM'}`,
+            title: `${share.senderName || 'Operator'} sent "${share.title || share.kind}"`,
+            message: share.note || 'Open your Shared Inbox to launch this item.',
+            urgent: false,
+            severity: 'info',
+            actionLabel: 'OPEN INBOX →',
+            actionRoute: '/history/shared',
+            dateKey: todayKey,
+          });
+        }
+      }
+    } catch {
+      // ignore corrupted inbox cache
+    }
+  }
+
+  // 6. Recently Unlocked Achievements (last 7 days, capped at 4)
+  if (store) {
+    try {
+      const rawAch = store.getItem(ACHIEVEMENTS_STORAGE_KEY);
+      if (rawAch) {
+        const parsedAch = JSON.parse(rawAch);
+        const unlockedEntries = Object.entries(parsedAch?.unlocked || {})
+          .map(([id, rec]) => ({ id, rec, def: ACHIEVEMENT_BY_ID[id] }))
+          .filter(({ rec, def }) => def && rec?.unlockedAt)
+          .filter(({ rec }) => now.getTime() - new Date(rec.unlockedAt).getTime() <= 7 * 24 * 60 * 60 * 1000)
+          .sort((a, b) => new Date(b.rec.unlockedAt).getTime() - new Date(a.rec.unlockedAt).getTime())
+          .slice(0, 4);
+        for (const { id, def } of unlockedEntries) {
+          candidates.push({
+            id: `achievement-${id}`,
+            category: `ACHIEVEMENT · ${def.rarity}`,
+            title: `${def.icon} ${def.title} (+${def.xp} XP)`,
+            message: def.description,
+            urgent: false,
+            severity: 'optimal',
+            actionLabel: 'VIEW BADGES →',
+            actionRoute: '/achievements',
+            dateKey: todayKey,
+          });
+        }
+      }
+    } catch {
+      // ignore corrupted achievement cache
+    }
   }
 
   const dismissedSet = new Set(state.dismissedIds);

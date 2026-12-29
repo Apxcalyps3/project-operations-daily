@@ -9,15 +9,16 @@ const TopSettingsButton = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  if (location.pathname.startsWith('/settings')) return null;
+  const isActive = location.pathname.startsWith('/settings');
 
   return (
     <button
       type="button"
       onClick={() => navigate('/settings')}
-      className="top-settings-btn"
+      className={`top-settings-btn ${isActive ? 'is-active' : ''}`.trim()}
       title="Settings"
       aria-label="Settings"
+      aria-current={isActive ? 'page' : undefined}
     >
       <svg
         viewBox="0 0 1080 1080"

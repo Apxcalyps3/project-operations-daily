@@ -64,6 +64,16 @@ const ChallengeDetailModal = ({ track, dateKey, record, model, onClose }) => {
       ? 'DAILY OPERATIONS MANAGEMENT — COST–BENEFIT ANALYSIS'
       : track === 'OM_LQ'
       ? 'DAILY OPERATIONS MANAGEMENT — LEAN, MAINTENANCE & QUALITY'
+      : track === 'ERGO_PE'
+      ? 'DAILY ERGONOMICS — PHYSICAL ERGONOMICS'
+      : track === 'ERGO_CE'
+      ? 'DAILY ERGONOMICS — COGNITIVE ERGONOMICS'
+      : track === 'ERGO_MS'
+      ? 'DAILY ERGONOMICS — MOTION STUDY'
+      : track === 'ERGO_TS'
+      ? 'DAILY ERGONOMICS — TIME STUDY'
+      : track === 'ERGO_BE'
+      ? 'DAILY ERGONOMICS — BOSH & ISO'
       : 'DAILY SPECIAL MODELS';
 
   // Compute exact optimal LP/IP key only when the user has already solved it and expands the solution key
@@ -91,6 +101,11 @@ const ChallengeDetailModal = ({ track, dateKey, record, model, onClose }) => {
     if (!isPastDate || !model) return;
 
     const navMeta = { autoRun: true, archiveDateKey: dateKey };
+
+    if (String(track).startsWith('ERGO_') && model.solverRoute && (model.model || model.solverModel)) {
+      navigate(model.solverRoute, { state: { model: model.model || model.solverModel, ...navMeta } });
+      return;
+    }
 
     if ((String(track).startsWith('OR2_') || String(track).startsWith('OM_')) && model.solverRoute && model.solverModel) {
       navigate(model.solverRoute, {
@@ -452,7 +467,23 @@ const ChallengeDetailModal = ({ track, dateKey, record, model, onClose }) => {
                 </div>
 
                 {/* Render based on Track */}
-                {String(track).startsWith('OM_') ? (
+                {String(track).startsWith('ERGO_') ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', color: 'var(--text-main)' }}>
+                    {model?.subtitle && (
+                      <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
+                        {model.subtitle}
+                      </div>
+                    )}
+                    <div style={{ fontSize: '0.9rem', fontWeight: 700, lineHeight: 1.55 }}>
+                      <MathText text={model?.prompt || ''} />
+                    </div>
+                    {model?.hint && (
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', padding: '8px 12px', borderRadius: '6px', border: '1px dashed var(--border-panel, #333333)' }}>
+                        HINT: <MathText text={model.hint} />
+                      </div>
+                    )}
+                  </div>
+                ) : String(track).startsWith('OM_') ? (
                   <OMChallengeDisplay model={model} />
                 ) : String(track).startsWith('OR2_') ? (
                   <OR2ChallengeDisplay model={model} />

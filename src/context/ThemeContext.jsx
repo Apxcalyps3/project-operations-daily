@@ -28,6 +28,19 @@ export const ThemeProvider = ({ children }) => {
     }
   }, [theme]);
 
+  useEffect(() => {
+    const syncFromStorage = () => {
+      try {
+        const next = localStorage.getItem('op_theme') || 'dark';
+        setTheme(next);
+      } catch {
+        // ignore storage restrictions
+      }
+    };
+    window.addEventListener('pod:local-data-restored', syncFromStorage);
+    return () => window.removeEventListener('pod:local-data-restored', syncFromStorage);
+  }, []);
+
   const toggleTheme = (newTheme) => {
     setTheme(newTheme);
   };

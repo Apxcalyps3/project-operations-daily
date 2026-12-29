@@ -1,17 +1,19 @@
-export const APP_RELEASE_VERSION = '5.0.3';
+export const APP_RELEASE_VERSION = '6.0.0';
 
 export const CURRENT_RELEASE = {
   version: APP_RELEASE_VERSION,
-  // Set to false for silent hotfixes that should bump the version without emailing opted-in users
   sendEmail: false,
-  title: 'Hub Search, Flattened 24-Card Solvers & Expanded Scheduling',
+  title: 'Quizzer, ERGO + BOSH/ISO, Achievements & Send & Share',
   summary:
-    'Adds a mobile-friendly Hub Search Bar across Solver, Visuals, and Daily Challenge, flattens the 5 OR I special solvers into the main 24-card hub with a PERT/CPM icon label, adds LPT, LDD, FIFO, LIFO & Critical Ratio (CR) rules, and expands Formula Spotlight to 39 equations covering all 24 solvers.',
+    'Project Operations Daily v6.0.0 introduces the Built-In Quizzer (29 topics, up to 200 items, 12-hour timer), full Ergonomics & Motion Study (ERGO) + BOSH / ISO curriculum, a 32-badge Achievement System with XP & cloud sync, and dual-mode Send & Share (links, QR codes, and direct user-to-user inbox).',
   highlights: [
-    'Hub Search Bar: Fast multi-term acronym and method search across Solver, Visuals, and Daily Challenge with non-destructive cross-course fallback and iOS-safe 16px mobile input.',
-    'Flattened 24-Card Solver Hub: Promoted Transportation, Assignment, Shortest Route, Network Flow, and Project Scheduling (PERT/CPM icon) to top-level OR I cards (ALL (24) | OR I (8) | OR II (9) | OM (7)).',
-    'Scheduling & Formula Spotlight: Added LPT, LDD, FIFO, LIFO, and dynamic Critical Ratio (CR) dispatching with step-by-step logs in Scheduling Theory, plus 6 new Formula Spotlight entries (39 total, 24/24 solvers covered).',
+    'Built-In Quizzer: 29 topics across OR I, OR II, OM & ERGO, 5 test types, 1–200 items, 12-hour countdown timer with audio alarms & timestamp queue, ongoing lockout, auto-saved Quiz History, and .TXT/JSON/PDF export.',
+    'Ergonomics & Motion Study (ERGO) + BOSH / ISO: 5 new Solvers (Physical, Cognitive, Motion Study, Time Study, Environmental/BOSH), 5 seeded Daily Challenges, 5 interactive Visuals, 19 Formula Spotlight equations, and 10 authoritative references.',
+    'Achievement System: 32 badges across 7 categories & 4 rarity tiers with XP tracking, retroactive history backfill, instant unlock toasts, NotificationBell alerts, and Supabase cloud sync.',
+    'Send & Share System: Share any Solver, Visual, or Quiz via short link + QR code (with offline fallback) or send directly to another operator’s Shared Inbox with full anti-cheat lockout enforcement.',
+    'Local Backup & Restore: Export, preview, merge, replace, or clear all local device data as a checksum-verified portable .json snapshot (strictly excluding auth tokens).',
+    'Enhanced Anti-Cheat: Active quizzes now lock both Solvers and Visuals with chained overlays & route guards, and Visuals enforce active Daily Challenge input lockout.',
   ],
-  actionLabel: 'EXPLORE SOLVERS →',
-  actionRoute: '/solver',
+  actionLabel: 'VIEW ACHIEVEMENTS →',
+  actionRoute: '/achievements',
 };

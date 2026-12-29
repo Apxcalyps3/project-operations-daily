@@ -1,7 +1,7 @@
 import { supabase, OperationType, handleSupabaseError } from './supabase';
 import { CHALLENGE_KEYS, getDayKey, isCurrentDailyDate } from './dailyChallengesService';
 import { getMonthKey, getIsoWeekKey } from './challengeStatsService';
-import { shiftDateKey } from './streakService';
+import { shiftDateKey, ALL_CHALLENGE_TRACKS } from './streakService';
 import {
   VALID_VISUAL_MODULES,
   VALID_VISUAL_SOURCES,
@@ -9,6 +9,15 @@ import {
   buildVisualAutoDescription,
 } from './visual/visualModulesRegistry';
 import { clearUserNotificationState, APP_RELEASE_VERSION } from './notificationService';
+import {
+  clearLocalAchievementCache,
+  syncAchievementsFromCloud,
+} from './achievements/achievementStore';
+import {
+  evaluateAchievements,
+  runRetroactiveBackfill,
+} from './achievements/achievementEngine';
+import { clearLocalShareCache } from './shareService';
 
 /**
  * api.js — Storage & Cloud Synchronization Service for Operations Daily (v5.0.3)
@@ -20,6 +29,7 @@ export { CHALLENGE_KEYS };
 
 const SOLVE_HISTORY_KEY = 'operations_daily_solve_history';
 const VISUALS_HISTORY_KEY = 'operations_daily_visuals_history';
+const QUIZ_HISTORY_KEY = 'operations_daily_quiz_history';
 const RATINGS_KEY = 'operations_daily_ratings';
 export const CHALLENGE_UPDATED_EVENT = 'operations-daily:challenge-updated';
 
@@ -43,6 +53,7 @@ export function clearUserLocalCaches() {
   try {
     localStorage.removeItem(SOLVE_HISTORY_KEY);
     localStorage.removeItem(VISUALS_HISTORY_KEY);
+    localStorage.removeItem(QUIZ_HISTORY_KEY);
     localStorage.removeItem(RATINGS_KEY);
     Object.values(CHALLENGE_KEYS).forEach((key) => {
       if (key) localStorage.removeItem(key);
@@ -51,6 +62,8 @@ export function clearUserLocalCaches() {
     // ignore storage access errors
   }
   clearUserNotificationState();
+  clearLocalAchievementCache();
+  clearLocalShareCache();
   notifyChallengeHistoryUpdated();
 }
 
@@ -58,11 +71,13 @@ const VALID_SOLVE_TYPES = new Set([
   'LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS',
   'DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP',
   'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS',
+  'PE', 'CE', 'MS', 'TS', 'BE',
 ]);
 const VALID_CHALLENGE_TYPES = new Set([
   'LP', 'IP', 'SA', 'SP',
   'OR2_DP', 'OR2_ST', 'OR2_DG', 'OR2_NL',
   'OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_LQ',
+  'ERGO_PE', 'ERGO_CE', 'ERGO_MS', 'ERGO_TS', 'ERGO_BE',
 ]);
 
 function getAuthenticatedUid() {
@@ -329,6 +344,7 @@ export function saveSolveRecord(type = 'LP', details = {}) {
 
     const updated = [localRecord, ...history.filter((h) => h.id !== recordId)].slice(0, 50);
     localStorage.setItem(SOLVE_HISTORY_KEY, JSON.stringify(updated));
+    evaluateAchievements({ trigger: 'SOLVER' });
 
     const uid = getAuthenticatedUid();
     if (uid && supabase) {
@@ -401,6 +417,7 @@ export function markChallengeAsSolved(type = 'LP', dateKey, modelSnapshot = {}, 
     data[cleanDateKey] = localRecord;
     localStorage.setItem(key, JSON.stringify(data));
     notifyChallengeHistoryUpdated();
+    evaluateAchievements({ trigger: 'CHALLENGE' });
 
     const uid = getAuthenticatedUid();
     if (uid && supabase && /^\d{4}-\d{2}-\d{2}$/.test(cleanDateKey)) {
@@ -436,27 +453,14 @@ export function markChallengeAsSolved(type = 'LP', dateKey, modelSnapshot = {}, 
 }
 
 /**
- * Fetches all 14 challenge tracks in a single Postgres query,
+ * Fetches all challenge tracks in a single Postgres query,
  * merges & uploads any missing local guest records (so guest streaks carry over),
  * persists merged caches locally, and emits a challenge update event.
  */
 export async function fetchAllChallengeHistoryFromCloud() {
-  const result = {
-    LP: getChallengeHistory('LP'),
-    IP: getChallengeHistory('IP'),
-    SA: getChallengeHistory('SA'),
-    SP: getChallengeHistory('SP'),
-    OR2_DP: getChallengeHistory('OR2_DP'),
-    OR2_ST: getChallengeHistory('OR2_ST'),
-    OR2_DG: getChallengeHistory('OR2_DG'),
-    OR2_NL: getChallengeHistory('OR2_NL'),
-    OM_ST: getChallengeHistory('OM_ST'),
-    OM_FL: getChallengeHistory('OM_FL'),
-    OM_LY: getChallengeHistory('OM_LY'),
-    OM_FC: getChallengeHistory('OM_FC'),
-    OM_CB: getChallengeHistory('OM_CB'),
-    OM_LQ: getChallengeHistory('OM_LQ'),
-  };
+  const result = Object.fromEntries(
+    ALL_CHALLENGE_TRACKS.map((track) => [track, getChallengeHistory(track)])
+  );
 
   const uid = getAuthenticatedUid();
   if (!uid || !supabase) {
@@ -560,7 +564,10 @@ export async function syncUserCloudData() {
     fetchSolveHistoryFromCloud(),
     fetchAllChallengeHistoryFromCloud(),
     fetchVisualHistoryFromCloud(),
+    fetchQuizHistoryFromCloud(),
+    syncAchievementsFromCloud(),
   ]);
+  runRetroactiveBackfill({ force: true });
   return { synced: true, syncedAt: new Date().toISOString() };
 }
 
@@ -638,6 +645,7 @@ export function saveVisualRecord({
 
     const updated = [localRecord, ...history.filter((h) => h.id !== recordId)].slice(0, 50);
     localStorage.setItem(VISUALS_HISTORY_KEY, JSON.stringify(updated));
+    evaluateAchievements({ trigger: 'VISUAL' });
 
     const uid = getAuthenticatedUid();
     if (uid && supabase) {
@@ -1606,4 +1614,185 @@ export async function fetchMyLeaderboardEntry(todayKey = getDayKey()) {
     }
     return null;
   }
+}
+
+/* ── Quiz History (localStorage + optional Supabase quiz_history sync) ── */
+
+function readLocalQuizHistory() {
+  try {
+    const raw = localStorage.getItem(QUIZ_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalQuizHistory(records) {
+  try {
+    localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(records));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function mapQuizRow(row) {
+  const payload = toJsonObject(row.payload);
+  return {
+    ...payload,
+    id: row.id,
+    userId: row.user_id,
+    status: 'COMPLETED',
+    completedAt: row.completed_at || payload.completedAt || row.created_at,
+    createdAt: row.created_at || payload.createdAt,
+  };
+}
+
+export function getQuizHistory() {
+  return readLocalQuizHistory();
+}
+
+export function saveQuizRecord(quizRecord) {
+  if (!quizRecord || quizRecord.status !== 'COMPLETED') return null;
+
+  const id = sanitizeId(quizRecord.id || `quiz_${Date.now()}`);
+  const record = {
+    ...quizRecord,
+    id,
+    status: 'COMPLETED',
+    savedToHistory: true,
+    savedAt: new Date().toISOString(),
+  };
+
+  const current = readLocalQuizHistory().filter((r) => r.id !== id);
+  const next = [record, ...current].slice(0, 100);
+  writeLocalQuizHistory(next);
+  evaluateAchievements({ trigger: 'QUIZ' });
+
+  const uid = getAuthenticatedUid();
+  if (uid && supabase) {
+    Promise.resolve(profileReadyPromise)
+      .then(async () => {
+        const { error } = await supabase.from('quiz_history').upsert(
+          {
+            id,
+            user_id: uid,
+            test_type: String(record.config?.testType || 'MIXED'),
+            score: Number(record.grading?.score || 0),
+            total: Number(record.grading?.total || record.items?.length || 0),
+            percentage: Number(record.grading?.percentage || 0),
+            elapsed_seconds: Number(record.elapsedSeconds || 0),
+            topic_ids: Array.isArray(record.config?.topicIds) ? record.config.topicIds : [],
+            payload: record,
+            completed_at: record.completedAt || record.savedAt,
+          },
+          { onConflict: 'id' }
+        );
+        if (error) {
+          // Graceful fallback: table may not be migrated yet in Supabase
+          console.warn('Quiz history cloud sync skipped:', error.message);
+        }
+      })
+      .catch(() => {
+        // non-fatal local-first fallback
+      });
+  }
+
+  return record;
+}
+
+export async function fetchQuizHistoryFromCloud() {
+  const local = readLocalQuizHistory();
+  const uid = getAuthenticatedUid();
+  if (!uid || !supabase) return local;
+
+  try {
+    const { data, error } = await supabase
+      .from('quiz_history')
+      .select('id, user_id, payload, completed_at, created_at')
+      .eq('user_id', uid)
+      .order('completed_at', { ascending: false })
+      .limit(100);
+
+    if (error) {
+      // Graceful fallback when quiz_history table has not been migrated yet
+      return local;
+    }
+
+    const remote = (Array.isArray(data) ? data : []).map(mapQuizRow);
+    const byId = new Map();
+    for (const r of remote) byId.set(r.id, r);
+    for (const l of local) {
+      if (!byId.has(l.id)) byId.set(l.id, l);
+    }
+    const merged = [...byId.values()].sort((a, b) => {
+      const ta = new Date(a.completedAt || a.savedAt || a.createdAt || 0).getTime();
+      const tb = new Date(b.completedAt || b.savedAt || b.createdAt || 0).getTime();
+      return tb - ta;
+    });
+    writeLocalQuizHistory(merged.slice(0, 100));
+    return merged.slice(0, 100);
+  } catch {
+    return local;
+  }
+}
+
+export function renameQuizRecord(id, nextName) {
+  const trimmed = String(nextName || '').trim().slice(0, 80);
+  if (!trimmed) return readLocalQuizHistory();
+
+  let updatedRecord = null;
+  const next = readLocalQuizHistory().map((r) => {
+    if (r.id !== id) return r;
+    updatedRecord = { ...r, name: trimmed };
+    return updatedRecord;
+  });
+  if (!updatedRecord) return next;
+
+  writeLocalQuizHistory(next);
+
+  const uid = getAuthenticatedUid();
+  if (uid && supabase) {
+    supabase
+      .from('quiz_history')
+      .update({ payload: updatedRecord })
+      .eq('id', id)
+      .eq('user_id', uid)
+      .then(() => {})
+      .catch(() => {});
+  }
+  return next;
+}
+
+export function deleteQuizRecord(id) {
+  const next = readLocalQuizHistory().filter((r) => r.id !== id);
+  writeLocalQuizHistory(next);
+
+  const uid = getAuthenticatedUid();
+  if (uid && supabase) {
+    supabase
+      .from('quiz_history')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', uid)
+      .then(() => {})
+      .catch(() => {});
+  }
+  return next;
+}
+
+export function clearQuizHistory() {
+  writeLocalQuizHistory([]);
+
+  const uid = getAuthenticatedUid();
+  if (uid && supabase) {
+    supabase
+      .from('quiz_history')
+      .delete()
+      .eq('user_id', uid)
+      .then(() => {})
+      .catch(() => {});
+  }
+  return [];
 }

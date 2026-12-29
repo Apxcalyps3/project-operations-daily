@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <mask id="hq-clock-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="white" />
+      <circle cx="772" cy="776" r="214" fill="black" />
+      <circle cx="512" cy="128" r="20" fill="black" />
+    </mask>
+    <mask id="hq-clip-hole" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="white" />
+      <circle cx="512" cy="128" r="20" fill="black" />
+    </mask>
+  </defs>
+  <g mask="url(#hq-clock-cutout)">
+    <rect x="176" y="136" width="672" height="792" rx="48" stroke="#68a67f" stroke-width="38" />
+    <path d="M276 320H372V416H276V320Z" stroke="#68a67f" stroke-width="28" stroke-linejoin="round" />
+    <path d="M294 368L318 392L358 340" stroke="#68a67f" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M432 346H742" stroke="#68a67f" stroke-width="30" stroke-linecap="round" />
+    <path d="M432 396H642" stroke="#68a67f" stroke-width="22" stroke-linecap="round" opacity="0.8" />
+
+    <path d="M276 492H372V588H276V492Z" stroke="#68a67f" stroke-width="28" stroke-linejoin="round" />
+    <path d="M294 540L318 564L358 512" stroke="#68a67f" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M432 518H742" stroke="#68a67f" stroke-width="30" stroke-linecap="round" />
+    <path d="M432 568H684" stroke="#68a67f" stroke-width="22" stroke-linecap="round" opacity="0.8" />
+
+    <path d="M276 664H372V760H276V664Z" stroke="#68a67f" stroke-width="28" stroke-linejoin="round" />
+    <path d="M432 690H712" stroke="#68a67f" stroke-width="30" stroke-linecap="round" />
+    <path d="M432 740H610" stroke="#68a67f" stroke-width="22" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <rect x="362" y="76" width="300" height="104" rx="28" fill="#68a67f" mask="url(#hq-clip-hole)" />
+  <circle cx="772" cy="776" r="180" stroke="#68a67f" stroke-width="34" />
+  <line x1="772" y1="634" x2="772" y2="654" stroke="#68a67f" stroke-width="20" stroke-linecap="round" />
+  <line x1="772" y1="898" x2="772" y2="918" stroke="#68a67f" stroke-width="20" stroke-linecap="round" />
+  <line x1="630" y1="776" x2="650" y2="776" stroke="#68a67f" stroke-width="20" stroke-linecap="round" />
+  <line x1="894" y1="776" x2="914" y2="776" stroke="#68a67f" stroke-width="20" stroke-linecap="round" />
+  <path d="M772 694V776L834 808" stroke="#68a67f" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

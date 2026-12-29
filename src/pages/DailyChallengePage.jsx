@@ -18,7 +18,7 @@ import CountdownTimer from '../components/challenge/CountdownTimer';
 import StreakBanner from '../components/challenge/StreakBanner';
 import ChallengeStatsView from '../components/challenge/ChallengeStatsView';
 import ChallengeLeaderboardView from '../components/challenge/ChallengeLeaderboardView';
-import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, LeanQualityIcon } from '../components/common/RetroIcons';
+import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, LeanQualityIcon, PhysicalErgoIcon, CognitiveErgoIcon, MotionStudyIcon, TimeStudyIcon, BoshEnvIcon } from '../components/common/RetroIcons';
 import MathText from '../components/common/MathText';
 import { formatVariable } from '../services/mathFormatting';
 import { useChallengeStreaks } from '../hooks/useChallengeStreaks';
@@ -167,13 +167,57 @@ const CHALLENGE_TRACKS = [
     altText: 'Daily Lean, Total Productive Maintenance & Quality Challenge',
     keywords: ['Lean', 'TPM', 'Maintenance', 'Quality', 'SPC', 'Cp', 'Cpk', 'OEE', 'SMED', 'Weibull'],
   },
+  {
+    track: 'ERGO_PE',
+    course: 'ERGO',
+    title: 'DAILY PHYSICAL ERGONOMICS',
+    Icon: PhysicalErgoIcon,
+    altText: 'Daily Physical Ergonomics Challenge',
+    keywords: ['ERGO', 'NIOSH', 'RWL', 'Lifting Index', 'Metabolic', 'Rest Allowance'],
+  },
+  {
+    track: 'ERGO_CE',
+    course: 'ERGO',
+    title: 'DAILY COGNITIVE ERGONOMICS',
+    Icon: CognitiveErgoIcon,
+    altText: 'Daily Cognitive Ergonomics Challenge',
+    keywords: ['ERGO', 'Fitts', 'Hick', 'Hyman', 'Reaction Time', 'SDT', 'Signal Detection'],
+  },
+  {
+    track: 'ERGO_MS',
+    course: 'ERGO',
+    title: 'DAILY MOTION STUDY',
+    Icon: MotionStudyIcon,
+    altText: 'Daily Motion Study Challenge',
+    keywords: ['ERGO', 'MTM', 'MTM-1', 'MOST', 'TMU', 'Two-Handed', 'Balance Efficiency'],
+  },
+  {
+    track: 'ERGO_TS',
+    course: 'ERGO',
+    title: 'DAILY TIME STUDY',
+    Icon: TimeStudyIcon,
+    altText: 'Daily Time Study & Work Measurement Challenge',
+    keywords: ['ERGO', 'Time Study', 'Standard Time', 'Normal Time', 'Westinghouse', 'Work Sampling', 'Learning Curve'],
+  },
+  {
+    track: 'ERGO_BE',
+    course: 'ERGO',
+    title: 'DAILY BOSH & ISO',
+    Icon: BoshEnvIcon,
+    altText: 'Daily Environmental Ergonomics & BOSH / ISO Challenge',
+    keywords: ['ERGO', 'BOSH', 'ISO', 'Noise', 'TWA', 'WBGT', 'Lumen', 'Vibration', 'FR', 'SR'],
+  },
 ];
 
+const countTracksByCourse = (courseId) =>
+  CHALLENGE_TRACKS.filter((item) => item.course === courseId).length;
+
 const CHALLENGE_FILTER_OPTIONS = [
-  { id: 'ALL', label: 'ALL (14)' },
-  { id: 'OR1', label: 'OR I (4)' },
-  { id: 'OR2', label: 'OR II (4)' },
-  { id: 'OM', label: 'OM (6)' },
+  { id: 'ALL', label: `ALL (${CHALLENGE_TRACKS.length})` },
+  { id: 'OR1', label: `OR I (${countTracksByCourse('OR1')})` },
+  { id: 'OR2', label: `OR II (${countTracksByCourse('OR2')})` },
+  { id: 'OM', label: `OM (${countTracksByCourse('OM')})` },
+  { id: 'ERGO', label: `ERGO (${countTracksByCourse('ERGO')})` },
 ];
 
 const DailyChallengePage = ({ initialTab = 'hub' }) => {
@@ -285,7 +329,7 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
   const getActiveModel = () => {
     if (!selectedChallenge) return null;
     const up = String(selectedChallenge).toUpperCase();
-    if (up.startsWith('OR2_') || up.startsWith('OM_')) {
+    if (up.startsWith('OR2_') || up.startsWith('OM_') || up.startsWith('ERGO_')) {
       return getChallengeModelForDate(selectedChallenge, activeDateKey);
     }
     switch (selectedChallenge) {
@@ -453,7 +497,7 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
             onClick={() => setActiveTab('hub')}
             className={`challenge-mode-tab-btn ${activeTab === 'hub' ? 'is-active' : ''}`}
           >
-            CHALLENGES (14)
+            CHALLENGES ({CHALLENGE_TRACKS.length})
           </button>
           <button
             type="button"
@@ -494,7 +538,7 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
             <HubSearchBar
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search daily challenges (e.g. LP, Dijkstra, EOQ, Forecasting, SPC)..."
+              placeholder="Search challenges..."
               ariaLabel="Search daily challenges"
               resultSummary={resultSummary}
             />
@@ -627,7 +671,19 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
               }}
             >
               {/* Left Column: Problem Display */}
-              {String(selectedChallenge).startsWith('OM_') ? (
+              {String(selectedChallenge).startsWith('ERGO_') ? (
+                <div className="space-y-4 font-mono" style={{ color: 'var(--text-main)' }}>
+                  <div className="text-xs uppercase tracking-widest opacity-80">{activeModel?.subtitle}</div>
+                  <div className="text-sm sm:text-base font-bold leading-relaxed">
+                    <MathText text={activeModel?.prompt || ''} />
+                  </div>
+                  {activeModel?.hint && (
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', padding: '8px 12px', borderRadius: '6px', border: '1px dashed var(--border-panel, #333333)' }}>
+                      HINT: <MathText text={activeModel.hint} />
+                    </div>
+                  )}
+                </div>
+              ) : String(selectedChallenge).startsWith('OM_') ? (
                 <OMChallengeDisplay model={activeModel} />
               ) : String(selectedChallenge).startsWith('OR2_') ? (
                 <OR2ChallengeDisplay model={activeModel} />

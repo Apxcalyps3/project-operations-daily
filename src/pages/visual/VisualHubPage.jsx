@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import Window from '../../components/layout/Window';
@@ -10,6 +10,8 @@ import HubSearchBar, {
   scoreHubQuery,
 } from '../../components/common/HubSearchBar';
 import { getModulesForCourse } from '../../services/visual/visualModulesRegistry';
+import SolverLockedModal from '../../components/quiz/SolverLockedModal';
+import { getActiveOngoingQuiz, ACTIVE_QUIZ_EVENT } from '../../services/quiz/quizSessionStore';
 import {
   Opt2DIcon,
   Opt3DIcon,
@@ -31,6 +33,11 @@ import {
   MatrixPrioritizationIcon,
   SipocCtqIcon,
   TpmOeeIcon,
+  NioshVizIcon,
+  CognitiveCurveVizIcon,
+  WorkCurveVizIcon,
+  NasaTlxVizIcon,
+  BoshEnvVizIcon,
 } from '../../components/common/RetroIcons';
 
 const VISUAL_MODULES = [
@@ -54,24 +61,43 @@ const VISUAL_MODULES = [
   { slug: 'matrix-prioritization', title: 'MATRIX & PRIORITIZATION', Icon: MatrixPrioritizationIcon, courses: ['OR2', 'OM'], keywords: ['Matrix', 'QFD', 'L-Matrix', 'Prioritization', 'AHP', 'Pairwise', 'Saaty', 'Consistency Ratio', 'New 7 QC'] },
   { slug: 'sipoc-ctq', title: 'SIPOC & CTQ TREE', Icon: SipocCtqIcon, courses: ['OM'], keywords: ['SIPOC', 'CTQ', 'Critical to Quality', 'Six Sigma', 'DMAIC', 'Suppliers', 'Inputs', 'Outputs', 'Customers'] },
   { slug: 'tpm-oee', title: 'TPM OEE & 5S / SMED', Icon: TpmOeeIcon, courses: ['OM'], keywords: ['TPM', 'OEE', 'TEEP', 'Waterfall', 'Six Big Losses', 'SMED', 'Changeover', '5S', '5S Radar', 'Audit'] },
+  { slug: 'niosh-lifting', title: 'NIOSH LIFTING RISK', Icon: NioshVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'NIOSH', 'RWL', 'Lifting Index', 'HM', 'VM', 'DM', 'AM', 'FM', 'CM', 'Physical Ergonomics'] },
+  { slug: 'cognitive-curve', title: 'FITTS & HICK CURVE', Icon: CognitiveCurveVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'Fitts', 'Hick', 'Hyman', 'Reaction Time', 'Movement Time', 'Cognitive Ergonomics'] },
+  { slug: 'work-study-chart', title: 'MOTION & LEARNING CURVE', Icon: WorkCurveVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'Learning Curve', 'Wright', 'Two-Handed', 'Motion Balance', 'Time Study'] },
+  { slug: 'nasa-tlx', title: 'NASA-TLX & ANTHROPOMETRY', Icon: NasaTlxVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'NASA-TLX', 'Workload', 'Anthropometry', 'Percentile', 'Bell Curve', 'P5', 'P95'] },
+  { slug: 'bosh-env', title: 'BOSH / ISO NOISE & WBGT', Icon: BoshEnvVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'BOSH', 'ISO', 'Noise', 'TWA', 'Dose', 'dBA', 'WBGT', 'Heat Stress'] },
 ];
 
 const COURSE_FILTERS = [
-  { id: 'ALL', label: 'ALL (20)' },
-  { id: 'OR1', label: 'OR I (4)' },
-  { id: 'OR2', label: 'OR II (6)' },
-  { id: 'OM', label: 'OM (13)' },
+  { id: 'ALL', label: `ALL (${VISUAL_MODULES.length})` },
+  { id: 'OR1', label: `OR I (${getModulesForCourse('OR1').length})` },
+  { id: 'OR2', label: `OR II (${getModulesForCourse('OR2').length})` },
+  { id: 'OM', label: `OM (${getModulesForCourse('OM').length})` },
+  { id: 'ERGO', label: `ERGO (${getModulesForCourse('ERGO').length})` },
 ];
 
 /**
  * VisualHubPage (/visuals)
- * Unified 20-card Visuals hub with course filter chips (ALL | OR I | OR II | OM).
+ * Unified 25-card Visuals hub with course filter chips (ALL | OR I | OR II | OM | ERGO).
  */
 const VisualHubPage = () => {
   const navigate = useNavigate();
   const [activeCourse, setActiveCourse] = useCourseFilter({ includeAll: true });
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [ongoingQuiz, setOngoingQuiz] = useState(() => getActiveOngoingQuiz());
+  const [lockedPromptTitle, setLockedPromptTitle] = useState(null);
+
+  useEffect(() => {
+    const sync = () => setOngoingQuiz(getActiveOngoingQuiz());
+    sync();
+    window.addEventListener(ACTIVE_QUIZ_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(ACTIVE_QUIZ_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const { visibleModules, resultSummary } = useMemo(() => {
     const courseScoped =
@@ -110,7 +136,11 @@ const VisualHubPage = () => {
     };
   }, [activeCourse, searchQuery]);
 
-  const handleOpenModule = (slug) => {
+  const handleOpenModule = (slug, title) => {
+    if (ongoingQuiz) {
+      setLockedPromptTitle(title);
+      return;
+    }
     if (slug === 'optimization-2d') {
       if (activeCourse === 'OR2') {
         navigate(`/visuals/${slug}`, { state: { initialMode: 'NLP_1D' } });
@@ -152,7 +182,7 @@ const VisualHubPage = () => {
       <HubSearchBar
         value={searchQuery}
         onChange={setSearchQuery}
-        placeholder="Search diagrams, QC tools, or modes (e.g. Ishikawa, 5S, AHP, I-MR, VSM)..."
+        placeholder="Search visuals..."
         ariaLabel="Search visuals"
         resultSummary={resultSummary}
       />
@@ -164,8 +194,9 @@ const VisualHubPage = () => {
               key={slug}
               title={title}
               svgIcon={<Icon />}
-              onClick={() => handleOpenModule(slug)}
+              onClick={() => handleOpenModule(slug, title)}
               altText={title}
+              locked={Boolean(ongoingQuiz)}
             />
           ))}
         </div>
@@ -176,6 +207,14 @@ const VisualHubPage = () => {
           onClear={() => setSearchQuery('')}
         />
       )}
+
+      <SolverLockedModal
+        open={Boolean(lockedPromptTitle && ongoingQuiz)}
+        mode="visual"
+        itemTitle={lockedPromptTitle || ''}
+        ongoingQuiz={ongoingQuiz}
+        onClose={() => setLockedPromptTitle(null)}
+      />
     </div>
   );
 };

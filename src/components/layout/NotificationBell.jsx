@@ -11,6 +11,8 @@ import {
   dismissAllNotifications,
   markUrgentToastShown,
 } from '../../services/notificationService';
+import { ACHIEVEMENTS_UPDATED_EVENT } from '../../services/achievements/achievementStore';
+import { SHARE_INBOX_UPDATED_EVENT } from '../../services/shareService';
 
 const NotificationBell = () => {
   const navigate = useNavigate();
@@ -46,11 +48,17 @@ const NotificationBell = () => {
     };
     window.addEventListener(NOTIF_EVENT, handleUpdate);
     window.addEventListener(CHALLENGE_UPDATED_EVENT, handleUpdate);
+    window.addEventListener(ACHIEVEMENTS_UPDATED_EVENT, handleUpdate);
+    window.addEventListener(SHARE_INBOX_UPDATED_EVENT, handleUpdate);
+    window.addEventListener('pod:local-data-restored', handleUpdate);
     window.addEventListener('storage', handleStorage);
     const timer = setInterval(refresh, 60000);
     return () => {
       window.removeEventListener(NOTIF_EVENT, handleUpdate);
       window.removeEventListener(CHALLENGE_UPDATED_EVENT, handleUpdate);
+      window.removeEventListener(ACHIEVEMENTS_UPDATED_EVENT, handleUpdate);
+      window.removeEventListener(SHARE_INBOX_UPDATED_EVENT, handleUpdate);
+      window.removeEventListener('pod:local-data-restored', handleUpdate);
       window.removeEventListener('storage', handleStorage);
       clearInterval(timer);
     };

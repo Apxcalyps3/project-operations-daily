@@ -17,6 +17,11 @@ export const CHALLENGE_TRACK_SLUGS = {
   OM_FC: 'om-fc',
   OM_CB: 'om-cb',
   OM_LQ: 'om-lq',
+  ERGO_PE: 'ergo-pe',
+  ERGO_CE: 'ergo-ce',
+  ERGO_MS: 'ergo-ms',
+  ERGO_TS: 'ergo-ts',
+  ERGO_BE: 'ergo-be',
 };
 
 const SLUG_TO_TRACK = Object.fromEntries(
