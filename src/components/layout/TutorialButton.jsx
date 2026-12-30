@@ -127,7 +127,7 @@ const TAB_CONTENT = {
       },
       {
         title: 'UNIFIED COURSE CHIPS',
-        text: 'Filter any hub using ALL | OR I | OR II | OM chips. Your last selected course stays synced across menus.',
+        text: 'Filter any hub using ALL | OPRE | OPMA | ERGO chips. Your last selected course stays synced across menus.',
       },
       {
         title: 'FORMULA SPOTLIGHT',
@@ -189,7 +189,7 @@ const TAB_CONTENT = {
     cards: [
       {
         title: '14 DAILY TRACKS',
-        text: 'Solve deterministically seeded daily problems across 4 OR I, 4 OR II, and 6 OM tracks—new problems go live at local midnight.',
+        text: 'Solve deterministically seeded daily problems across 8 OPRE, 6 OPMA, and 5 ERGO tracks—new problems go live at local midnight.',
       },
       {
         title: 'TODAY INTEGRITY LOCKOUT',
@@ -214,7 +214,7 @@ const TAB_CONTENT = {
       },
       {
         title: 'COURSE-SCOPED ACTIONS',
-        text: 'Filter Solver and Visuals History by OR I, OR II, or OM—JSON exports and Clear actions apply strictly to your selected course.',
+        text: 'Filter Solver and Visuals History by OPRE, OPMA, or ERGO—JSON exports and Clear actions apply strictly to your selected course.',
       },
       {
         title: 'GUEST VS. CLOUD SYNC',

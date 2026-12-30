@@ -2,10 +2,12 @@ import React from 'react';
 import { matchesSearchQuery, scoreSearchMatch } from '../../services/searchMatcher';
 
 export const HUB_COURSE_LABELS = {
-  OR1: 'OR I',
-  OR2: 'OR II',
-  OM: 'OM',
+  OPRE: 'OPRE',
+  OPMA: 'OPMA',
   ERGO: 'ERGO',
+  OR1: 'OPRE',
+  OR2: 'OPRE',
+  OM: 'OPMA',
 };
 
 const getHubSearchFields = (item) => {

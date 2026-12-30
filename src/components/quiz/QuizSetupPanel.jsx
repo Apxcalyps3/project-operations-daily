@@ -125,7 +125,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
               maxLength={80}
               value={quizName}
               onChange={(e) => setQuizName(e.target.value)}
-              placeholder="Optional custom name (e.g. Midterm Prep, OR I Drill)"
+              placeholder="Optional custom name (e.g. Midterm Prep, OPRE Drill)"
               className="pill-input quiz-input"
               aria-label="Quiz name"
               style={{ maxWidth: '520px' }}

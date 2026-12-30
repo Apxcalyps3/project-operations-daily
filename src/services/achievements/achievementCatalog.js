@@ -26,7 +26,7 @@ export const ACHIEVEMENT_CATALOG = [
   {
     id: 'first_solve',
     title: 'First Solution',
-    description: 'Complete your first problem in any Solver across OR I, OR II, OM, or ERGO.',
+    description: 'Complete your first problem in any Solver across OPRE, OPMA, or ERGO.',
     category: 'SOLVER',
     rarity: 'COMMON',
     xp: 25,
@@ -55,12 +55,12 @@ export const ACHIEVEMENT_CATALOG = [
   },
   {
     id: 'all_4_courses',
-    title: 'Four-Course Polymath',
-    description: 'Solve at least 1 problem in each course: OR I, OR II, OM, and ERGO.',
+    title: 'Three-Course Polymath',
+    description: 'Solve at least 1 problem in each course: OPRE, OPMA, and ERGO.',
     category: 'SOLVER',
     rarity: 'EPIC',
     xp: 120,
-    target: 4,
+    target: 3,
     icon: '❖',
   },
   {
@@ -118,11 +118,11 @@ export const ACHIEVEMENT_CATALOG = [
   {
     id: 'four_course_day',
     title: 'Grand Slam Day',
-    description: 'Solve at least 1 Daily Challenge from OR I, OR II, OM, and ERGO on the same date.',
+    description: 'Solve at least 1 Daily Challenge from OPRE, OPMA, and ERGO on the same date.',
     category: 'CHALLENGE',
     rarity: 'LEGENDARY',
     xp: 250,
-    target: 4,
+    target: 3,
     icon: '♛',
   },
   {
@@ -222,11 +222,11 @@ export const ACHIEVEMENT_CATALOG = [
   {
     id: 'visual_all_courses',
     title: 'Visual Polymath',
-    description: 'Save or export at least 1 visual from OR I, OR II, OM, and ERGO.',
+    description: 'Save or export at least 1 visual from OPRE, OPMA, and ERGO.',
     category: 'VISUAL',
     rarity: 'EPIC',
     xp: 120,
-    target: 4,
+    target: 3,
     icon: '⬡',
   },
   {
@@ -274,11 +274,11 @@ export const ACHIEVEMENT_CATALOG = [
   {
     id: 'quiz_all_courses',
     title: 'Full-Spectrum Exam',
-    description: 'Complete a single quiz spanning topics from all 4 courses.',
+    description: 'Complete a single quiz spanning topics from all 3 courses (OPRE, OPMA, ERGO).',
     category: 'QUIZZER',
     rarity: 'EPIC',
     xp: 120,
-    target: 4,
+    target: 3,
     icon: '⊞',
   },
   {

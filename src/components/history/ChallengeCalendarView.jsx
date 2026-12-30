@@ -7,9 +7,8 @@ import CourseFilterBar, { useCourseFilter } from '../common/CourseFilterBar';
 import { computeAllChallengeStreaks, COURSE_TRACKS } from '../../services/streakService';
 
 const CHALLENGE_HISTORY_COURSE_OPTIONS = [
-  { id: 'OR1', label: `OR I (${COURSE_TRACKS.OR1.length})` },
-  { id: 'OR2', label: `OR II (${COURSE_TRACKS.OR2.length})` },
-  { id: 'OM', label: `OM (${COURSE_TRACKS.OM.length})` },
+  { id: 'OPRE', label: `OPRE (${COURSE_TRACKS.OPRE.length})` },
+  { id: 'OPMA', label: `OPMA (${COURSE_TRACKS.OPMA.length})` },
   { id: 'ERGO', label: `ERGO (${COURSE_TRACKS.ERGO.length})` },
 ];
 import {
@@ -87,11 +86,9 @@ const ChallengeCalendarView = () => {
         <div className="window-title" style={{ minWidth: 0, flex: '1 1 auto' }}>
           {course === 'ERGO'
             ? 'ERGONOMICS & MOTION STUDY CHALLENGE HISTORY'
-            : course === 'OM'
+            : course === 'OPMA'
             ? 'OPERATIONS MANAGEMENT CHALLENGE HISTORY'
-            : course === 'OR2'
-            ? 'OPERATIONS RESEARCH II CHALLENGE HISTORY'
-            : 'OPERATIONS RESEARCH I CHALLENGE HISTORY'}
+            : 'OPERATIONS RESEARCH CHALLENGE HISTORY'}
         </div>
         <div style={{ fontSize: '0.74rem', color: 'var(--text-dim)', letterSpacing: '0.1em', fontWeight: 700, flexShrink: 0 }}>
           ARCHIVE RANGE: AUG 2026 — TODAY
@@ -111,7 +108,7 @@ const ChallengeCalendarView = () => {
         {/* Streak Summary Banner */}
         <StreakBanner streaks={streaks} variant="full" />
 
-        {/* Course Filter Chips (OR I | OR II | OM) */}
+        {/* Course Filter Chips (OPRE | OPMA | ERGO) */}
         <CourseFilterBar
           value={course}
           onChange={setCourse}
@@ -247,7 +244,7 @@ const ChallengeCalendarView = () => {
                 onInspectChallenge={handleInspectChallenge}
               />
             </>
-          ) : course === 'OM' ? (
+          ) : course === 'OPMA' ? (
             <>
               <CalendarSection
                 title="DAILY SCHEDULING THEORY"
@@ -298,41 +295,6 @@ const ChallengeCalendarView = () => {
                 onInspectChallenge={handleInspectChallenge}
               />
             </>
-          ) : course === 'OR2' ? (
-            <>
-              <CalendarSection
-                title="DAILY DYNAMIC & GOAL"
-                storageKey={CHALLENGE_KEYS.OR2_DP}
-                track="OR2_DP"
-                solvedDates={solvedByTrack.OR2_DP}
-                trackStreak={streaks.byTrack.OR2_DP}
-                onInspectChallenge={handleInspectChallenge}
-              />
-              <CalendarSection
-                title="DAILY QUEUEING & MARKOV"
-                storageKey={CHALLENGE_KEYS.OR2_ST}
-                track="OR2_ST"
-                solvedDates={solvedByTrack.OR2_ST}
-                trackStreak={streaks.byTrack.OR2_ST}
-                onInspectChallenge={handleInspectChallenge}
-              />
-              <CalendarSection
-                title="DAILY INVENTORY, DECISION & GAME"
-                storageKey={CHALLENGE_KEYS.OR2_DG}
-                track="OR2_DG"
-                solvedDates={solvedByTrack.OR2_DG}
-                trackStreak={streaks.byTrack.OR2_DG}
-                onInspectChallenge={handleInspectChallenge}
-              />
-              <CalendarSection
-                title="DAILY NONLINEAR PROGRAMMING"
-                storageKey={CHALLENGE_KEYS.OR2_NL}
-                track="OR2_NL"
-                solvedDates={solvedByTrack.OR2_NL}
-                trackStreak={streaks.byTrack.OR2_NL}
-                onInspectChallenge={handleInspectChallenge}
-              />
-            </>
           ) : (
             <>
               <CalendarSection
@@ -365,6 +327,38 @@ const ChallengeCalendarView = () => {
                 track="SP"
                 solvedDates={solvedByTrack.SP}
                 trackStreak={streaks.byTrack.SP}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY DYNAMIC & GOAL"
+                storageKey={CHALLENGE_KEYS.OR2_DP}
+                track="OR2_DP"
+                solvedDates={solvedByTrack.OR2_DP}
+                trackStreak={streaks.byTrack.OR2_DP}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY QUEUEING & MARKOV"
+                storageKey={CHALLENGE_KEYS.OR2_ST}
+                track="OR2_ST"
+                solvedDates={solvedByTrack.OR2_ST}
+                trackStreak={streaks.byTrack.OR2_ST}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY INVENTORY, DECISION & GAME"
+                storageKey={CHALLENGE_KEYS.OR2_DG}
+                track="OR2_DG"
+                solvedDates={solvedByTrack.OR2_DG}
+                trackStreak={streaks.byTrack.OR2_DG}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
+                title="DAILY NONLINEAR PROGRAMMING"
+                storageKey={CHALLENGE_KEYS.OR2_NL}
+                track="OR2_NL"
+                solvedDates={solvedByTrack.OR2_NL}
+                trackStreak={streaks.byTrack.OR2_NL}
                 onInspectChallenge={handleInspectChallenge}
               />
             </>

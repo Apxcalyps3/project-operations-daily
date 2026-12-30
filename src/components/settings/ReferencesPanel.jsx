@@ -20,7 +20,7 @@ const PLATFORM_LABELS = {
 /**
  * ReferencesPanel
  * Settings sub-panel providing curated academic textbooks, online optimization solvers,
- * and open learning resources for OR I, OR II, and OM.
+ * and open learning resources for OPRE, OPMA, and ERGO.
  */
 const ReferencesPanel = () => {
   const [category, setCategory] = useState('ALL');
@@ -62,7 +62,7 @@ const ReferencesPanel = () => {
       >
         <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.5, color: 'var(--text-dim)' }}>
           Curated textbooks, softwares &amp; webapps, and open academic documentation supporting Operations
-          Research (OR I &amp; OR II), Operations Management (OM), and Ergonomics &amp; Motion Study (ERGO).
+          Research (OPRE), Operations Management (OPMA), and Ergonomics &amp; Motion Study (ERGO).
         </p>
 
         {/* Filter Controls */}

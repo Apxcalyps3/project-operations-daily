@@ -24,7 +24,7 @@ import iconThemed from '../assets/icons/icon-td.svg';
 import iconThemel from '../assets/icons/icon-tl.svg';
 import iconHero from '../assets/icons/icon-hero.svg';
 
-const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSc6eeGgqaLGDVZFCXyb5OiIqlG-EpYliOptSceSQM_NHRepSg/viewform';
+const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDyhPUIu7dd1a-IAw_JObL0s2dOK_xCZj-jgbaw/viewform?usp=publish-editor';
 
 /* ─────────────────────────────────────────────────
    ThemePanel — 2-card theme selector:
@@ -93,9 +93,8 @@ const ThemePanel = () => {
    BugReportPanel — in-app silent bug report form (Google Forms)
 ───────────────────────────────────────────────── */
 const BUG_MODULES = [
-  'OR I Solvers',
-  'OR II Solvers',
-  'OM Solvers',
+  'OPRE Solvers',
+  'OPMA Solvers',
   'ERGO Solvers',
   'Built-In Quizzer',
   'Visuals / Diagrams',
@@ -634,7 +633,7 @@ const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
     </div>
 
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
-      <RetroMetricCard label={`${QUIZ_COURSES.length} COURSES`} value="OR I · II · OM · ERGO" subtext="Full curriculum coverage" />
+      <RetroMetricCard label={`${QUIZ_COURSES.length} COURSES`} value="OPRE · OPMA · ERGO" subtext="Full curriculum coverage" />
       <RetroMetricCard label={`${ORDERED_SOLVER_TYPES.length} SOLVERS`} value={String(ORDERED_SOLVER_TYPES.length)} subtext="Step-by-step engines" onClick={() => onRouteNavigate('/solver')} />
       <RetroMetricCard label={`${VALID_VISUAL_MODULES.size} VISUALS`} value={String(VALID_VISUAL_MODULES.size)} subtext="Interactive SVG studio" onClick={() => onRouteNavigate('/visuals')} />
       <RetroMetricCard label={`${ALL_CHALLENGE_TRACKS.length} CHALLENGES`} value={String(ALL_CHALLENGE_TRACKS.length)} subtext="Seeded daily tracks" onClick={() => onRouteNavigate('/challenge')} />

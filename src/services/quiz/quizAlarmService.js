@@ -41,51 +41,164 @@ export function formatMathPlainText(text) {
     .join('');
 }
 
+const ALARM_VOLUME_STORAGE_KEY = 'pod_quiz_alarm_volume';
+const DEFAULT_ALARM_VOLUME = 0.85;
+const MIN_ALARM_VOLUME = 0.2;
+const MAX_ALARM_VOLUME = 1.0;
+
+export function getAlarmVolume() {
+  try {
+    const raw = localStorage.getItem(ALARM_VOLUME_STORAGE_KEY);
+    if (raw === null) return DEFAULT_ALARM_VOLUME;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return DEFAULT_ALARM_VOLUME;
+    return Math.min(MAX_ALARM_VOLUME, Math.max(MIN_ALARM_VOLUME, parsed));
+  } catch {
+    return DEFAULT_ALARM_VOLUME;
+  }
+}
+
+export function setAlarmVolume(volume) {
+  const num = Number(volume);
+  const clamped = Number.isFinite(num)
+    ? Math.min(MAX_ALARM_VOLUME, Math.max(MIN_ALARM_VOLUME, num))
+    : DEFAULT_ALARM_VOLUME;
+  try {
+    localStorage.setItem(ALARM_VOLUME_STORAGE_KEY, String(clamped));
+  } catch {
+    // ignore storage errors
+  }
+  if (masterGain && audioCtx) {
+    masterGain.gain.setValueAtTime(clamped, audioCtx.currentTime);
+  }
+  return clamped;
+}
+
 let audioCtx = null;
+let masterCompressor = null;
+let masterGain = null;
+
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
-  if (!audioCtx) audioCtx = new Ctx();
+  if (!audioCtx) {
+    audioCtx = new Ctx();
+    masterCompressor = audioCtx.createDynamicsCompressor();
+    masterCompressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+    masterCompressor.knee.setValueAtTime(12, audioCtx.currentTime);
+    masterCompressor.ratio.setValueAtTime(8, audioCtx.currentTime);
+    masterCompressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
+    masterCompressor.release.setValueAtTime(0.12, audioCtx.currentTime);
+
+    masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(getAlarmVolume(), audioCtx.currentTime);
+
+    masterCompressor.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+  }
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
+  }
+  if (masterGain) {
+    masterGain.gain.setValueAtTime(getAlarmVolume(), audioCtx.currentTime);
   }
   return audioCtx;
 }
 
-function playTone(ctx, freq, startOffset, duration, gainLevel = 0.14, type = 'square') {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
-  gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
-  gain.gain.exponentialRampToValueAtTime(gainLevel, ctx.currentTime + startOffset + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(ctx.currentTime + startOffset);
-  osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+/**
+ * Unlocks Web Audio on user gesture (required by iOS Safari & mobile Chrome).
+ */
+export function unlockAudioContext() {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return false;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    // Silent micro-buffer prime for strict iOS Safari policies
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function playHarmonicTone(ctx, freq, startOffset, duration, gainLevel = 0.55, type = 'triangle', overtoneType = 'square') {
+  const start = ctx.currentTime + startOffset;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, start);
+  env.gain.linearRampToValueAtTime(gainLevel, start + 0.015);
+  env.gain.setValueAtTime(gainLevel * 0.9, start + Math.max(0.02, duration * 0.72));
+  env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+  const oscMain = ctx.createOscillator();
+  oscMain.type = type;
+  oscMain.frequency.setValueAtTime(freq, start);
+
+  const oscHarmonic = ctx.createOscillator();
+  const harmonicGain = ctx.createGain();
+  oscHarmonic.type = overtoneType;
+  oscHarmonic.frequency.setValueAtTime(freq * 2, start);
+  harmonicGain.gain.setValueAtTime(0.28, start);
+
+  oscMain.connect(env);
+  oscHarmonic.connect(harmonicGain);
+  harmonicGain.connect(env);
+  env.connect(masterCompressor || ctx.destination);
+
+  oscMain.start(start);
+  oscHarmonic.start(start);
+  oscMain.stop(start + duration + 0.03);
+  oscHarmonic.stop(start + duration + 0.03);
 }
 
 /**
- * Plays a short retro chime for quiz alarms.
+ * Plays a loud, clear retro alarm chime for quiz timers.
  * kind: 'checkpoint' | 'warning' | 'finish'
  */
 export function playAlarmChime(kind = 'checkpoint') {
   try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      if (kind === 'finish') {
+        navigator.vibrate([250, 120, 250, 120, 350]);
+      } else if (kind === 'warning') {
+        navigator.vibrate([200, 100, 200, 100, 200]);
+      } else {
+        navigator.vibrate([200, 100, 200]);
+      }
+    }
+
     const ctx = getAudioContext();
     if (!ctx) return false;
+
     if (kind === 'finish') {
-      playTone(ctx, 880, 0.0, 0.16, 0.15, 'triangle');
-      playTone(ctx, 659, 0.18, 0.16, 0.15, 'triangle');
-      playTone(ctx, 988, 0.36, 0.28, 0.16, 'triangle');
-      playTone(ctx, 1175, 0.68, 0.42, 0.14, 'triangle');
+      // 2-cycle completion fanfare so time-up is unmistakable
+      const cycleOffsets = [0, 0.92];
+      cycleOffsets.forEach((base) => {
+        playHarmonicTone(ctx, 880, base + 0.0, 0.16, 0.65, 'square', 'triangle');
+        playHarmonicTone(ctx, 1109, base + 0.17, 0.16, 0.65, 'square', 'triangle');
+        playHarmonicTone(ctx, 1319, base + 0.34, 0.22, 0.7, 'square', 'triangle');
+        playHarmonicTone(ctx, 1760, base + 0.58, 0.28, 0.72, 'triangle', 'square');
+      });
     } else if (kind === 'warning') {
-      playTone(ctx, 520, 0.0, 0.18, 0.15, 'sawtooth');
-      playTone(ctx, 440, 0.22, 0.22, 0.15, 'sawtooth');
+      // Urgent 3-pulse alert
+      const pulseOffsets = [0, 0.36, 0.72];
+      pulseOffsets.forEach((base) => {
+        playHarmonicTone(ctx, 660, base, 0.14, 0.62, 'sawtooth', 'square');
+        playHarmonicTone(ctx, 990, base + 0.15, 0.16, 0.62, 'sawtooth', 'square');
+      });
     } else {
-      playTone(ctx, 660, 0.0, 0.14, 0.13, 'sine');
-      playTone(ctx, 880, 0.16, 0.24, 0.14, 'sine');
+      // Crisp 2-pulse double chime
+      const pulseOffsets = [0, 0.44];
+      pulseOffsets.forEach((base) => {
+        playHarmonicTone(ctx, 880, base, 0.14, 0.58, 'triangle', 'sine');
+        playHarmonicTone(ctx, 1175, base + 0.15, 0.22, 0.6, 'triangle', 'square');
+      });
     }
     return true;
   } catch {

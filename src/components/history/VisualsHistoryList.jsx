@@ -20,9 +20,8 @@ import ShareModal from '../share/ShareModal';
 
 const HISTORY_COURSE_OPTIONS = [
   { id: 'ALL', label: 'ALL' },
-  { id: 'OR1', label: 'OR I' },
-  { id: 'OR2', label: 'OR II' },
-  { id: 'OM', label: 'OM' },
+  { id: 'OPRE', label: 'OPRE' },
+  { id: 'OPMA', label: 'OPMA' },
   { id: 'ERGO', label: 'ERGO' },
 ];
 
@@ -63,14 +62,12 @@ const VisualsHistoryList = () => {
     };
   }, []);
 
-  const isOR2 = course === 'OR2';
-  const isOM = course === 'OM';
-
   const courseHistory = useMemo(() => {
     if (course === 'ALL') return history;
     return history.filter((item) => {
-      const resolved = item?.course || resolveVisualCourse(item?.moduleId, item?.config || {});
-      return String(resolved).toUpperCase() === course;
+      const resolved = String(item?.course || resolveVisualCourse(item?.moduleId, item?.config || {})).toUpperCase();
+      const normalized = resolved === 'OR1' || resolved === 'OR2' ? 'OPRE' : resolved === 'OM' ? 'OPMA' : resolved;
+      return normalized === course;
     });
   }, [history, course]);
 
@@ -162,11 +159,9 @@ const VisualsHistoryList = () => {
             ? 'ALL VISUALS HISTORY'
             : course === 'ERGO'
             ? 'ERGONOMICS & MOTION STUDY VISUALS HISTORY'
-            : isOM
+            : course === 'OPMA'
             ? 'OPERATIONS MANAGEMENT VISUALS HISTORY'
-            : isOR2
-            ? 'OPERATIONS RESEARCH II VISUALS HISTORY'
-            : 'OPERATIONS RESEARCH I VISUALS HISTORY'}
+            : 'OPERATIONS RESEARCH VISUALS HISTORY'}
         </div>
         <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', letterSpacing: '0.1em', fontWeight: 700, flexShrink: 0 }}>
           {courseHistory.length} {courseHistory.length === 1 ? 'RECORD' : 'RECORDS'}

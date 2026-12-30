@@ -32,7 +32,7 @@ export const VALID_VISUAL_MODULES = new Set([
   'bosh-env',
 ]);
 
-export const VALID_VISUAL_COURSES = new Set(['OR1', 'OR2', 'OM', 'ERGO']);
+export const VALID_VISUAL_COURSES = new Set(['OPRE', 'OPMA', 'ERGO', 'OR1', 'OR2', 'OM']);
 
 export const VALID_VISUAL_SOURCES = new Set([
   'SAVE',
@@ -195,34 +195,32 @@ export const VISUAL_MODULE_META = {
 };
 
 const COURSE_MODULE_MAP = {
-  OR1: ['optimization-2d', 'optimization-3d', 'pert-cpm', 'network-flow'],
-  OR2: ['optimization-2d', 'optimization-3d', 'decision-tree', 'markov-chain', 'queueing-sim', 'matrix-prioritization'],
-  OM: ['fishbone', 'why-why', 'rel-chart', 'facility-layout', 'vsm', 'spc-chart', 'pareto-chart', 'qc-stats-plot', 'affinity-relations', 'tree-pdpc', 'matrix-prioritization', 'sipoc-ctq', 'tpm-oee'],
+  OPRE: ['optimization-2d', 'optimization-3d', 'pert-cpm', 'network-flow', 'decision-tree', 'markov-chain', 'queueing-sim', 'matrix-prioritization'],
+  OPMA: ['fishbone', 'why-why', 'rel-chart', 'facility-layout', 'vsm', 'spc-chart', 'pareto-chart', 'qc-stats-plot', 'affinity-relations', 'tree-pdpc', 'matrix-prioritization', 'sipoc-ctq', 'tpm-oee'],
   ERGO: ['niosh-lifting', 'cognitive-curve', 'work-study-chart', 'nasa-tlx', 'bosh-env'],
 };
 
 /**
- * Mode-aware course resolver so 2D/3D Optimization maps to OR1 when in LP/IP mode
- * and OR2 when in NLP mode, while other modules map to their primary course.
+ * Mode-aware course resolver so matrix-prioritization maps to OPRE when in AHP mode
+ * and OPMA otherwise, while optimization/stochastic modules map to OPRE.
  */
 export function resolveVisualCourse(moduleId, config = {}) {
   const slug = String(moduleId || '').trim();
   const mode = String(config?.mode || '').toUpperCase();
 
-  if (slug === 'optimization-2d') {
-    return mode === 'NLP_1D' || mode === 'NLP_2D' ? 'OR2' : 'OR1';
-  }
-  if (slug === 'optimization-3d') {
-    return mode === 'NLP_3D' ? 'OR2' : 'OR1';
-  }
-  if (slug === 'pert-cpm' || slug === 'network-flow') {
-    return 'OR1';
-  }
-  if (slug === 'decision-tree' || slug === 'markov-chain' || slug === 'queueing-sim') {
-    return 'OR2';
+  if (
+    slug === 'optimization-2d' ||
+    slug === 'optimization-3d' ||
+    slug === 'pert-cpm' ||
+    slug === 'network-flow' ||
+    slug === 'decision-tree' ||
+    slug === 'markov-chain' ||
+    slug === 'queueing-sim'
+  ) {
+    return 'OPRE';
   }
   if (slug === 'matrix-prioritization') {
-    return mode === 'AHP_PAIRWISE' ? 'OR2' : 'OM';
+    return mode === 'AHP_PAIRWISE' ? 'OPRE' : 'OPMA';
   }
   if (
     slug === 'fishbone' ||
@@ -238,17 +236,19 @@ export function resolveVisualCourse(moduleId, config = {}) {
     slug === 'sipoc-ctq' ||
     slug === 'tpm-oee'
   ) {
-    return 'OM';
+    return 'OPMA';
   }
   if (slug === 'niosh-lifting' || slug === 'cognitive-curve' || slug === 'work-study-chart' || slug === 'nasa-tlx' || slug === 'bosh-env') {
     return 'ERGO';
   }
-  return 'OR1';
+  return 'OPRE';
 }
 
-export function getModulesForCourse(course = 'OR1') {
-  const key = String(course || 'OR1').toUpperCase();
-  return COURSE_MODULE_MAP[key] || COURSE_MODULE_MAP.OR1;
+export function getModulesForCourse(course = 'OPRE') {
+  const key = String(course || 'OPRE').toUpperCase();
+  if (key === 'OR1' || key === 'OR2') return COURSE_MODULE_MAP.OPRE;
+  if (key === 'OM') return COURSE_MODULE_MAP.OPMA;
+  return COURSE_MODULE_MAP[key] || COURSE_MODULE_MAP.OPRE;
 }
 
 /**

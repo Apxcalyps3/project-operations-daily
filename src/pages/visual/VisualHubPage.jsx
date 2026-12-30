@@ -41,26 +41,26 @@ import {
 } from '../../components/common/RetroIcons';
 
 const VISUAL_MODULES = [
-  { slug: 'optimization-2d', title: '2D OPTIMIZATION GRAPH', Icon: Opt2DIcon, courses: ['OR1', 'OR2'], keywords: ['2D', 'LP', 'IP', 'NLP', 'Feasible Region', 'Graphical Method', 'Iso-Profit', 'Corner Points', 'Contour'] },
-  { slug: 'optimization-3d', title: '3D OPTIMIZATION GRAPH', Icon: Opt3DIcon, courses: ['OR1', 'OR2'], keywords: ['3D', 'LP', 'NLP', 'Surface Plot', 'Polytope', 'Paraboloid', 'Optimization'] },
-  { slug: 'pert-cpm', title: 'PERT / CPM FLOWCHART', Icon: PertCpmIcon, courses: ['OR1'], keywords: ['PERT', 'CPM', 'Activity Network', 'Critical Path', 'Arrow Diagram', 'AOA', 'AON', 'Float', 'Slack', 'Project'] },
-  { slug: 'network-flow', title: 'NETWORK FLOW DIAGRAM', Icon: NetFlowIcon, courses: ['OR1'], keywords: ['Network Flow', 'Max Flow', 'Min Cut', 'Shortest Path', 'Dijkstra', 'Ford-Fulkerson', 'Graph'] },
-  { slug: 'decision-tree', title: 'DECISION TREE', Icon: DecTreeIcon, courses: ['OR2'], keywords: ['Decision Tree', 'EMV', 'Rollback', 'Expected Value', 'EVPI', 'Chance Node', 'Decision Node'] },
-  { slug: 'markov-chain', title: 'MARKOV CHAIN DIAGRAM', Icon: MarkovVizIcon, courses: ['OR2'], keywords: ['Markov', 'State Transition', 'Steady State', 'Directed Graph', 'Stochastic'] },
-  { slug: 'queueing-sim', title: 'QUEUEING SIMULATION', Icon: QueueSimIcon, courses: ['OR2'], keywords: ['Queueing', 'Queuing', 'Simulation', 'M/M/1', 'M/M/s', 'Waiting Line', 'Utilization'] },
-  { slug: 'fishbone', title: 'FISHBONE DIAGRAM', Icon: FishboneIcon, courses: ['OM'], keywords: ['Fishbone', 'Ishikawa', 'Cause and Effect', '6M', 'Root Cause', '7 QC Tools'] },
-  { slug: 'why-why', title: 'WHY–WHY DIAGRAM', Icon: WhyWhyIcon, courses: ['OM'], keywords: ['Why-Why', '5 Whys', 'Root Cause', 'RCA', 'Problem Solving'] },
-  { slug: 'rel-chart', title: 'ACTIVITY REL CHART', Icon: RelChartIcon, courses: ['OM'], keywords: ['REL Chart', 'Activity Relationship', 'Muther', 'AEIOUX', 'Closeness Rating', 'Layout'] },
-  { slug: 'facility-layout', title: 'FACILITY BLOCK DIAGRAM', Icon: LayoutVizIcon, courses: ['OM'], keywords: ['Facility Layout', 'Block Diagram', 'Department Flow', 'From-To', 'Floor Plan'] },
-  { slug: 'vsm', title: 'VALUE STREAM MAPPING', Icon: VsmIcon, courses: ['OM'], keywords: ['VSM', 'Value Stream', 'Lean', 'Lead Time', 'Cycle Time', 'Takt Time', 'Kaizen', 'Process Map'] },
-  { slug: 'spc-chart', title: 'SPC CONTROL CHARTS', Icon: SpcChartIcon, courses: ['OM'], keywords: ['SPC', 'Control Chart', 'Xbar', 'X-bar', 'R-Chart', 'I-MR', 'p-Chart', 'c-Chart', 'u-Chart', 'UCL', 'LCL', 'Western Electric', '7 QC Tools'] },
-  { slug: 'pareto-chart', title: 'PARETO & CHECK SHEET', Icon: ParetoChartIcon, courses: ['OM'], keywords: ['Pareto', 'Check Sheet', '80/20', 'Vital Few', 'Cumulative', 'Defects', '7 QC Tools'] },
-  { slug: 'qc-stats-plot', title: 'HISTOGRAM & SCATTER PLOT', Icon: QcStatsPlotIcon, courses: ['OM'], keywords: ['Histogram', 'Scatter', 'Stratification', 'Regression', 'Pearson', 'Cp', 'Cpk', 'Distribution', '7 QC Tools'] },
-  { slug: 'affinity-relations', title: 'AFFINITY & RELATIONS', Icon: AffinityRelationsIcon, courses: ['OM'], keywords: ['Affinity', 'Relations Digraph', 'Interrelationship', 'New 7 QC', 'Key Drivers', 'Clusters'] },
-  { slug: 'tree-pdpc', title: 'TREE & PDPC DIAGRAM', Icon: TreePdpcIcon, courses: ['OM'], keywords: ['Tree Diagram', 'PDPC', 'Process Decision Program Chart', 'Contingency', 'Countermeasure', 'New 7 QC'] },
-  { slug: 'matrix-prioritization', title: 'MATRIX & PRIORITIZATION', Icon: MatrixPrioritizationIcon, courses: ['OR2', 'OM'], keywords: ['Matrix', 'QFD', 'L-Matrix', 'Prioritization', 'AHP', 'Pairwise', 'Saaty', 'Consistency Ratio', 'New 7 QC'] },
-  { slug: 'sipoc-ctq', title: 'SIPOC & CTQ TREE', Icon: SipocCtqIcon, courses: ['OM'], keywords: ['SIPOC', 'CTQ', 'Critical to Quality', 'Six Sigma', 'DMAIC', 'Suppliers', 'Inputs', 'Outputs', 'Customers'] },
-  { slug: 'tpm-oee', title: 'TPM OEE & 5S / SMED', Icon: TpmOeeIcon, courses: ['OM'], keywords: ['TPM', 'OEE', 'TEEP', 'Waterfall', 'Six Big Losses', 'SMED', 'Changeover', '5S', '5S Radar', 'Audit'] },
+  { slug: 'optimization-2d', title: '2D OPTIMIZATION GRAPH', Icon: Opt2DIcon, courses: ['OPRE'], keywords: ['2D', 'LP', 'IP', 'NLP', 'Feasible Region', 'Graphical Method', 'Iso-Profit', 'Corner Points', 'Contour', 'OPRE'] },
+  { slug: 'optimization-3d', title: '3D OPTIMIZATION GRAPH', Icon: Opt3DIcon, courses: ['OPRE'], keywords: ['3D', 'LP', 'NLP', 'Surface Plot', 'Polytope', 'Paraboloid', 'Optimization', 'OPRE'] },
+  { slug: 'pert-cpm', title: 'PERT / CPM FLOWCHART', Icon: PertCpmIcon, courses: ['OPRE'], keywords: ['PERT', 'CPM', 'Activity Network', 'Critical Path', 'Arrow Diagram', 'AOA', 'AON', 'Float', 'Slack', 'Project', 'OPRE'] },
+  { slug: 'network-flow', title: 'NETWORK FLOW DIAGRAM', Icon: NetFlowIcon, courses: ['OPRE'], keywords: ['Network Flow', 'Max Flow', 'Min Cut', 'Shortest Path', 'Dijkstra', 'Ford-Fulkerson', 'Graph', 'OPRE'] },
+  { slug: 'decision-tree', title: 'DECISION TREE', Icon: DecTreeIcon, courses: ['OPRE'], keywords: ['Decision Tree', 'EMV', 'Rollback', 'Expected Value', 'EVPI', 'Chance Node', 'Decision Node', 'OPRE'] },
+  { slug: 'markov-chain', title: 'MARKOV CHAIN DIAGRAM', Icon: MarkovVizIcon, courses: ['OPRE'], keywords: ['Markov', 'State Transition', 'Steady State', 'Directed Graph', 'Stochastic', 'OPRE'] },
+  { slug: 'queueing-sim', title: 'QUEUEING SIMULATION', Icon: QueueSimIcon, courses: ['OPRE'], keywords: ['Queueing', 'Queuing', 'Simulation', 'M/M/1', 'M/M/s', 'Waiting Line', 'Utilization', 'OPRE'] },
+  { slug: 'fishbone', title: 'FISHBONE DIAGRAM', Icon: FishboneIcon, courses: ['OPMA'], keywords: ['Fishbone', 'Ishikawa', 'Cause and Effect', '6M', 'Root Cause', '7 QC Tools', 'OPMA'] },
+  { slug: 'why-why', title: 'WHY–WHY DIAGRAM', Icon: WhyWhyIcon, courses: ['OPMA'], keywords: ['Why-Why', '5 Whys', 'Root Cause', 'RCA', 'Problem Solving', 'OPMA'] },
+  { slug: 'rel-chart', title: 'ACTIVITY REL CHART', Icon: RelChartIcon, courses: ['OPMA'], keywords: ['REL Chart', 'Activity Relationship', 'Muther', 'AEIOUX', 'Closeness Rating', 'Layout', 'OPMA'] },
+  { slug: 'facility-layout', title: 'FACILITY BLOCK DIAGRAM', Icon: LayoutVizIcon, courses: ['OPMA'], keywords: ['Facility Layout', 'Block Diagram', 'Department Flow', 'From-To', 'Floor Plan', 'OPMA'] },
+  { slug: 'vsm', title: 'VALUE STREAM MAPPING', Icon: VsmIcon, courses: ['OPMA'], keywords: ['VSM', 'Value Stream', 'Lean', 'Lead Time', 'Cycle Time', 'Takt Time', 'Kaizen', 'Process Map', 'OPMA'] },
+  { slug: 'spc-chart', title: 'SPC CONTROL CHARTS', Icon: SpcChartIcon, courses: ['OPMA'], keywords: ['SPC', 'Control Chart', 'Xbar', 'X-bar', 'R-Chart', 'I-MR', 'p-Chart', 'c-Chart', 'u-Chart', 'UCL', 'LCL', 'Western Electric', '7 QC Tools', 'OPMA'] },
+  { slug: 'pareto-chart', title: 'PARETO & CHECK SHEET', Icon: ParetoChartIcon, courses: ['OPMA'], keywords: ['Pareto', 'Check Sheet', '80/20', 'Vital Few', 'Cumulative', 'Defects', '7 QC Tools', 'OPMA'] },
+  { slug: 'qc-stats-plot', title: 'HISTOGRAM & SCATTER PLOT', Icon: QcStatsPlotIcon, courses: ['OPMA'], keywords: ['Histogram', 'Scatter', 'Stratification', 'Regression', 'Pearson', 'Cp', 'Cpk', 'Distribution', '7 QC Tools', 'OPMA'] },
+  { slug: 'affinity-relations', title: 'AFFINITY & RELATIONS', Icon: AffinityRelationsIcon, courses: ['OPMA'], keywords: ['Affinity', 'Relations Digraph', 'Interrelationship', 'New 7 QC', 'Key Drivers', 'Clusters', 'OPMA'] },
+  { slug: 'tree-pdpc', title: 'TREE & PDPC DIAGRAM', Icon: TreePdpcIcon, courses: ['OPMA'], keywords: ['Tree Diagram', 'PDPC', 'Process Decision Program Chart', 'Contingency', 'Countermeasure', 'New 7 QC', 'OPMA'] },
+  { slug: 'matrix-prioritization', title: 'MATRIX & PRIORITIZATION', Icon: MatrixPrioritizationIcon, courses: ['OPRE', 'OPMA'], keywords: ['Matrix', 'QFD', 'L-Matrix', 'Prioritization', 'AHP', 'Pairwise', 'Saaty', 'Consistency Ratio', 'New 7 QC', 'OPRE', 'OPMA'] },
+  { slug: 'sipoc-ctq', title: 'SIPOC & CTQ TREE', Icon: SipocCtqIcon, courses: ['OPMA'], keywords: ['SIPOC', 'CTQ', 'Critical to Quality', 'Six Sigma', 'DMAIC', 'Suppliers', 'Inputs', 'Outputs', 'Customers', 'OPMA'] },
+  { slug: 'tpm-oee', title: 'TPM OEE & 5S / SMED', Icon: TpmOeeIcon, courses: ['OPMA'], keywords: ['TPM', 'OEE', 'TEEP', 'Waterfall', 'Six Big Losses', 'SMED', 'Changeover', '5S', '5S Radar', 'Audit', 'OPMA'] },
   { slug: 'niosh-lifting', title: 'NIOSH LIFTING RISK', Icon: NioshVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'NIOSH', 'RWL', 'Lifting Index', 'HM', 'VM', 'DM', 'AM', 'FM', 'CM', 'Physical Ergonomics'] },
   { slug: 'cognitive-curve', title: 'FITTS & HICK CURVE', Icon: CognitiveCurveVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'Fitts', 'Hick', 'Hyman', 'Reaction Time', 'Movement Time', 'Cognitive Ergonomics'] },
   { slug: 'work-study-chart', title: 'MOTION & LEARNING CURVE', Icon: WorkCurveVizIcon, courses: ['ERGO'], keywords: ['ERGO', 'Learning Curve', 'Wright', 'Two-Handed', 'Motion Balance', 'Time Study'] },
@@ -70,15 +70,14 @@ const VISUAL_MODULES = [
 
 const COURSE_FILTERS = [
   { id: 'ALL', label: `ALL (${VISUAL_MODULES.length})` },
-  { id: 'OR1', label: `OR I (${getModulesForCourse('OR1').length})` },
-  { id: 'OR2', label: `OR II (${getModulesForCourse('OR2').length})` },
-  { id: 'OM', label: `OM (${getModulesForCourse('OM').length})` },
+  { id: 'OPRE', label: `OPRE (${getModulesForCourse('OPRE').length})` },
+  { id: 'OPMA', label: `OPMA (${getModulesForCourse('OPMA').length})` },
   { id: 'ERGO', label: `ERGO (${getModulesForCourse('ERGO').length})` },
 ];
 
 /**
  * VisualHubPage (/visuals)
- * Unified 25-card Visuals hub with course filter chips (ALL | OR I | OR II | OM | ERGO).
+ * Unified 25-card Visuals hub with course filter chips (ALL | OPRE | OPMA | ERGO).
  */
 const VisualHubPage = () => {
   const navigate = useNavigate();
@@ -141,29 +140,15 @@ const VisualHubPage = () => {
       setLockedPromptTitle(title);
       return;
     }
-    if (slug === 'optimization-2d') {
-      if (activeCourse === 'OR2') {
-        navigate(`/visuals/${slug}`, { state: { initialMode: 'NLP_1D' } });
-        return;
-      }
-      if (activeCourse === 'OR1') {
-        navigate(`/visuals/${slug}`, { state: { initialMode: 'LP' } });
-        return;
-      }
-    } else if (slug === 'optimization-3d') {
-      if (activeCourse === 'OR2') {
-        navigate(`/visuals/${slug}`, { state: { initialMode: 'NLP_3D' } });
-        return;
-      }
-      if (activeCourse === 'OR1') {
-        navigate(`/visuals/${slug}`, { state: { initialMode: 'LP_3D' } });
-        return;
-      }
-    } else if (slug === 'matrix-prioritization') {
-      if (activeCourse === 'OR2') {
-        navigate(`/visuals/${slug}`, { state: { initialMode: 'AHP_PAIRWISE' } });
-        return;
-      }
+    if (slug === 'optimization-2d' && activeCourse === 'OPRE') {
+      navigate(`/visuals/${slug}`, { state: { initialMode: 'LP' } });
+      return;
+    } else if (slug === 'optimization-3d' && activeCourse === 'OPRE') {
+      navigate(`/visuals/${slug}`, { state: { initialMode: 'LP_3D' } });
+      return;
+    } else if (slug === 'matrix-prioritization' && activeCourse === 'OPRE') {
+      navigate(`/visuals/${slug}`, { state: { initialMode: 'AHP_PAIRWISE' } });
+      return;
     }
     navigate(`/visuals/${slug}`);
   };
