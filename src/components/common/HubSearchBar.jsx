@@ -1,5 +1,8 @@
 import React from 'react';
 import { matchesSearchQuery, scoreSearchMatch } from '../../services/searchMatcher';
+import { useTheme } from '../../context/ThemeContext';
+
+const HUB_COL_OPTIONS = ['auto', '2', '3', '4', '5'];
 
 export const HUB_COURSE_LABELS = {
   OPRE: 'OPRE',
@@ -69,6 +72,7 @@ const HubSearchBar = ({
   ariaLabel = 'Search items',
   resultSummary = '',
 }) => {
+  const { hubCols, setHubCols } = useTheme();
   const handleKeyDown = (e) => {
     if (e.key === 'Escape' && value) {
       e.preventDefault();
@@ -123,6 +127,20 @@ const HubSearchBar = ({
           {resultSummary}
         </div>
       )}
+      <div className="hub-cols-control" role="group" aria-label="Items per row">
+        <span className="hub-cols-label">ITEMS / ROW:</span>
+        {HUB_COL_OPTIONS.map((opt) => (
+          <button
+            key={opt}
+            type="button"
+            className={`hub-cols-btn${hubCols === opt ? ' is-active' : ''}`}
+            aria-pressed={hubCols === opt}
+            onClick={() => setHubCols(opt)}
+          >
+            {opt === 'auto' ? 'AUTO' : opt}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

@@ -31,58 +31,105 @@ const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDy
    [DARK THEME] and [LIGHT THEME]
    Instant system-wide retro theme switching
 ───────────────────────────────────────────────── */
+const HUB_COL_OPTIONS = ['auto', '2', '3', '4', '5'];
+
 const ThemePanel = () => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, hubCols, setHubCols } = useTheme();
 
   return (
-    <div className="solver-grid">
-      {/* Dark Theme */}
-      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Window
-          title="DARK THEME"
-          iconSrc={iconThemed}
-          altText="Dark Theme"
-          onClick={() => toggleTheme('dark')}
-        />
-        <div
-          onClick={() => toggleTheme('dark')}
-          style={{
-            marginTop: '12px',
-            fontSize: '0.85rem',
-            fontWeight: 700,
-            letterSpacing: '0.15em',
-            color: theme === 'dark' ? 'var(--neon)' : 'var(--neon-dim)',
-            textShadow: theme === 'dark' ? '0 0 10px var(--neon)' : 'none',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-          }}
-        >
-          {theme === 'dark' ? '[ ACTIVE ]' : '[ SELECT ]'}
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '28px', width: '100%' }}>
+      <div className="solver-grid">
+        {/* Dark Theme */}
+        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Window
+            title="DARK THEME"
+            iconSrc={iconThemed}
+            altText="Dark Theme"
+            onClick={() => toggleTheme('dark')}
+          />
+          <div
+            onClick={() => toggleTheme('dark')}
+            style={{
+              marginTop: '12px',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              letterSpacing: '0.15em',
+              color: theme === 'dark' ? 'var(--neon)' : 'var(--neon-dim)',
+              textShadow: theme === 'dark' ? '0 0 10px var(--neon)' : 'none',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            {theme === 'dark' ? '[ ACTIVE ]' : '[ SELECT ]'}
+          </div>
+        </div>
+
+        {/* Light Theme */}
+        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Window
+            title="LIGHT THEME"
+            iconSrc={iconThemel}
+            altText="Light Theme"
+            onClick={() => toggleTheme('light')}
+          />
+          <div
+            onClick={() => toggleTheme('light')}
+            style={{
+              marginTop: '12px',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              letterSpacing: '0.15em',
+              color: theme === 'light' ? 'var(--neon)' : 'var(--neon-dim)',
+              textShadow: theme === 'light' ? '0 0 10px var(--neon)' : 'none',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            {theme === 'light' ? '[ ACTIVE ]' : '[ SELECT ]'}
+          </div>
         </div>
       </div>
 
-      {/* Light Theme */}
-      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Window
-          title="LIGHT THEME"
-          iconSrc={iconThemel}
-          altText="Light Theme"
-          onClick={() => toggleTheme('light')}
-        />
+      {/* Hub Grid Layout Preference */}
+      <div
+        className="solver-card-subtle"
+        style={{
+          width: '100%',
+          maxWidth: '520px',
+          padding: '16px 20px',
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
         <div
-          onClick={() => toggleTheme('light')}
           style={{
-            marginTop: '12px',
-            fontSize: '0.85rem',
-            fontWeight: 700,
-            letterSpacing: '0.15em',
-            color: theme === 'light' ? 'var(--neon)' : 'var(--neon-dim)',
-            textShadow: theme === 'light' ? '0 0 10px var(--neon)' : 'none',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
+            fontSize: '0.8rem',
+            fontWeight: 800,
+            letterSpacing: '0.14em',
+            color: 'var(--text-main)',
           }}
         >
-          {theme === 'light' ? '[ ACTIVE ]' : '[ SELECT ]'}
+          HUB GRID LAYOUT — ITEMS PER ROW
+        </div>
+        <div style={{ fontSize: '0.76rem', color: 'var(--text-dim)', lineHeight: 1.4 }}>
+          Choose how many cards display per row in the Solver, Daily Challenge, and Visuals hubs.
+        </div>
+        <div className="hub-cols-control" role="group" aria-label="Hub grid items per row" style={{ marginTop: '4px' }}>
+          {HUB_COL_OPTIONS.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              className={`hub-cols-btn${hubCols === opt ? ' is-active' : ''}`}
+              aria-pressed={hubCols === opt}
+              onClick={() => setHubCols(opt)}
+              style={{ padding: '6px 14px', fontSize: '0.76rem' }}
+            >
+              {opt === 'auto' ? 'AUTO' : opt}
+            </button>
+          ))}
         </div>
       </div>
     </div>

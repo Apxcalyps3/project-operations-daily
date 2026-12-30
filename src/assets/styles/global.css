@@ -4682,6 +4682,64 @@ select.calendar-select:focus,
   }
 }
 
+/* Explicit user-selected hub items per row (overrides responsive defaults) */
+[data-hub-cols='2'] .visual-hub-grid {
+  --hub-cols: 2;
+}
+[data-hub-cols='3'] .visual-hub-grid {
+  --hub-cols: 3;
+}
+[data-hub-cols='4'] .visual-hub-grid {
+  --hub-cols: 4;
+  max-width: 1280px;
+}
+[data-hub-cols='5'] .visual-hub-grid {
+  --hub-cols: 5;
+  max-width: 1420px;
+}
+
+.hub-cols-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hub-cols-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  margin-right: 2px;
+}
+
+.hub-cols-btn {
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--btn-bg);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hub-cols-btn:hover {
+  border-color: var(--neon);
+  color: var(--neon);
+}
+
+.hub-cols-btn.is-active {
+  border-color: var(--neon);
+  background: var(--surface-highlight);
+  color: var(--neon);
+  box-shadow: var(--glow-shadow);
+}
+
 /* ─── Daily Challenge Streak Banner, Track Badges & Reminder Preferences (Dual-Theme) ─── */
 .streak-banner {
   width: 100%;
