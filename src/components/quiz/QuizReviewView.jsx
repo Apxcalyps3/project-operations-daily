@@ -93,7 +93,7 @@ const QuizReviewView = ({ quiz, onSaveToHistory, onRename, onNewQuiz }) => {
               )}
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginTop: '8px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginTop: '8px', minWidth: 0, maxWidth: '100%' }}>
               {editingName ? (
                 <>
                   <input
@@ -119,7 +119,19 @@ const QuizReviewView = ({ quiz, onSaveToHistory, onRename, onNewQuiz }) => {
                 </>
               ) : (
                 <>
-                  <div style={{ fontSize: 'clamp(1.1rem, 1.5vw, 1.35rem)', fontWeight: 900, color: 'var(--text-main)' }}>
+                  <div
+                    title={displayName}
+                    style={{
+                      maxWidth: '100%',
+                      overflowX: 'auto',
+                      whiteSpace: 'nowrap',
+                      scrollbarWidth: 'thin',
+                      paddingBottom: '2px',
+                      fontSize: 'clamp(1.1rem, 1.5vw, 1.35rem)',
+                      fontWeight: 900,
+                      color: 'var(--text-main)',
+                    }}
+                  >
                     {displayName}
                   </div>
                   <button

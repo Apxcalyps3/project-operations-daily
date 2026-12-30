@@ -228,7 +228,7 @@ const QuizRunnerView = ({
         <div className="retro-window-body quiz-timer-hero">
           {/* Name & Controls Row */}
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', flex: '1 1 240px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', flex: '1 1 220px', minWidth: 0, maxWidth: '100%' }}>
               {editingName ? (
                 <>
                   <input
@@ -254,7 +254,20 @@ const QuizRunnerView = ({
                 </>
               ) : (
                 <>
-                  <span style={{ fontSize: 'clamp(1.02rem, 1.4vw, 1.2rem)', fontWeight: 900, color: 'var(--text-main)' }}>
+                  <span
+                    title={displayName}
+                    style={{
+                      display: 'inline-block',
+                      maxWidth: '100%',
+                      overflowX: 'auto',
+                      whiteSpace: 'nowrap',
+                      scrollbarWidth: 'thin',
+                      paddingBottom: '2px',
+                      fontSize: 'clamp(1.02rem, 1.4vw, 1.2rem)',
+                      fontWeight: 900,
+                      color: 'var(--text-main)',
+                    }}
+                  >
                     {displayName}
                   </span>
                   <button

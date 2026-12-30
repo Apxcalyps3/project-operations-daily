@@ -1351,16 +1351,22 @@ function createIdentificationItem(topicId, index, entry) {
   };
 }
 
-function safeGenerateComputational(topicId, maxAttempts = 6) {
+function safeGenerateComputational(topicId, usedPrompts = null, maxAttempts = 10) {
+  let fallback = null;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
       const comp = buildComputationalProblem(topicId);
-      if (comp && Number.isFinite(comp.canonicalNumeric)) return comp;
+      if (comp && Number.isFinite(comp.canonicalNumeric)) {
+        if (!usedPrompts || !usedPrompts.has(comp.prompt)) {
+          return comp;
+        }
+        fallback = comp;
+      }
     } catch {
       // retry with a fresh random instance
     }
   }
-  return null;
+  return fallback;
 }
 
 const SITUATIONAL_RE =
@@ -1370,27 +1376,54 @@ function isSituationalEntry(text) {
   return SITUATIONAL_RE.test(String(text || ''));
 }
 
-function pickFromBank(bank, topicId, usedKeys, keyField, preferSituational = false) {
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pickFromBank(
+  bank,
+  topicId,
+  usedKeys,
+  keyField,
+  preferSituational = false,
+  allowedTopicIds = []
+) {
+  const allowedSet = new Set(allowedTopicIds);
   const allTopic = bank.filter((e) => e.topicId === topicId);
+  const otherAllowed =
+    allowedSet.size > 0 ? bank.filter((e) => e.topicId !== topicId && allowedSet.has(e.topicId)) : [];
+
+  const selectFromPool = (pool) => {
+    if (pool.length === 0) return null;
+    if (preferSituational) {
+      const freshSit = pool.filter((e) => !usedKeys.has(e[keyField]) && isSituationalEntry(e[keyField]));
+      if (freshSit.length > 0) return pickRandom(freshSit);
+    }
+    const fresh = pool.filter((e) => !usedKeys.has(e[keyField]));
+    if (fresh.length > 0) return pickRandom(fresh);
+    return null;
+  };
+
+  // 1. Unused entries for this exact topic
+  const fromTopic = selectFromPool(allTopic);
+  if (fromTopic) return fromTopic;
+
+  // 2. Unused entries across other selected topics
+  const fromAllowed = selectFromPool(otherAllowed);
+  if (fromAllowed) return fromAllowed;
+
+  // 3. Unused entries anywhere in the bank
+  const fromGlobal = selectFromPool(bank);
+  if (fromGlobal) return fromGlobal;
+
+  // 4. Entire bank exhausted (e.g., 200-item quiz) — reuse with situational preference if set
   if (preferSituational) {
     const topicSit = allTopic.filter((e) => isSituationalEntry(e[keyField]));
-    const freshTopicSit = topicSit.filter((e) => !usedKeys.has(e[keyField]));
-    if (freshTopicSit.length > 0) return freshTopicSit[Math.floor(Math.random() * freshTopicSit.length)];
-    if (topicSit.length > 0) return topicSit[Math.floor(Math.random() * topicSit.length)];
-    const freshTopic = allTopic.filter((e) => !usedKeys.has(e[keyField]));
-    if (freshTopic.length > 0) return freshTopic[Math.floor(Math.random() * freshTopic.length)];
-    if (allTopic.length > 0) return allTopic[Math.floor(Math.random() * allTopic.length)];
+    if (topicSit.length > 0) return pickRandom(topicSit);
     const globalSit = bank.filter((e) => isSituationalEntry(e[keyField]));
-    const freshGlobalSit = globalSit.filter((e) => !usedKeys.has(e[keyField]));
-    const fallback = freshGlobalSit.length > 0 ? freshGlobalSit : globalSit.length > 0 ? globalSit : bank;
-    return fallback[Math.floor(Math.random() * fallback.length)];
+    if (globalSit.length > 0) return pickRandom(globalSit);
   }
-  const freshTopic = allTopic.filter((e) => !usedKeys.has(e[keyField]));
-  if (freshTopic.length > 0) return freshTopic[Math.floor(Math.random() * freshTopic.length)];
-  if (allTopic.length > 0) return allTopic[Math.floor(Math.random() * allTopic.length)];
-  const freshGlobal = bank.filter((e) => !usedKeys.has(e[keyField]));
-  const fallback = freshGlobal.length > 0 ? freshGlobal : bank;
-  return fallback[Math.floor(Math.random() * fallback.length)];
+  return pickRandom(allTopic.length > 0 ? allTopic : bank);
 }
 
 export const MAX_QUIZ_ITEMS = 200;
@@ -1438,6 +1471,7 @@ export function generateQuiz({
   const usedMcqKeys = new Set();
   const usedIdentKeys = new Set();
   const usedTFKeys = new Set();
+  const usedCompPrompts = new Set();
   let mcqCounter = 0;
   let tfCounter = 0;
   const items = [];
@@ -1460,7 +1494,8 @@ export function generateQuiz({
         topicId,
         usedIdentKeys,
         'prompt',
-        normalizedFocus === 'SITUATIONAL_LOGIC'
+        normalizedFocus === 'SITUATIONAL_LOGIC',
+        validTopicIds
       );
       usedIdentKeys.add(picked.prompt);
       items.push(createIdentificationItem(topicId, i, picked));
@@ -1482,18 +1517,27 @@ export function generateQuiz({
           topicId,
           usedTFKeys,
           'statement',
-          normalizedFocus === 'SITUATIONAL_LOGIC'
+          normalizedFocus === 'SITUATIONAL_LOGIC',
+          validTopicIds
         );
         usedTFKeys.add(picked.statement);
         items.push(createConceptualTFItem(topicId, i, picked));
         continue;
       }
-      const comp = safeGenerateComputational(topicId);
+      const comp = safeGenerateComputational(topicId, usedCompPrompts);
       if (comp) {
+        usedCompPrompts.add(comp.prompt);
         items.push(createComputedTrueFalseItem(topicId, i, comp));
         continue;
       }
-      const fallback = pickFromBank(CONCEPTUAL_TF_BANK, topicId, usedTFKeys, 'statement', false);
+      const fallback = pickFromBank(
+        CONCEPTUAL_TF_BANK,
+        topicId,
+        usedTFKeys,
+        'statement',
+        false,
+        validTopicIds
+      );
       usedTFKeys.add(fallback.statement);
       items.push(createConceptualTFItem(topicId, i, fallback));
       continue;
@@ -1514,31 +1558,48 @@ export function generateQuiz({
           topicId,
           usedMcqKeys,
           'prompt',
-          normalizedFocus === 'SITUATIONAL_LOGIC'
+          normalizedFocus === 'SITUATIONAL_LOGIC',
+          validTopicIds
         );
         usedMcqKeys.add(picked.prompt);
         items.push(createConceptualMCQItem(topicId, i, picked));
         continue;
       }
-      const comp = safeGenerateComputational(topicId);
+      const comp = safeGenerateComputational(topicId, usedCompPrompts);
       if (comp) {
+        usedCompPrompts.add(comp.prompt);
         items.push(createMultipleChoiceItem(topicId, i, comp));
         continue;
       }
-      const picked = pickFromBank(CONCEPTUAL_MCQ_BANK, topicId, usedMcqKeys, 'prompt', false);
+      const picked = pickFromBank(
+        CONCEPTUAL_MCQ_BANK,
+        topicId,
+        usedMcqKeys,
+        'prompt',
+        false,
+        validTopicIds
+      );
       usedMcqKeys.add(picked.prompt);
       items.push(createConceptualMCQItem(topicId, i, picked));
       continue;
     }
 
-    const comp = safeGenerateComputational(topicId);
+    const comp = safeGenerateComputational(topicId, usedCompPrompts);
     if (comp) {
+      usedCompPrompts.add(comp.prompt);
       items.push(createProblemSolvingItem(topicId, i, comp));
       continue;
     }
 
     // Graceful conceptual fallback if a random solver instance failed all retries
-    const fallback = pickFromBank(IDENTIFICATION_BANK, topicId, usedIdentKeys, 'prompt', false);
+    const fallback = pickFromBank(
+      IDENTIFICATION_BANK,
+      topicId,
+      usedIdentKeys,
+      'prompt',
+      false,
+      validTopicIds
+    );
     usedIdentKeys.add(fallback.prompt);
     items.push(createIdentificationItem(topicId, i, fallback));
   }
