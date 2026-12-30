@@ -45,10 +45,10 @@ import {
 } from '../components/common/RetroIcons';
 
 const SOLVER_MODULES = [
-  // OR I (8)
+  // OPRE (17)
   {
     id: 'lp',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'LINEAR PROGRAMMING',
     iconSrc: iconLP,
     route: '/solver/lp',
@@ -57,7 +57,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'ip',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'INTEGER PROGRAMMING',
     iconSrc: iconIP,
     route: '/solver/ip',
@@ -66,7 +66,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'sensitivity',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'SENSITIVITY ANALYSIS',
     iconSrc: iconSA,
     route: '/solver/sensitivity',
@@ -75,7 +75,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'transportation',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'TRANSPORTATION',
     iconSrc: iconTP,
     route: '/solver/special/transportation',
@@ -84,7 +84,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'assignment',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'ASSIGNMENT',
     iconSrc: iconAS,
     route: '/solver/special/assignment',
@@ -93,7 +93,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'shortest-route',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'SHORTEST ROUTE',
     iconSrc: iconSR,
     route: '/solver/special/shortest-route',
@@ -102,7 +102,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'network-flow',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'NETWORK FLOW',
     iconSrc: iconNF,
     route: '/solver/special/network-flow',
@@ -111,17 +111,16 @@ const SOLVER_MODULES = [
   },
   {
     id: 'project-scheduling',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'PROJECT SCHEDULING',
     iconSrc: iconPS,
     route: '/solver/special/project-scheduling',
     altText: 'Project Scheduling Solver',
     keywords: ['Project Scheduling', 'PS', 'PERT', 'CPM', 'Critical Path', 'Crashing', 'Slack', 'Float', 'Time-Cost'],
   },
-  // OR II (9)
   {
     id: 'dp',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'DYNAMIC PROGRAMMING',
     Icon: DPIcon,
     route: '/solver/or-2/dynamic-programming',
@@ -130,7 +129,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'qt',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'QUEUEING THEORY',
     Icon: QTIcon,
     route: '/solver/or-2/queueing',
@@ -139,7 +138,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'mc',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'MARKOV CHAINS',
     Icon: MCIcon,
     route: '/solver/or-2/markov-chains',
@@ -148,7 +147,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'ic',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'INVENTORY CONTROL',
     Icon: ICIcon,
     route: '/solver/or-2/inventory',
@@ -157,7 +156,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'dt',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'DECISION THEORY',
     Icon: DTIcon,
     route: '/solver/or-2/decision-theory',
@@ -166,7 +165,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'gt',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'GAME THEORY',
     Icon: GTIcon,
     route: '/solver/or-2/game-theory',
@@ -175,7 +174,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'gp',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'GOAL PROGRAMMING',
     Icon: GPIcon,
     route: '/solver/or-2/goal-programming',
@@ -184,7 +183,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'nlp',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'NONLINEAR PROGRAMMING',
     Icon: NLPIcon,
     route: '/solver/or-2/nonlinear-programming',
@@ -193,17 +192,17 @@ const SOLVER_MODULES = [
   },
   {
     id: 'ahp',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'AHP & PAIRWISE',
     Icon: AhpIcon,
     route: '/solver/ahp',
     altText: 'Analytic Hierarchy Process & Pairwise Comparison Solver',
     keywords: ['AHP', 'Analytic Hierarchy Process', 'Pairwise', 'Saaty', 'Consistency Ratio', 'CR', 'Priority Vector', 'Eigenvalue', 'MCDM'],
   },
-  // OM (7)
+  // OPMA (7)
   {
     id: 'st',
-    course: 'OM',
+    course: 'OPMA',
     title: 'SCHEDULING THEORY',
     Icon: STIcon,
     route: '/solver/om/scheduling-theory',
@@ -212,7 +211,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'fl',
-    course: 'OM',
+    course: 'OPMA',
     title: 'FACILITY LOCATION',
     Icon: FLIcon,
     route: '/solver/om/facility-location',
@@ -221,7 +220,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'ly',
-    course: 'OM',
+    course: 'OPMA',
     title: 'FACILITY LAYOUT',
     Icon: LYIcon,
     route: '/solver/om/facility-layout',
@@ -230,7 +229,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'fc',
-    course: 'OM',
+    course: 'OPMA',
     title: 'FORECASTING & PLANNING',
     Icon: ForecastingIcon,
     route: '/solver/om/forecasting',
@@ -239,7 +238,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'cb',
-    course: 'OM',
+    course: 'OPMA',
     title: 'COST–BENEFIT ANALYSIS',
     Icon: CostBenefitIcon,
     route: '/solver/om/cost-benefit',
@@ -248,7 +247,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'lq',
-    course: 'OM',
+    course: 'OPMA',
     title: 'LEAN, MAINTENANCE & QUALITY',
     Icon: LeanQualityIcon,
     route: '/solver/om/lean-quality',
@@ -257,7 +256,7 @@ const SOLVER_MODULES = [
   },
   {
     id: 'ss',
-    course: 'OM',
+    course: 'OPMA',
     title: 'SIX SIGMA & DOE',
     Icon: SixSigmaIcon,
     route: '/solver/om/six-sigma',
@@ -317,15 +316,14 @@ const countByCourse = (courseId) =>
 
 const SOLVER_FILTER_OPTIONS = [
   { id: 'ALL', label: `ALL (${SOLVER_MODULES.length})` },
-  { id: 'OR1', label: `OR I (${countByCourse('OR1')})` },
-  { id: 'OR2', label: `OR II (${countByCourse('OR2')})` },
-  { id: 'OM', label: `OM (${countByCourse('OM')})` },
+  { id: 'OPRE', label: `OPRE (${countByCourse('OPRE')})` },
+  { id: 'OPMA', label: `OPMA (${countByCourse('OPMA')})` },
   { id: 'ERGO', label: `ERGO (${countByCourse('ERGO')})` },
 ];
 
 /**
  * SolverPage (/solver)
- * Unified 29-card Solver hub with course filter chips (ALL | OR I | OR II | OM | ERGO).
+ * Unified 29-card Solver hub with course filter chips (ALL | OPRE | OPMA | ERGO).
  */
 const SolverPage = () => {
   const navigate = useNavigate();

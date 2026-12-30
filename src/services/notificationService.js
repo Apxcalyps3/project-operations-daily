@@ -254,7 +254,7 @@ export function computeActiveNotifications({
         : 'Daily challenges reset soon',
       message: isUrgent
         ? `${leftText} left before local midnight. Solve 1 active Daily Challenge to extend your streak.`
-        : `${leftText} left before local midnight. Try a quick OR I, OR II, or OM problem before rotation.`,
+        : `${leftText} left before local midnight. Try a quick OPRE, OPMA, or ERGO problem before rotation.`,
       urgent: isUrgent,
       severity: isUrgent ? 'warning' : 'info',
       actionLabel: 'OPEN CHALLENGE →',
@@ -285,7 +285,7 @@ export function computeActiveNotifications({
       id: `daily-rotation-${todayKey}`,
       category: 'DAILY ROTATION',
       title: 'New Daily Challenges are live',
-      message: '14 fresh tracks across OR I, OR II, and OM are ready for today.',
+      message: '19 fresh tracks across OPRE, OPMA, and ERGO are ready for today.',
       urgent: false,
       severity: 'info',
       actionLabel: 'OPEN CHALLENGE →',

@@ -2,10 +2,15 @@ import React, { useState, useEffect, useCallback } from 'react';
 
 export const COURSE_FILTER_STORAGE_KEY = 'pod_selected_course_filter';
 
-const ALL_VALID_COURSES = ['ALL', 'OR1', 'OR2', 'OM', 'ERGO'];
-const STRICT_COURSES = ['OR1', 'OR2', 'OM', 'ERGO'];
+const ALL_VALID_COURSES = ['ALL', 'OPRE', 'OPMA', 'ERGO'];
+const STRICT_COURSES = ['OPRE', 'OPMA', 'ERGO'];
 
-const normalizeCourse = (value) => (value ? String(value).trim().toUpperCase() : '');
+const normalizeCourse = (value) => {
+  const norm = value ? String(value).trim().toUpperCase() : '';
+  if (norm === 'OR1' || norm === 'OR2') return 'OPRE';
+  if (norm === 'OM') return 'OPMA';
+  return norm;
+};
 
 /**
  * Shared course filter hook backed by sessionStorage so students focusing
@@ -13,7 +18,7 @@ const normalizeCourse = (value) => (value ? String(value).trim().toUpperCase() :
  */
 export const useCourseFilter = ({ includeAll = true, initialCourse = null } = {}) => {
   const validCourses = includeAll ? ALL_VALID_COURSES : STRICT_COURSES;
-  const fallbackCourse = includeAll ? 'ALL' : 'OR1';
+  const fallbackCourse = includeAll ? 'ALL' : 'OPRE';
 
   const isValid = useCallback(
     (candidate) => validCourses.includes(normalizeCourse(candidate)),

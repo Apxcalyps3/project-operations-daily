@@ -1048,7 +1048,7 @@ export function getDetectedTimezone() {
 export const DEFAULT_REMINDER_PREFS = {
   emailRemindersEnabled: false,
   reminderHoursBeforeReset: 2,
-  reminderTimezone: 'UTC',
+  reminderTimezone: getDetectedTimezone(),
   reminderOnlyWhenStreakAtRisk: false,
   lastReminderDateKey: null,
   emailReleaseUpdatesEnabled: false,

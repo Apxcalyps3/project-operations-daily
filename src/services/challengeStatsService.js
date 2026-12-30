@@ -82,7 +82,7 @@ export function computeDetailedChallengeStats(solvedByTrack = {}, todayKey = get
   const byTrack = {};
 
   for (const track of ALL_CHALLENGE_TRACKS) {
-    const course = TRACK_TO_COURSE[track] || 'OR1';
+    const course = TRACK_TO_COURSE[track] || 'OPRE';
     const trackMap = solvedByTrack?.[track] || {};
     const trackStreak = streakSummary.byTrack?.[track] || computeStreakFromDateSet(new Set(), todayKey);
 

@@ -14,9 +14,8 @@ import CourseFilterBar, { useCourseFilter } from '../common/CourseFilterBar';
 import ShareModal from '../share/ShareModal';
 import {
   ORDERED_SOLVER_TYPES,
-  OR1_SOLVER_TYPES as OR1_TYPES,
-  OR2_SOLVER_TYPES as OR2_TYPES,
-  OM_SOLVER_TYPES as OM_TYPES,
+  OPRE_SOLVER_TYPES as OPRE_TYPES,
+  OPMA_SOLVER_TYPES as OPMA_TYPES,
   ERGO_SOLVER_TYPES as ERGO_TYPES,
   SOLVER_LABEL_MAP as TYPE_DISPLAY_LABELS,
   getSolverRoute,
@@ -24,9 +23,8 @@ import {
 
 const HISTORY_COURSE_OPTIONS = [
   { id: 'ALL', label: 'ALL' },
-  { id: 'OR1', label: 'OR I' },
-  { id: 'OR2', label: 'OR II' },
-  { id: 'OM', label: 'OM' },
+  { id: 'OPRE', label: 'OPRE' },
+  { id: 'OPMA', label: 'OPMA' },
   { id: 'ERGO', label: 'ERGO' },
 ];
 
@@ -83,10 +81,9 @@ const SolverHistoryList = () => {
     setHistory(updated);
   };
 
-  const isOR2 = course === 'OR2';
-  const isOM = course === 'OM';
+  const isOPMA = course === 'OPMA';
   const isERGO = course === 'ERGO';
-  const allowedSet = course === 'ALL' ? null : isERGO ? ERGO_TYPES : isOM ? OM_TYPES : isOR2 ? OR2_TYPES : OR1_TYPES;
+  const allowedSet = course === 'ALL' ? null : isERGO ? ERGO_TYPES : isOPMA ? OPMA_TYPES : OPRE_TYPES;
 
   const handleClearAll = () => {
     const remaining = clearSolveHistory(allowedSet);
@@ -96,9 +93,8 @@ const SolverHistoryList = () => {
 
   const filterTabs = useMemo(() => {
     if (isERGO) return ['ALL', 'PE', 'CE', 'MS', 'TS', 'BE'];
-    if (isOM) return ['ALL', 'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS'];
-    if (isOR2) return ['ALL', 'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP'];
-    if (course === 'OR1') return ['ALL', 'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS'];
+    if (isOPMA) return ['ALL', 'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS'];
+    if (course === 'OPRE') return ['ALL', 'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS', 'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP'];
 
     const present = new Set();
     history.forEach((item) => {
@@ -108,7 +104,7 @@ const SolverHistoryList = () => {
       present.add(norm);
     });
     return ['ALL', ...ORDERED_SOLVER_TYPES.filter((t) => present.has(t))];
-  }, [course, isERGO, isOM, isOR2, history]);
+  }, [course, isERGO, isOPMA, history]);
 
   const courseHistory = useMemo(() => {
     if (!allowedSet) return history;
@@ -149,11 +145,9 @@ const SolverHistoryList = () => {
             ? 'ALL SOLVER HISTORY'
             : isERGO
             ? 'ERGONOMICS & MOTION STUDY SOLVER HISTORY'
-            : isOM
+            : isOPMA
             ? 'OPERATIONS MANAGEMENT SOLVER HISTORY'
-            : isOR2
-            ? 'OPERATIONS RESEARCH II SOLVER HISTORY'
-            : 'OPERATIONS RESEARCH I SOLVER HISTORY'}
+            : 'OPERATIONS RESEARCH SOLVER HISTORY'}
         </div>
         <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', letterSpacing: '0.1em', fontWeight: 700, flexShrink: 0 }}>
           {courseHistory.length} {courseHistory.length === 1 ? 'RECORD' : 'RECORDS'}

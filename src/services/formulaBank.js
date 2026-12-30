@@ -1,16 +1,16 @@
 /**
  * formulaBank.js
- * Curated Operations Research I, Operations Research II, and Operations Management
+ * Curated Operations Research (OPRE), Operations Management (OPMA), and Ergonomics (ERGO)
  * formula bank for the Home Screen terminal strip with non-repeating rotation.
  */
 
 export const LAST_FORMULA_STORAGE_KEY = 'op_daily_last_formula_id';
 
 export const FORMULA_BANK = [
-  // ── Operations Research I (9) ──
+  // ── Operations Research (OPRE) ──
   {
     id: 'lp-strong-duality',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Simplex Strong Duality',
     formula: 'cᵀx* = bᵀy*',
     note: 'At optimality, primal and dual objective values match with zero duality gap.',
@@ -18,7 +18,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'sa-100-rule',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Sensitivity 100% Rule',
     formula: '∑ (|Δᵢ| / Allowableᵢ) ≤ 1',
     note: 'Simultaneous RHS or objective changes preserve the current basis while their ratio sum stays ≤ 100%.',
@@ -26,7 +26,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ip-gomory-cut',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Gomory Fractional Cut',
     formula: '∑ (aᵢⱼ − ⌊aᵢⱼ⌋) xⱼ ≥ bᵢ − ⌊bᵢ⌋',
     note: 'Separates fractional LP relaxation optima while keeping every feasible integer point intact.',
@@ -34,7 +34,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'tp-stepping-stone',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Transportation Optimality',
     formula: '∑ sᵢ = ∑ dⱼ  ;  eᵢⱼ = cᵢⱼ − uᵢ − vⱼ ≥ 0',
     note: 'Balanced rim flows are optimal once all non-basic closed-path cost evaluators eᵢⱼ are non-negative.',
@@ -42,7 +42,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'as-hungarian-optimality',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Assignment (Hungarian Method)',
     formula: 'min ∑∑ cᵢⱼxᵢⱼ  ;  ∑ⱼ xᵢⱼ = 1,  ∑ᵢ xᵢⱼ = 1',
     note: 'Row and column reductions expose zero-cost independent assignments in O(n³) time.',
@@ -50,7 +50,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'sr-dijkstra-relax',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Shortest Route (Dijkstra Relaxation)',
     formula: 'd(v) = min[ d(v),  d(u) + w(u, v) ]  (w ≥ 0)',
     note: 'Permanently labels the nearest unsettled node and relaxes outgoing edges until the sink is reached.',
@@ -58,7 +58,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'nf-max-flow-min-cut',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Max-Flow Min-Cut Theorem',
     formula: 'max |f| = min c(S, T)',
     note: 'Maximum source-to-sink throughput equals the capacity of the tightest separating cut.',
@@ -66,7 +66,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ps-pert-expected',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'PERT Expected Time & Variance',
     formula: 'tₑ = (a + 4m + b) / 6  ;  σ² = ((b − a) / 6)²',
     note: 'Beta-weighted 3-time estimate captures uncertainty across critical path project activities.',
@@ -74,17 +74,17 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ps-cpm-crashing',
-    course: 'OPERATIONS RESEARCH I',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'CPM Project Crashing Slope',
     formula: 'Slope = (C(crash) − C(normal)) / (T(normal) − T(crash))',
     note: 'Compress active critical path bottlenecks with minimum marginal direct cost per period saved.',
     solverRoute: '/solver/special/project-scheduling',
   },
 
-  // ── Operations Research II (13) ──
+  // ── Operations Research (OPRE — Stochastic & Decision) ──
   {
     id: 'dp-bellman-backward',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Bellman Backward Recursion',
     formula: 'fₙ(s) = opt { c(s, x) + fₙ₊₁(x) }',
     note: 'Resolves sequential decisions from terminal stage N back to origin stage 1 via optimal substructure.',
@@ -92,7 +92,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'dp-bellman-forward',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Bellman Forward Recursion',
     formula: 'fₙ(s) = opt { c(x, s) + fₙ₋₁(x) }',
     note: 'Propagates cumulative optimal states forward from origin stage 1 through terminal stage N.',
@@ -100,7 +100,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'qt-littles-law',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: "Little's Law",
     formula: 'Lₛ = λ · Wₛ  ;  Lq = λ · Wq',
     note: 'Relates steady-state system inventory to effective arrival rate and mean sojourn time across queues.',
@@ -108,7 +108,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'qt-md1',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'M/D/1 Deterministic Queue',
     formula: 'Lq = ρ² / [2(1 − ρ)]',
     note: 'Eliminating service variance cuts expected single-server queue length in half vs. M/M/1.',
@@ -116,7 +116,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'qt-mg1-pk',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Pollaczek–Khinchine (M/G/1)',
     formula: 'Lq = (λ²σ² + ρ²) / [2(1 − ρ)]',
     note: 'Exact expected queue size increases linearly with service-time variance σ².',
@@ -124,7 +124,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'qt-ggc-kingman',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Kingman / Allen–Cunneen (G/G/c)',
     formula: 'Wq ≈ [(Cₐ² + Cₛ²) / 2] · Wq(M/M/c)',
     note: 'Scales base M/M/c wait time by combined arrival and service squared coefficients of variation.',
@@ -132,7 +132,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'mc-steady-state',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Markov Steady-State Equilibrium',
     formula: 'π P = π  ;  ∑ πᵢ = 1',
     note: 'Long-run state probabilities stabilize at the normalized left eigenvector of transition matrix P.',
@@ -140,7 +140,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ic-eoq-epq',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Economic Order & Production Quantity',
     formula: 'EOQ = √(2DK / h)  ;  EPQ = √(2DK / [h(1 − D/p)])',
     note: 'Balances fixed setup or ordering cost against per-unit holding cost over demand cycle length.',
@@ -148,7 +148,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'dt-evpi',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Expected Value of Perfect Information',
     formula: 'EVPI = EVwPI − maxᵢ EMVᵢ',
     note: 'Upper bound on what a rational decision maker should pay for an error-free state forecast.',
@@ -156,7 +156,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'gt-minimax',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Zero-Sum Minimax Equilibrium',
     formula: 'maxᵢ minⱼ aᵢⱼ ≤ v* ≤ minⱼ maxᵢ aᵢⱼ',
     note: 'Equalities indicate a pure saddle point; strict gaps require mixed-strategy LP / graphical play.',
@@ -164,7 +164,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'gp-deviational-goal',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Goal Programming Deviations',
     formula: '∑ aᵢⱼxⱼ + dᵢ⁻ − dᵢ⁺ = bᵢ  ;  dᵢ⁻ · dᵢ⁺ = 0',
     note: 'Balances competing targets by minimizing weighted or preemptive under- and over-achievement deviations.',
@@ -172,7 +172,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'nlp-kkt-lagrange',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'Lagrange & KKT Stationarity',
     formula: '∇f(x*) = ∑ λᵢ∇gᵢ(x*)  ;  λᵢgᵢ(x*) = 0',
     note: 'Complementary slackness ties binding constraint multipliers to stationary gradient optimality.',
@@ -180,7 +180,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ahp-consistency-ratio',
-    course: 'OPERATIONS RESEARCH II',
+    course: 'OPRE · OPERATIONS RESEARCH',
     topic: 'AHP Consistency Ratio (Saaty)',
     formula: 'CI = (λₘₐₓ − n) / (n − 1)  ;  CR = CI / RI < 0.10',
     note: 'Accepts pairwise comparison matrices when CR stays below 0.10, confirming transitive judgment consistency.',
@@ -190,7 +190,7 @@ export const FORMULA_BANK = [
   // ── Operations Management (17) ──
   {
     id: 'st-spt-wspt',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Single-Machine SPT & WSPT',
     formula: 'Sort by non-decreasing pᵢ (SPT) or pᵢ / wᵢ (WSPT)',
     note: 'Minimizes mean flow time F̄ (SPT) and weighted mean flow time ∑ wᵢFᵢ (WSPT) on one machine.',
@@ -198,7 +198,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'st-johnsons-rule',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: "Johnson's 2-Machine Flow Shop",
     formula: 'min(t₁, t₂) on M₁ → Front  ;  on M₂ → Back',
     note: 'Constructs a permutation schedule that minimizes total makespan Cₘₐₓ across two serial machines.',
@@ -206,7 +206,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'st-critical-ratio',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Critical Ratio Dispatching (CR)',
     formula: 'CRⱼ(t) = (dⱼ − t) / pⱼ  (dispatch smallest CR)',
     note: 'Dynamically prioritizes jobs furthest behind schedule (CR < 1) relative to remaining processing time.',
@@ -214,7 +214,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'fl-centroid',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Center of Gravity (Centroid)',
     formula: 'x* = ∑(wᵢxᵢ) / ∑wᵢ  ;  y* = ∑(wᵢyᵢ) / ∑wᵢ',
     note: 'Locates a continuous hub by weighting facility coordinates proportionally to shipment volume.',
@@ -222,7 +222,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'fl-rectilinear-median',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Rectilinear (L₁) Weighted Median',
     formula: 'x*, y* at smallest coord where ∑ wᵢ ≥ (∑ W) / 2',
     note: 'Separates horizontal and vertical aisle travel to minimize grid-distance material flow cost.',
@@ -230,7 +230,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ly-rpw-efficiency',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Line Balancing RPW Efficiency',
     formula: 'η = [∑ tᵢ / (N · C)] × 100%  ;  Delay = 100% − η',
     note: 'Evaluates workstation utilization against cycle time C after precedence-ranked task assignment.',
@@ -238,7 +238,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'fc-exp-smoothing',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Exponential Smoothing & Tracking Signal',
     formula: 'Fₜ₊₁ = αAₜ + (1 − α)Fₜ  ;  TS = CFE / MAD',
     note: 'Weights recent demand exponentially while monitoring cumulative forecast bias against control limits.',
@@ -246,7 +246,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'cb-npv-bcr',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Net Present Value & Benefit–Cost Ratio',
     formula: 'BCR = [PV(B) − PV(D)] / [I₀ + PV(OM) − PV(S)] ≥ 1',
     note: 'Accepts projects whose discounted net benefits outweigh net lifecycle investment and operating costs.',
@@ -254,7 +254,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'lq-oee',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Overall Equipment Effectiveness (OEE)',
     formula: 'OEE = Availability × Performance × Quality',
     note: 'Captures Six Big Losses by multiplying scheduled uptime, run speed efficiency, and first-pass quality.',
@@ -262,7 +262,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'lq-takt-time',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Lean Takt Time',
     formula: 'Takt = Available Production Time / Customer Demand',
     note: 'Sets the heartbeat production pace required to synchronize manufacturing output with customer pull.',
@@ -270,7 +270,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'lq-kanban',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Kanban Container Sizing',
     formula: 'N = ⌈ D · L · (1 + S) / C ⌉',
     note: 'Determines the minimum pull-loop containers needed to cover lead-time demand plus safety buffer.',
@@ -278,7 +278,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'lq-cpk',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Process Capability Index (Cₚₖ)',
     formula: 'Cₚₖ = min[ (USL − μ)/(3σ),  (μ − LSL)/(3σ) ]',
     note: 'Measures both process centering and spread relative to the nearest engineering specification limit.',
@@ -286,7 +286,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'lq-spc-limits',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'SPC Control Limits (X̄–R / 3σ)',
     formula: 'UCL, LCL = CL ± 3σ  ;  X̄: X̄̄ ± A₂R̄',
     note: 'Separates common-cause process noise from assignable special-cause shifts beyond ±3σ bounds.',
@@ -294,7 +294,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ss-anova-f',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'One-Way ANOVA F-Statistic',
     formula: 'F = MS(between) / MS(within) = [SS(B)/(k−1)] / [SS(W)/(N−k)]',
     note: 'Tests equality of 3+ group means; large F with p < α rejects H₀ and confirms a significant factor effect.',
@@ -302,7 +302,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ss-gage-rr',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Gage R&R Measurement Variation (%GRR)',
     formula: 'GRR = √(EV² + AV²)  ;  %GRR = 100·(GRR / TV) < 10%',
     note: 'Combines repeatability (EV) and reproducibility (AV); AIAG requires %GRR < 10% for an acceptable measurement system.',
@@ -310,7 +310,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'ss-doe-effect',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: '2ᵏ Factorial DOE Main Effect',
     formula: 'Effect(A) = ȳ(A+) − ȳ(A−)  ;  ŷ = b₀ + ∑ bᵢxᵢ',
     note: 'Contrasts high (+1) and low (−1) factor averages to quantify main effects and two-way interactions.',
@@ -318,7 +318,7 @@ export const FORMULA_BANK = [
   },
   {
     id: 'tpm-weibull',
-    course: 'OPERATIONS MANAGEMENT',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
     topic: 'Weibull Reliability Function',
     formula: 'R(t) = exp( −(t / η)ᵝ )',
     note: 'Shape β < 1 models infant mortality, β ≈ 1 random failure, and β > 1 wear-out guiding preventive maintenance intervals.',

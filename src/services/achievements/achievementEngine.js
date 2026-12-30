@@ -75,9 +75,8 @@ function readSolvedByTrack(store) {
 function getChallengeCourse(track) {
   const t = String(track || '').toUpperCase();
   if (t.startsWith('ERGO_')) return 'ERGO';
-  if (t.startsWith('OM_')) return 'OM';
-  if (t.startsWith('OR2_')) return 'OR2';
-  return 'OR1';
+  if (t.startsWith('OM_')) return 'OPMA';
+  return 'OPRE';
 }
 
 function collectMetrics(store, state) {
@@ -136,8 +135,9 @@ function collectMetrics(store, state) {
   const visualCourses = new Set();
   let ergoVisuals = 0;
   for (const rec of visuals) {
-    const c = String(rec?.course || resolveVisualCourse(rec?.moduleId, rec?.config || {}) || '').toUpperCase();
-    if (c && ['OR1', 'OR2', 'OM', 'ERGO'].includes(c)) {
+    const raw = String(rec?.course || resolveVisualCourse(rec?.moduleId, rec?.config || {}) || '').toUpperCase();
+    const c = raw === 'OR1' || raw === 'OR2' ? 'OPRE' : raw === 'OM' ? 'OPMA' : raw;
+    if (c && ['OPRE', 'OPMA', 'ERGO'].includes(c)) {
       visualCourses.add(c);
       if (c === 'ERGO') ergoVisuals += 1;
     }
@@ -159,8 +159,10 @@ function collectMetrics(store, state) {
     const courseSet = new Set();
     for (const tid of topicIds) {
       const meta = QUIZ_TOPIC_MAP?.[tid];
-      if (meta?.course && ['OR1', 'OR2', 'OM', 'ERGO'].includes(meta.course)) {
-        courseSet.add(meta.course);
+      const rawCourse = String(meta?.course || '').toUpperCase();
+      const normCourse = rawCourse === 'OR1' || rawCourse === 'OR2' ? 'OPRE' : rawCourse === 'OM' ? 'OPMA' : rawCourse;
+      if (normCourse && ['OPRE', 'OPMA', 'ERGO'].includes(normCourse)) {
+        courseSet.add(normCourse);
       }
     }
     if (courseSet.size > maxQuizCourses) maxQuizCourses = courseSet.size;
@@ -198,14 +200,14 @@ function computeProgressMap(metrics, currentXp = 0) {
     first_solve: Math.min(1, metrics.solveCount),
     solver_10: Math.min(10, metrics.solveCount),
     solver_50: Math.min(50, metrics.solveCount),
-    all_4_courses: Math.min(4, metrics.distinctSolverCourses),
+    all_4_courses: Math.min(3, metrics.distinctSolverCourses),
     ergo_specialist: Math.min(5, metrics.ergoSolversCount),
     bosh_officer: metrics.solvedBE,
 
     first_challenge: Math.min(1, metrics.totalChallenges),
     challenge_15: Math.min(15, metrics.totalChallenges),
     challenge_50: Math.min(50, metrics.totalChallenges),
-    four_course_day: Math.min(4, metrics.maxCoursesSameDay),
+    four_course_day: Math.min(3, metrics.maxCoursesSameDay),
     ergo_challenger: Math.min(5, metrics.ergoChallenges),
     archive_hunter: Math.min(1, metrics.archiveSolved),
 
@@ -217,13 +219,13 @@ function computeProgressMap(metrics, currentXp = 0) {
 
     first_visual: Math.min(1, metrics.visualCount),
     visual_10: Math.min(10, metrics.visualCount),
-    visual_all_courses: Math.min(4, metrics.visualCoursesCount),
+    visual_all_courses: Math.min(3, metrics.visualCoursesCount),
     ergo_visualist: Math.min(1, metrics.ergoVisuals),
 
     first_quiz: Math.min(1, metrics.quizCount),
     quiz_5: Math.min(5, metrics.quizCount),
     quiz_marathon: Math.min(50, metrics.maxQuizItems),
-    quiz_all_courses: Math.min(4, metrics.maxQuizCourses),
+    quiz_all_courses: Math.min(3, metrics.maxQuizCourses),
     quiz_perfect_20: Math.min(20, metrics.maxPerfectQuizItems),
 
     solver_15_types: Math.min(15, metrics.distinctSolverTypes),

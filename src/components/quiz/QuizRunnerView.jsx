@@ -3,6 +3,9 @@ import MathText from '../common/MathText';
 import { formatDuration } from '../../services/quiz/quizSessionStore';
 import {
   playAlarmChime,
+  unlockAudioContext,
+  getAlarmVolume,
+  setAlarmVolume,
   exportQuizToText,
   exportQuizToJSON,
 } from '../../services/quiz/quizAlarmService';
@@ -38,6 +41,7 @@ const QuizRunnerView = ({
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [alarmToast, setAlarmToast] = useState(null);
+  const [alarmVolume, setAlarmVolumeState] = useState(() => getAlarmVolume());
   const [showQueueTools, setShowQueueTools] = useState(true);
   const [newAlarmMin, setNewAlarmMin] = useState(15);
   const [newAlarmLabel, setNewAlarmLabel] = useState('');
@@ -271,7 +275,10 @@ const QuizRunnerView = ({
             <div className="quiz-no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
               <button
                 type="button"
-                onClick={() => onToggleAlarm && onToggleAlarm(!alarmEnabled)}
+                onClick={() => {
+                  unlockAudioContext();
+                  if (onToggleAlarm) onToggleAlarm(!alarmEnabled);
+                }}
                 className="pill-btn"
                 style={{
                   padding: '6px 11px',
@@ -283,13 +290,48 @@ const QuizRunnerView = ({
               >
                 {alarmEnabled ? '🔔 ALARM ON' : '🔕 ALARM OFF'}
               </button>
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  color: 'var(--text-dim)',
+                  letterSpacing: '0.06em',
+                }}
+                title={`Alarm volume: ${Math.round(alarmVolume * 100)}%`}
+              >
+                VOL
+                <input
+                  type="range"
+                  min="0.2"
+                  max="1"
+                  step="0.05"
+                  value={alarmVolume}
+                  aria-label="Quiz alarm volume"
+                  onChange={(e) => {
+                    unlockAudioContext();
+                    const next = setAlarmVolume(e.target.value);
+                    setAlarmVolumeState(next);
+                  }}
+                  style={{ width: '72px', accentColor: 'var(--neon)', cursor: 'pointer' }}
+                />
+                <span style={{ minWidth: '30px', textAlign: 'right' }}>
+                  {Math.round(alarmVolume * 100)}%
+                </span>
+              </label>
               <button
                 type="button"
-                onClick={() => playAlarmChime('checkpoint')}
+                onClick={() => {
+                  unlockAudioContext();
+                  playAlarmChime('checkpoint');
+                }}
                 className="pill-btn"
                 style={{ padding: '6px 10px', fontSize: '0.72rem', fontWeight: 700 }}
+                title="Preview alarm chime volume"
               >
-                TEST
+                TEST ALARM
               </button>
               <button
                 type="button"

@@ -27,17 +27,15 @@ const TRACK_LABELS = {
 };
 
 const COURSE_META = [
-  { key: 'OR1', label: 'OPERATIONS RESEARCH I', short: 'OR I', tracks: COURSE_TRACKS.OR1.length },
-  { key: 'OR2', label: 'OPERATIONS RESEARCH II', short: 'OR II', tracks: COURSE_TRACKS.OR2.length },
-  { key: 'OM', label: 'OPERATIONS MANAGEMENT', short: 'OM', tracks: COURSE_TRACKS.OM.length },
+  { key: 'OPRE', label: 'OPERATIONS RESEARCH', short: 'OPRE', tracks: COURSE_TRACKS.OPRE.length },
+  { key: 'OPMA', label: 'OPERATIONS MANAGEMENT', short: 'OPMA', tracks: COURSE_TRACKS.OPMA.length },
   { key: 'ERGO', label: 'ERGONOMICS & MOTION STUDY', short: 'ERGO', tracks: COURSE_TRACKS.ERGO.length },
 ];
 
 const TRACK_FILTER_OPTIONS = [
   { id: 'ALL', label: `ALL (${ALL_CHALLENGE_TRACKS.length})` },
-  { id: 'OR1', label: `OR I (${COURSE_TRACKS.OR1.length})` },
-  { id: 'OR2', label: `OR II (${COURSE_TRACKS.OR2.length})` },
-  { id: 'OM', label: `OM (${COURSE_TRACKS.OM.length})` },
+  { id: 'OPRE', label: `OPRE (${COURSE_TRACKS.OPRE.length})` },
+  { id: 'OPMA', label: `OPMA (${COURSE_TRACKS.OPMA.length})` },
   { id: 'ERGO', label: `ERGO (${COURSE_TRACKS.ERGO.length})` },
 ];
 

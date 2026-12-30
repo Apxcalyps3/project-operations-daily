@@ -52,120 +52,119 @@ import { formatNumericValue, formatEmbeddedFractions } from '../services/numberF
 const REMINDER_NUDGE_DISMISSED_KEY = 'op_reminder_nudge_dismissed';
 
 const CHALLENGE_TRACKS = [
-  // OR I (4)
+  // OPRE (8)
   {
     track: 'LP',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'DAILY LINEAR PROGRAMMING',
     iconSrc: iconDailyLP,
     altText: 'Daily Linear Programming Challenge',
-    keywords: ['LP', 'Linear Programming', 'Simplex', 'Big M', 'Duality'],
+    keywords: ['LP', 'Linear Programming', 'Simplex', 'Big M', 'Duality', 'OPRE'],
   },
   {
     track: 'IP',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'DAILY INTEGER PROGRAMMING',
     iconSrc: iconDailyIP,
     altText: 'Daily Integer Programming Challenge',
-    keywords: ['IP', 'Integer Programming', 'Cutting Plane', 'Branch & Bound'],
+    keywords: ['IP', 'Integer Programming', 'Cutting Plane', 'Branch & Bound', 'OPRE'],
   },
   {
     track: 'SA',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'DAILY SENSITIVITY ANALYSIS',
     iconSrc: iconDailySA,
     altText: 'Daily Sensitivity Analysis Challenge',
-    keywords: ['SA', 'Sensitivity Analysis', 'Shadow Price', 'Allowable Range'],
+    keywords: ['SA', 'Sensitivity Analysis', 'Shadow Price', 'Allowable Range', 'OPRE'],
   },
   {
     track: 'SP',
-    course: 'OR1',
+    course: 'OPRE',
     title: 'DAILY SPECIAL MODELS',
     iconSrc: iconDailySP,
     altText: 'Daily Special Models Challenge',
-    keywords: ['SP', 'Special Models', 'Transportation', 'Assignment', 'Shortest Route', 'Dijkstra', 'Network Flow', 'PERT', 'CPM'],
+    keywords: ['SP', 'Special Models', 'Transportation', 'Assignment', 'Shortest Route', 'Dijkstra', 'Network Flow', 'PERT', 'CPM', 'OPRE'],
   },
-  // OR II (4)
   {
     track: 'OR2_DP',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'DAILY DYNAMIC & GOAL',
     Icon: DPIcon,
     altText: 'Daily Dynamic & Goal Programming Challenge',
-    keywords: ['DP', 'Dynamic Programming', 'Goal Programming', 'GP', 'Knapsack'],
+    keywords: ['DP', 'Dynamic Programming', 'Goal Programming', 'GP', 'Knapsack', 'OPRE'],
   },
   {
     track: 'OR2_ST',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'DAILY QUEUEING & MARKOV',
     Icon: QTIcon,
     altText: 'Daily Queueing & Markov Chains Challenge',
-    keywords: ['Queueing', 'Queuing', 'Markov', 'Stochastic', 'M/M/1', 'M/M/s', 'Steady State'],
+    keywords: ['Queueing', 'Queuing', 'Markov', 'Stochastic', 'M/M/1', 'M/M/s', 'Steady State', 'OPRE'],
   },
   {
     track: 'OR2_DG',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'DAILY INVENTORY, DECISION & GAME',
     Icon: ICIcon,
     altText: 'Daily Inventory, Decision & Game Theory Challenge',
-    keywords: ['Inventory', 'EOQ', 'Decision Theory', 'EMV', 'Game Theory', 'Nash', 'Saddle Point'],
+    keywords: ['Inventory', 'EOQ', 'Decision Theory', 'EMV', 'Game Theory', 'Nash', 'Saddle Point', 'OPRE'],
   },
   {
     track: 'OR2_NL',
-    course: 'OR2',
+    course: 'OPRE',
     title: 'DAILY NONLINEAR PROGRAMMING',
     Icon: NLPIcon,
     altText: 'Daily Nonlinear & Parabolic Programming Challenge',
-    keywords: ['NLP', 'Nonlinear Programming', 'Parabolic', 'Quadratic', 'KKT'],
+    keywords: ['NLP', 'Nonlinear Programming', 'Parabolic', 'Quadratic', 'KKT', 'OPRE'],
   },
-  // OM (6)
+  // OPMA (6)
   {
     track: 'OM_ST',
-    course: 'OM',
+    course: 'OPMA',
     title: 'DAILY SCHEDULING THEORY',
     Icon: STIcon,
     altText: 'Daily Scheduling Theory Challenge',
-    keywords: ['Scheduling', 'SPT', 'EDD', 'WSPT', 'Johnson', 'Moore-Hodgson', 'LPT'],
+    keywords: ['Scheduling', 'SPT', 'EDD', 'WSPT', 'Johnson', 'Moore-Hodgson', 'LPT', 'OPMA'],
   },
   {
     track: 'OM_FL',
-    course: 'OM',
+    course: 'OPMA',
     title: 'DAILY FACILITY LOCATION',
     Icon: FLIcon,
     altText: 'Daily Facility Location Challenge',
-    keywords: ['Facility Location', 'Center of Gravity', 'Load-Distance', 'Factor Rating'],
+    keywords: ['Facility Location', 'Center of Gravity', 'Load-Distance', 'Factor Rating', 'OPMA'],
   },
   {
     track: 'OM_LY',
-    course: 'OM',
+    course: 'OPMA',
     title: 'DAILY FACILITY LAYOUT',
     Icon: LYIcon,
     altText: 'Daily Facility Layout & Line Balancing Challenge',
-    keywords: ['Facility Layout', 'Line Balancing', 'ALDEP', 'Cycle Time', 'Workstation'],
+    keywords: ['Facility Layout', 'Line Balancing', 'ALDEP', 'Cycle Time', 'Workstation', 'OPMA'],
   },
   {
     track: 'OM_FC',
-    course: 'OM',
+    course: 'OPMA',
     title: 'DAILY FORECASTING & PLANNING',
     Icon: ForecastingIcon,
     altText: 'Daily Forecasting & Aggregate Planning Challenge',
-    keywords: ['Forecasting', 'Aggregate Planning', 'Moving Average', 'Exponential Smoothing', 'MAPE'],
+    keywords: ['Forecasting', 'Aggregate Planning', 'Moving Average', 'Exponential Smoothing', 'MAPE', 'OPMA'],
   },
   {
     track: 'OM_CB',
-    course: 'OM',
+    course: 'OPMA',
     title: 'DAILY COST–BENEFIT ANALYSIS',
     Icon: CostBenefitIcon,
     altText: 'Daily Cost–Benefit Analysis Challenge',
-    keywords: ['Cost-Benefit', 'CBA', 'BCR', 'NPV', 'IRR', 'Payback'],
+    keywords: ['Cost-Benefit', 'CBA', 'BCR', 'NPV', 'IRR', 'Payback', 'OPMA'],
   },
   {
     track: 'OM_LQ',
-    course: 'OM',
+    course: 'OPMA',
     title: 'DAILY LEAN & QUALITY',
     Icon: LeanQualityIcon,
     altText: 'Daily Lean, Total Productive Maintenance & Quality Challenge',
-    keywords: ['Lean', 'TPM', 'Maintenance', 'Quality', 'SPC', 'Cp', 'Cpk', 'OEE', 'SMED', 'Weibull'],
+    keywords: ['Lean', 'TPM', 'Maintenance', 'Quality', 'SPC', 'Cp', 'Cpk', 'OEE', 'SMED', 'Weibull', 'OPMA'],
   },
   {
     track: 'ERGO_PE',
@@ -214,11 +213,25 @@ const countTracksByCourse = (courseId) =>
 
 const CHALLENGE_FILTER_OPTIONS = [
   { id: 'ALL', label: `ALL (${CHALLENGE_TRACKS.length})` },
-  { id: 'OR1', label: `OR I (${countTracksByCourse('OR1')})` },
-  { id: 'OR2', label: `OR II (${countTracksByCourse('OR2')})` },
-  { id: 'OM', label: `OM (${countTracksByCourse('OM')})` },
+  { id: 'OPRE', label: `OPRE (${countTracksByCourse('OPRE')})` },
+  { id: 'OPMA', label: `OPMA (${countTracksByCourse('OPMA')})` },
   { id: 'ERGO', label: `ERGO (${countTracksByCourse('ERGO')})` },
 ];
+
+function getLocalTimezoneBadge() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'LOCAL';
+    const offsetMin = -new Date().getTimezoneOffset();
+    const sign = offsetMin >= 0 ? '+' : '-';
+    const absMin = Math.abs(offsetMin);
+    const hrs = Math.floor(absMin / 60);
+    const mins = absMin % 60;
+    const offset = `UTC${sign}${hrs}${mins ? `:${String(mins).padStart(2, '0')}` : ''}`;
+    return `${tz} (${offset})`;
+  } catch {
+    return 'LOCAL TIME';
+  }
+}
 
 const DailyChallengePage = ({ initialTab = 'hub' }) => {
   const location = useLocation();
@@ -231,7 +244,17 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
   const selectedChallenge = trackParam ? slugToTrack(trackParam) : null;
   const [activeCourse, setActiveCourse] = useCourseFilter({ includeAll: true });
   const activeTab = initialTab || 'hub';
-  const todayKey = getDayKey();
+  const [todayKey, setTodayKey] = useState(() => getDayKey());
+  const localTzLabel = useMemo(() => getLocalTimezoneBadge(), []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const current = getDayKey();
+      setTodayKey((prev) => (prev === current ? prev : current));
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const activeDateKey = clampChallengeDateKey(
     selectedChallenge && searchParams.get('date') ? searchParams.get('date') : todayKey
   );
@@ -608,6 +631,8 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
+                    flexWrap: 'wrap',
+                    justifyContent: 'center',
                     gap: '10px',
                     fontSize: '0.9rem',
                     color: 'var(--text-dim)',
@@ -616,7 +641,21 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
                   }}
                 >
                   <span>NEXT ROTATION IN:</span>
-                  <CountdownTimer />
+                  <CountdownTimer onMidnightRollover={(nextKey) => setTodayKey(nextKey)} />
+                  <span
+                    style={{
+                      fontSize: '0.7rem',
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      backgroundColor: 'var(--badge-bg)',
+                      border: '1px solid var(--border-subtle)',
+                      color: 'var(--text-dim)',
+                      letterSpacing: '0.08em',
+                    }}
+                    title="Daily challenges rotate at 00:00 in your local timezone"
+                  >
+                    LOCAL · {localTzLabel}
+                  </span>
                 </div>
                 <StreakBanner streaks={streaks} variant="compact" showReminderShortcut={false} />
               </>

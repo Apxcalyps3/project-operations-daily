@@ -12,6 +12,7 @@ import ActiveQuizBanner from './components/quiz/ActiveQuizBanner';
 import SolverLockedModal from './components/quiz/SolverLockedModal';
 import { getActiveOngoingQuiz, ACTIVE_QUIZ_EVENT } from './services/quiz/quizSessionStore';
 import AchievementToast from './components/achievements/AchievementToast';
+import PwaInstallBanner from './components/common/PwaInstallBanner';
 import { runRetroactiveBackfill } from './services/achievements/achievementEngine';
 
 import retroGridBg from './assets/icons/icon-bg.svg';
@@ -153,6 +154,7 @@ function App() {
               <TopSettingsButton />
             </div>
             <AchievementToast />
+            <PwaInstallBanner />
             {/* Retro Perspective Grid Background Image */}
             <div className="perspective-grid-bg">
               <img
@@ -180,17 +182,17 @@ function App() {
                   <Routes>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/solver" element={<SolverPage />} />
-                    <Route path="/solver/or-1" element={<Navigate to="/solver" state={{ initialCourse: 'OR1' }} replace />} />
+                    <Route path="/solver/or-1" element={<Navigate to="/solver" state={{ initialCourse: 'OPRE' }} replace />} />
                     <Route path="/solver/lp" element={<LPSolverPage />} />
                     <Route path="/solver/ip" element={<IPSolverPage />} />
                     <Route path="/solver/sensitivity" element={<SensitivitySolverPage />} />
-                    <Route path="/solver/special" element={<Navigate to="/solver" state={{ initialCourse: 'OR1' }} replace />} />
+                    <Route path="/solver/special" element={<Navigate to="/solver" state={{ initialCourse: 'OPRE' }} replace />} />
                     <Route path="/solver/special/transportation" element={<TransportationSolverPage />} />
                     <Route path="/solver/special/assignment" element={<AssignmentSolverPage />} />
                     <Route path="/solver/special/shortest-route" element={<ShortestRouteSolverPage />} />
                     <Route path="/solver/special/network-flow" element={<NetworkFlowSolverPage />} />
                     <Route path="/solver/special/project-scheduling" element={<ProjectSchedulingSolverPage />} />
-                    <Route path="/solver/or-2" element={<Navigate to="/solver" state={{ initialCourse: 'OR2' }} replace />} />
+                    <Route path="/solver/or-2" element={<Navigate to="/solver" state={{ initialCourse: 'OPRE' }} replace />} />
                     <Route path="/solver/or-2/dynamic-programming" element={<DynamicProgrammingSolverPage />} />
                     <Route path="/solver/or-2/queueing" element={<QueueingSolverPage />} />
                     <Route path="/solver/or-2/markov-chains" element={<MarkovChainSolverPage />} />
@@ -202,7 +204,7 @@ function App() {
                     <Route path="/solver/or-2/nonlinear-programming" element={<NonlinearProgrammingSolverPage />} />
                     <Route path="/solver/ahp" element={<AhpSolverPage />} />
                     <Route path="/solver/or-2/ahp" element={<AhpSolverPage />} />
-                    <Route path="/solver/om" element={<Navigate to="/solver" state={{ initialCourse: 'OM' }} replace />} />
+                    <Route path="/solver/om" element={<Navigate to="/solver" state={{ initialCourse: 'OPMA' }} replace />} />
                     <Route path="/solver/om/scheduling-theory" element={<SchedulingTheorySolverPage />} />
                     <Route path="/solver/om/facility-location" element={<FacilityLocationSolverPage />} />
                     <Route path="/solver/om/facility-layout" element={<FacilityLayoutSolverPage />} />

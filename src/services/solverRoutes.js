@@ -82,7 +82,9 @@ export const SOLVER_LABEL_MAP = {
 
 export const OR1_SOLVER_TYPES = new Set(['LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS']);
 export const OR2_SOLVER_TYPES = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP']);
+export const OPRE_SOLVER_TYPES = new Set([...OR1_SOLVER_TYPES, ...OR2_SOLVER_TYPES]);
 export const OM_SOLVER_TYPES = new Set(['ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS']);
+export const OPMA_SOLVER_TYPES = OM_SOLVER_TYPES;
 export const ERGO_SOLVER_TYPES = new Set(['PE', 'CE', 'MS', 'TS', 'BE']);
 
 export function normalizeSolverType(type) {
@@ -104,18 +106,16 @@ export function getSolverLabel(type) {
 
 export function getSolverCourse(type) {
   const key = String(type || 'LP').trim().toUpperCase();
-  if (OR1_SOLVER_TYPES.has(key)) return 'OR1';
-  if (OR2_SOLVER_TYPES.has(key)) return 'OR2';
-  if (OM_SOLVER_TYPES.has(key)) return 'OM';
+  if (OPRE_SOLVER_TYPES.has(key)) return 'OPRE';
+  if (OPMA_SOLVER_TYPES.has(key)) return 'OPMA';
   if (ERGO_SOLVER_TYPES.has(key)) return 'ERGO';
   return 'GENERAL';
 }
 
 export function formatCourseLabel(course) {
   const key = String(course || '').trim().toUpperCase();
-  if (key === 'OR1') return 'OR I';
-  if (key === 'OR2') return 'OR II';
-  if (key === 'OM') return 'OM';
+  if (key === 'OPRE' || key === 'OR1' || key === 'OR2') return 'OPRE';
+  if (key === 'OPMA' || key === 'OM') return 'OPMA';
   if (key === 'ERGO') return 'ERGO';
   if (key === 'MIXED') return 'MIXED';
   if (key === 'GENERAL') return 'GENERAL';
