@@ -1388,12 +1388,16 @@ function pickFromBank(
   preferSituational = false,
   allowedTopicIds = []
 ) {
-  const allowedSet = new Set(allowedTopicIds);
+  const allowedSet = new Set(allowedTopicIds.length > 0 ? allowedTopicIds : [topicId]);
   const allTopic = bank.filter((e) => e.topicId === topicId);
-  const otherAllowed =
-    allowedSet.size > 0 ? bank.filter((e) => e.topicId !== topicId && allowedSet.has(e.topicId)) : [];
+  const otherAllowed = bank.filter((e) => e.topicId !== topicId && allowedSet.has(e.topicId));
+  const allAllowed = [...allTopic, ...otherAllowed];
 
-  const selectFromPool = (pool) => {
+  if (allAllowed.length === 0) {
+    return null;
+  }
+
+  const selectFresh = (pool) => {
     if (pool.length === 0) return null;
     if (preferSituational) {
       const freshSit = pool.filter((e) => !usedKeys.has(e[keyField]) && isSituationalEntry(e[keyField]));
@@ -1405,25 +1409,21 @@ function pickFromBank(
   };
 
   // 1. Unused entries for this exact topic
-  const fromTopic = selectFromPool(allTopic);
+  const fromTopic = selectFresh(allTopic);
   if (fromTopic) return fromTopic;
 
-  // 2. Unused entries across other selected topics
-  const fromAllowed = selectFromPool(otherAllowed);
+  // 2. Unused entries across other selected topics ONLY
+  const fromAllowed = selectFresh(otherAllowed);
   if (fromAllowed) return fromAllowed;
 
-  // 3. Unused entries anywhere in the bank
-  const fromGlobal = selectFromPool(bank);
-  if (fromGlobal) return fromGlobal;
-
-  // 4. Entire bank exhausted (e.g., 200-item quiz) — reuse with situational preference if set
+  // 3. All unused entries across selected topics exhausted — reuse STRICTLY within selected topics
   if (preferSituational) {
     const topicSit = allTopic.filter((e) => isSituationalEntry(e[keyField]));
     if (topicSit.length > 0) return pickRandom(topicSit);
-    const globalSit = bank.filter((e) => isSituationalEntry(e[keyField]));
-    if (globalSit.length > 0) return pickRandom(globalSit);
+    const allowedSit = otherAllowed.filter((e) => isSituationalEntry(e[keyField]));
+    if (allowedSit.length > 0) return pickRandom(allowedSit);
   }
-  return pickRandom(allTopic.length > 0 ? allTopic : bank);
+  return pickRandom(allTopic.length > 0 ? allTopic : allAllowed);
 }
 
 export const MAX_QUIZ_ITEMS = 200;
@@ -1488,6 +1488,55 @@ export function generateQuiz({
       desiredType = 'MULTIPLE_CHOICE';
     }
 
+    const pushFallbackFromSelected = () => {
+      const ident = pickFromBank(
+        IDENTIFICATION_BANK,
+        topicId,
+        usedIdentKeys,
+        'prompt',
+        normalizedFocus === 'SITUATIONAL_LOGIC',
+        validTopicIds
+      );
+      if (ident) {
+        usedIdentKeys.add(ident.prompt);
+        items.push(createIdentificationItem(ident.topicId || topicId, i, ident));
+        return true;
+      }
+      const mcq = pickFromBank(
+        CONCEPTUAL_MCQ_BANK,
+        topicId,
+        usedMcqKeys,
+        'prompt',
+        normalizedFocus === 'SITUATIONAL_LOGIC',
+        validTopicIds
+      );
+      if (mcq) {
+        usedMcqKeys.add(mcq.prompt);
+        items.push(createConceptualMCQItem(mcq.topicId || topicId, i, mcq));
+        return true;
+      }
+      const tf = pickFromBank(
+        CONCEPTUAL_TF_BANK,
+        topicId,
+        usedTFKeys,
+        'statement',
+        normalizedFocus === 'SITUATIONAL_LOGIC',
+        validTopicIds
+      );
+      if (tf) {
+        usedTFKeys.add(tf.statement);
+        items.push(createConceptualTFItem(tf.topicId || topicId, i, tf));
+        return true;
+      }
+      const comp = safeGenerateComputational(topicId, usedCompPrompts);
+      if (comp) {
+        usedCompPrompts.add(comp.prompt);
+        items.push(createProblemSolvingItem(topicId, i, comp));
+        return true;
+      }
+      return false;
+    };
+
     if (desiredType === 'IDENTIFICATION') {
       const picked = pickFromBank(
         IDENTIFICATION_BANK,
@@ -1497,9 +1546,12 @@ export function generateQuiz({
         normalizedFocus === 'SITUATIONAL_LOGIC',
         validTopicIds
       );
-      usedIdentKeys.add(picked.prompt);
-      items.push(createIdentificationItem(topicId, i, picked));
-      continue;
+      if (picked) {
+        usedIdentKeys.add(picked.prompt);
+        items.push(createIdentificationItem(picked.topicId || topicId, i, picked));
+        continue;
+      }
+      if (pushFallbackFromSelected()) continue;
     }
 
     if (desiredType === 'TRUE_FALSE') {
@@ -1520,9 +1572,11 @@ export function generateQuiz({
           normalizedFocus === 'SITUATIONAL_LOGIC',
           validTopicIds
         );
-        usedTFKeys.add(picked.statement);
-        items.push(createConceptualTFItem(topicId, i, picked));
-        continue;
+        if (picked) {
+          usedTFKeys.add(picked.statement);
+          items.push(createConceptualTFItem(picked.topicId || topicId, i, picked));
+          continue;
+        }
       }
       const comp = safeGenerateComputational(topicId, usedCompPrompts);
       if (comp) {
@@ -1538,9 +1592,12 @@ export function generateQuiz({
         false,
         validTopicIds
       );
-      usedTFKeys.add(fallback.statement);
-      items.push(createConceptualTFItem(topicId, i, fallback));
-      continue;
+      if (fallback) {
+        usedTFKeys.add(fallback.statement);
+        items.push(createConceptualTFItem(fallback.topicId || topicId, i, fallback));
+        continue;
+      }
+      if (pushFallbackFromSelected()) continue;
     }
 
     if (desiredType === 'MULTIPLE_CHOICE') {
@@ -1561,9 +1618,11 @@ export function generateQuiz({
           normalizedFocus === 'SITUATIONAL_LOGIC',
           validTopicIds
         );
-        usedMcqKeys.add(picked.prompt);
-        items.push(createConceptualMCQItem(topicId, i, picked));
-        continue;
+        if (picked) {
+          usedMcqKeys.add(picked.prompt);
+          items.push(createConceptualMCQItem(picked.topicId || topicId, i, picked));
+          continue;
+        }
       }
       const comp = safeGenerateComputational(topicId, usedCompPrompts);
       if (comp) {
@@ -1579,9 +1638,12 @@ export function generateQuiz({
         false,
         validTopicIds
       );
-      usedMcqKeys.add(picked.prompt);
-      items.push(createConceptualMCQItem(topicId, i, picked));
-      continue;
+      if (picked) {
+        usedMcqKeys.add(picked.prompt);
+        items.push(createConceptualMCQItem(picked.topicId || topicId, i, picked));
+        continue;
+      }
+      if (pushFallbackFromSelected()) continue;
     }
 
     const comp = safeGenerateComputational(topicId, usedCompPrompts);
@@ -1591,17 +1653,8 @@ export function generateQuiz({
       continue;
     }
 
-    // Graceful conceptual fallback if a random solver instance failed all retries
-    const fallback = pickFromBank(
-      IDENTIFICATION_BANK,
-      topicId,
-      usedIdentKeys,
-      'prompt',
-      false,
-      validTopicIds
-    );
-    usedIdentKeys.add(fallback.prompt);
-    items.push(createIdentificationItem(topicId, i, fallback));
+    // Graceful conceptual fallback strictly within selected topics
+    pushFallbackFromSelected();
   }
 
   const nowIso = new Date().toISOString();
