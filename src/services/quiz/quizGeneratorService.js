@@ -1363,12 +1363,50 @@ function safeGenerateComputational(topicId, maxAttempts = 6) {
   return null;
 }
 
+const SITUATIONAL_RE =
+  /\b(if|when|suppose|scenario|which method|which model|which chart|best|should|increase|decrease|bottleneck|exceeds|falls below|more than|less than|optimal|violat|manager|factory|hospital|warehouse|plant|worker|operator)\b/i;
+
+function isSituationalEntry(text) {
+  return SITUATIONAL_RE.test(String(text || ''));
+}
+
+function pickFromBank(bank, topicId, usedKeys, keyField, preferSituational = false) {
+  const allTopic = bank.filter((e) => e.topicId === topicId);
+  if (preferSituational) {
+    const topicSit = allTopic.filter((e) => isSituationalEntry(e[keyField]));
+    const freshTopicSit = topicSit.filter((e) => !usedKeys.has(e[keyField]));
+    if (freshTopicSit.length > 0) return freshTopicSit[Math.floor(Math.random() * freshTopicSit.length)];
+    if (topicSit.length > 0) return topicSit[Math.floor(Math.random() * topicSit.length)];
+    const freshTopic = allTopic.filter((e) => !usedKeys.has(e[keyField]));
+    if (freshTopic.length > 0) return freshTopic[Math.floor(Math.random() * freshTopic.length)];
+    if (allTopic.length > 0) return allTopic[Math.floor(Math.random() * allTopic.length)];
+    const globalSit = bank.filter((e) => isSituationalEntry(e[keyField]));
+    const freshGlobalSit = globalSit.filter((e) => !usedKeys.has(e[keyField]));
+    const fallback = freshGlobalSit.length > 0 ? freshGlobalSit : globalSit.length > 0 ? globalSit : bank;
+    return fallback[Math.floor(Math.random() * fallback.length)];
+  }
+  const freshTopic = allTopic.filter((e) => !usedKeys.has(e[keyField]));
+  if (freshTopic.length > 0) return freshTopic[Math.floor(Math.random() * freshTopic.length)];
+  if (allTopic.length > 0) return allTopic[Math.floor(Math.random() * allTopic.length)];
+  const freshGlobal = bank.filter((e) => !usedKeys.has(e[keyField]));
+  const fallback = freshGlobal.length > 0 ? freshGlobal : bank;
+  return fallback[Math.floor(Math.random() * fallback.length)];
+}
+
 export const MAX_QUIZ_ITEMS = 200;
 export const MAX_QUIZ_TIMER_SECONDS = 12 * 3600; // 43,200s (12 hours)
+
+const VALID_CONTENT_FOCUSES = new Set([
+  'MIXED',
+  'TERMINOLOGY_ONLY',
+  'COMPUTATIONS_ONLY',
+  'SITUATIONAL_LOGIC',
+]);
 
 export function generateQuiz({
   topicIds = [],
   testType = 'MULTIPLE_CHOICE',
+  contentFocus = 'MIXED',
   itemCount = 10,
   showStopwatch = false,
   timerMode = 'UNTIMED',
@@ -1380,6 +1418,7 @@ export function generateQuiz({
     throw new Error('Please select at least one topic to generate a quiz.');
   }
 
+  const normalizedFocus = VALID_CONTENT_FOCUSES.has(contentFocus) ? contentFocus : 'MIXED';
   const clampedCount = Math.max(1, Math.min(MAX_QUIZ_ITEMS, Math.round(Number(itemCount) || 10)));
   const normalizedTimerMode = timerMode === 'COUNTDOWN' ? 'COUNTDOWN' : 'UNTIMED';
   const clampedTimeLimit =
@@ -1387,7 +1426,14 @@ export function generateQuiz({
       ? Math.max(60, Math.min(MAX_QUIZ_TIMER_SECONDS, Math.round(Number(timeLimitSeconds) || 60)))
       : 0;
   const poolTopics = shuffle(validTopicIds);
-  const mixedTypes = ['MULTIPLE_CHOICE', 'PROBLEM_SOLVING', 'IDENTIFICATION', 'TRUE_FALSE'];
+  const mixedTypes =
+    normalizedFocus === 'COMPUTATIONS_ONLY'
+      ? ['MULTIPLE_CHOICE', 'PROBLEM_SOLVING', 'TRUE_FALSE']
+      : normalizedFocus === 'TERMINOLOGY_ONLY'
+      ? ['IDENTIFICATION', 'MULTIPLE_CHOICE', 'TRUE_FALSE']
+      : normalizedFocus === 'SITUATIONAL_LOGIC'
+      ? ['MULTIPLE_CHOICE', 'TRUE_FALSE']
+      : ['MULTIPLE_CHOICE', 'PROBLEM_SOLVING', 'IDENTIFICATION', 'TRUE_FALSE'];
 
   const usedMcqKeys = new Set();
   const usedIdentKeys = new Set();
@@ -1398,27 +1444,46 @@ export function generateQuiz({
 
   for (let i = 0; i < clampedCount; i += 1) {
     const topicId = poolTopics[i % poolTopics.length];
-    const desiredType = testType === 'MIXED' ? mixedTypes[i % mixedTypes.length] : testType;
+    let desiredType = testType === 'MIXED' ? mixedTypes[i % mixedTypes.length] : testType;
+
+    if (normalizedFocus === 'COMPUTATIONS_ONLY' && desiredType === 'IDENTIFICATION') {
+      desiredType = 'PROBLEM_SOLVING';
+    } else if (normalizedFocus === 'TERMINOLOGY_ONLY' && desiredType === 'PROBLEM_SOLVING') {
+      desiredType = 'IDENTIFICATION';
+    } else if (normalizedFocus === 'SITUATIONAL_LOGIC' && desiredType === 'PROBLEM_SOLVING') {
+      desiredType = 'MULTIPLE_CHOICE';
+    }
 
     if (desiredType === 'IDENTIFICATION') {
-      const candidates = IDENTIFICATION_BANK.filter((e) => e.topicId === topicId);
-      const fresh = candidates.filter((e) => !usedIdentKeys.has(e.prompt));
-      const pool = fresh.length > 0 ? fresh : candidates.length > 0 ? candidates : IDENTIFICATION_BANK;
-      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const picked = pickFromBank(
+        IDENTIFICATION_BANK,
+        topicId,
+        usedIdentKeys,
+        'prompt',
+        normalizedFocus === 'SITUATIONAL_LOGIC'
+      );
       usedIdentKeys.add(picked.prompt);
       items.push(createIdentificationItem(topicId, i, picked));
       continue;
     }
 
     if (desiredType === 'TRUE_FALSE') {
-      const allTopicTF = CONCEPTUAL_TF_BANK.filter((e) => e.topicId === topicId);
-      const freshTF = allTopicTF.filter((e) => !usedTFKeys.has(e.statement));
-      const preferConceptual = tfCounter % 2 === 0;
+      const preferConceptual =
+        normalizedFocus === 'TERMINOLOGY_ONLY' || normalizedFocus === 'SITUATIONAL_LOGIC'
+          ? true
+          : normalizedFocus === 'COMPUTATIONS_ONLY'
+          ? false
+          : tfCounter % 2 === 0;
       tfCounter += 1;
 
-      if (preferConceptual && allTopicTF.length > 0) {
-        const pool = freshTF.length > 0 ? freshTF : allTopicTF;
-        const picked = pool[Math.floor(Math.random() * pool.length)];
+      if (preferConceptual) {
+        const picked = pickFromBank(
+          CONCEPTUAL_TF_BANK,
+          topicId,
+          usedTFKeys,
+          'statement',
+          normalizedFocus === 'SITUATIONAL_LOGIC'
+        );
         usedTFKeys.add(picked.statement);
         items.push(createConceptualTFItem(topicId, i, picked));
         continue;
@@ -1428,22 +1493,29 @@ export function generateQuiz({
         items.push(createComputedTrueFalseItem(topicId, i, comp));
         continue;
       }
-      const fallbackPool = freshTF.length > 0 ? freshTF : allTopicTF.length > 0 ? allTopicTF : CONCEPTUAL_TF_BANK;
-      const fallback = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+      const fallback = pickFromBank(CONCEPTUAL_TF_BANK, topicId, usedTFKeys, 'statement', false);
       usedTFKeys.add(fallback.statement);
       items.push(createConceptualTFItem(topicId, i, fallback));
       continue;
     }
 
     if (desiredType === 'MULTIPLE_CHOICE') {
-      const allTopicMcq = CONCEPTUAL_MCQ_BANK.filter((e) => e.topicId === topicId);
-      const freshMcq = allTopicMcq.filter((e) => !usedMcqKeys.has(e.prompt));
-      const preferConceptual = mcqCounter % 2 === 1;
+      const preferConceptual =
+        normalizedFocus === 'TERMINOLOGY_ONLY' || normalizedFocus === 'SITUATIONAL_LOGIC'
+          ? true
+          : normalizedFocus === 'COMPUTATIONS_ONLY'
+          ? false
+          : mcqCounter % 2 === 1;
       mcqCounter += 1;
 
-      if (preferConceptual && allTopicMcq.length > 0) {
-        const pool = freshMcq.length > 0 ? freshMcq : allTopicMcq;
-        const picked = pool[Math.floor(Math.random() * pool.length)];
+      if (preferConceptual) {
+        const picked = pickFromBank(
+          CONCEPTUAL_MCQ_BANK,
+          topicId,
+          usedMcqKeys,
+          'prompt',
+          normalizedFocus === 'SITUATIONAL_LOGIC'
+        );
         usedMcqKeys.add(picked.prompt);
         items.push(createConceptualMCQItem(topicId, i, picked));
         continue;
@@ -1453,27 +1525,21 @@ export function generateQuiz({
         items.push(createMultipleChoiceItem(topicId, i, comp));
         continue;
       }
-      if (allTopicMcq.length > 0) {
-        const pool = freshMcq.length > 0 ? freshMcq : allTopicMcq;
-        const picked = pool[Math.floor(Math.random() * pool.length)];
-        usedMcqKeys.add(picked.prompt);
-        items.push(createConceptualMCQItem(topicId, i, picked));
-        continue;
-      }
+      const picked = pickFromBank(CONCEPTUAL_MCQ_BANK, topicId, usedMcqKeys, 'prompt', false);
+      usedMcqKeys.add(picked.prompt);
+      items.push(createConceptualMCQItem(topicId, i, picked));
+      continue;
     }
 
     const comp = safeGenerateComputational(topicId);
     if (comp) {
-      if (desiredType === 'MULTIPLE_CHOICE') {
-        items.push(createMultipleChoiceItem(topicId, i, comp));
-      } else {
-        items.push(createProblemSolvingItem(topicId, i, comp));
-      }
+      items.push(createProblemSolvingItem(topicId, i, comp));
       continue;
     }
 
     // Graceful conceptual fallback if a random solver instance failed all retries
-    const fallback = IDENTIFICATION_BANK.find((e) => e.topicId === topicId) || IDENTIFICATION_BANK[0];
+    const fallback = pickFromBank(IDENTIFICATION_BANK, topicId, usedIdentKeys, 'prompt', false);
+    usedIdentKeys.add(fallback.prompt);
     items.push(createIdentificationItem(topicId, i, fallback));
   }
 
@@ -1482,8 +1548,11 @@ export function generateQuiz({
   const topicPreview =
     validTopicIds.slice(0, 3).join(', ') +
     (validTopicIds.length > 3 ? ` +${validTopicIds.length - 3}` : '');
+  const focusSuffix =
+    normalizedFocus === 'MIXED' ? '' : ` · ${normalizedFocus.replace(/_/g, ' ')}`;
   const resolvedName =
-    trimmedName || `${String(testType || 'MIXED').replace(/_/g, ' ')} Quiz (${topicPreview})`;
+    trimmedName ||
+    `${String(testType || 'MIXED').replace(/_/g, ' ')} Quiz${focusSuffix} (${topicPreview})`;
 
   return {
     id: `quiz_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1500,6 +1569,7 @@ export function generateQuiz({
     config: {
       topicIds: [...validTopicIds],
       testType,
+      contentFocus: normalizedFocus,
       itemCount: clampedCount,
       showStopwatch: normalizedTimerMode === 'UNTIMED' ? Boolean(showStopwatch) : false,
       timerMode: normalizedTimerMode,

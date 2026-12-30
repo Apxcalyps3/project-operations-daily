@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   QUIZ_COURSES,
   QUIZ_TEST_TYPES,
+  QUIZ_CONTENT_FOCUSES,
   QUIZ_TOPICS,
   getTopicsByCourse,
 } from '../../services/quiz/quizTopicsRegistry';
@@ -20,6 +21,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
   const [quizName, setQuizName] = useState('');
   const [selectedTopics, setSelectedTopics] = useState(() => ['LP', 'IP', 'QT', 'IC', 'ST']);
   const [testType, setTestType] = useState('MIXED');
+  const [contentFocus, setContentFocus] = useState('MIXED');
   const [itemCount, setItemCount] = useState(10);
   const [timerMode, setTimerMode] = useState('UNTIMED'); // 'UNTIMED' | 'COUNTDOWN'
   const [timerHours, setTimerHours] = useState(0);
@@ -92,6 +94,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
         name: quizName,
         topicIds: selectedTopics,
         testType,
+        contentFocus,
         itemCount: clamped,
         showStopwatch: timerMode === 'UNTIMED' ? showStopwatch : false,
         timerMode,
@@ -243,10 +246,46 @@ const QuizSetupPanel = ({ onGenerate }) => {
             </div>
           </section>
 
+          {/* Question Focus */}
+          <section>
+            <div style={{ fontSize: '0.84rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--neon)', marginBottom: '10px' }}>
+              3. QUESTION FOCUS
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '10px' }}>
+              {QUIZ_CONTENT_FOCUSES.map((cf) => {
+                const active = contentFocus === cf.id;
+                return (
+                  <button
+                    key={cf.id}
+                    type="button"
+                    onClick={() => setContentFocus(cf.id)}
+                    aria-pressed={active}
+                    style={{
+                      textAlign: 'left',
+                      padding: '12px',
+                      borderRadius: '10px',
+                      cursor: 'pointer',
+                      border: `1.5px solid ${active ? 'var(--neon)' : 'var(--border-panel, #333333)'}`,
+                      backgroundColor: active ? 'rgba(104, 166, 127, 0.18)' : 'var(--surface-highlight)',
+                      color: 'var(--text-main)',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.8rem', fontWeight: 800, letterSpacing: '0.07em', color: active ? 'var(--neon)' : 'var(--text-main)' }}>
+                      {active ? '● ' : '○ '}{cf.label}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', marginTop: '4px', lineHeight: 1.35 }}>
+                      {cf.description}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           {/* Number of Items */}
           <section>
             <div style={{ fontSize: '0.84rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--neon)', marginBottom: '10px' }}>
-              3. NUMBER OF ITEMS (1–200)
+              4. NUMBER OF ITEMS (1–200)
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
               {ITEM_PRESETS.map((n) => {
@@ -287,7 +326,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
           {/* Timer Settings */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ fontSize: '0.84rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--neon)' }}>
-              4. TIMER SETTINGS (OPTIONAL, UP TO 12 HOURS)
+              5. TIMER SETTINGS (OPTIONAL, UP TO 12 HOURS)
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               {[

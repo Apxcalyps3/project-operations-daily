@@ -37,6 +37,33 @@ export const QUIZ_TEST_TYPES = [
   },
 ];
 
+export const QUIZ_CONTENT_FOCUSES = [
+  {
+    id: 'MIXED',
+    label: 'MIXED',
+    shortLabel: 'MIXED',
+    description: 'Balanced blend of terminology, computations, and situational logic',
+  },
+  {
+    id: 'TERMINOLOGY_ONLY',
+    label: 'TERMINOLOGIES ONLY',
+    shortLabel: 'TERMS',
+    description: 'Definitions, laws, formulas, and conceptual theory only — no calculations',
+  },
+  {
+    id: 'COMPUTATIONS_ONLY',
+    label: 'COMPUTATIONS ONLY',
+    shortLabel: 'COMPUTE',
+    description: 'Numerical calculations and step-by-step solver problems only',
+  },
+  {
+    id: 'SITUATIONAL_LOGIC',
+    label: 'SITUATIONAL LOGIC',
+    shortLabel: 'LOGIC',
+    description: 'Applied scenarios, method selection, and conceptual reasoning',
+  },
+];
+
 export const QUIZ_COURSES = [
   { id: 'OPRE', label: 'OPRE', fullLabel: 'Operations Research' },
   { id: 'OPMA', label: 'OPMA', fullLabel: 'Operations Management' },
