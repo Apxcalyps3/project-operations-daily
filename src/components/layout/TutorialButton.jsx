@@ -6,6 +6,7 @@ import { VISUAL_MODULE_META } from '../../services/visual/visualModulesRegistry'
 const TABS = [
   { id: 'quickstart', label: 'QUICK START' },
   { id: 'solvers', label: 'SOLVERS' },
+  { id: 'quizzer', label: 'QUIZZER' },
   { id: 'visuals', label: 'VISUALS' },
   { id: 'challenges', label: 'CHALLENGES' },
   { id: 'history', label: 'HISTORY & SYNC' },
@@ -122,8 +123,8 @@ const TAB_CONTENT = {
   quickstart: {
     cards: [
       {
-        title: '4 CORE HUBS',
-        text: 'Jump between SOLVER (20 engines), DAILY CHALLENGE (14 tracks), HISTORY (logs & calendars), and VISUALS (20 diagrams) from Home.',
+        title: '5 CORE HUBS',
+        text: 'Jump between SOLVER (29 engines), DAILY CHALLENGE (19 tracks), QUIZZER (29 topics), VISUALS (25 diagrams), and HISTORY from Home.',
       },
       {
         title: 'UNIFIED COURSE CHIPS',
@@ -140,8 +141,30 @@ const TAB_CONTENT = {
     ],
     jumps: [
       { label: 'OPEN SOLVERS →', route: '/solver' },
+      { label: 'OPEN QUIZZER →', route: '/quizzer' },
       { label: 'OPEN VISUALS →', route: '/visuals' },
     ],
+  },
+  quizzer: {
+    cards: [
+      {
+        title: '5 TEST TYPES & 29 TOPICS',
+        text: 'Build Multiple Choice, Problem Solving, Identification, True / False, or Mixed quizzes across OPRE, OPMA, and ERGO (1–200 items).',
+      },
+      {
+        title: 'COUNTDOWN TIMER & ALARMS',
+        text: 'Set up to a 12-hour timer with checkpoint/warning/finish alarms, persistent volume control (20%–100%), TEST ALARM preview, and mobile vibration.',
+      },
+      {
+        title: 'EXAM INTEGRITY LOCKOUT',
+        text: 'While a quiz is active, direct access to solver and visual detail routes is locked to keep practice fair until you finish or abandon.',
+      },
+      {
+        title: 'EXPORTS & REVIEW',
+        text: 'Export blank or graded .txt/.json sheets, log timestamp checkpoints during your run, and review step-by-step solutions afterward.',
+      },
+    ],
+    jumps: [{ label: 'OPEN QUIZZER →', route: '/quizzer' }],
   },
   solvers: {
     cards: [
@@ -188,7 +211,7 @@ const TAB_CONTENT = {
   challenges: {
     cards: [
       {
-        title: '14 DAILY TRACKS',
+        title: '19 DAILY TRACKS',
         text: 'Solve deterministically seeded daily problems across 8 OPRE, 6 OPMA, and 5 ERGO tracks—new problems go live at local midnight.',
       },
       {
@@ -234,12 +257,20 @@ const TAB_CONTENT = {
 
 function resolveDefaultTab(pathname) {
   if (pathname.startsWith('/solver')) return 'solvers';
+  if (pathname.startsWith('/quizzer')) return 'quizzer';
   if (pathname.startsWith('/visuals') || pathname.startsWith('/visual')) return 'visuals';
   if (pathname.startsWith('/challenge') || pathname.startsWith('/daily')) return 'challenges';
+  if (pathname.startsWith('/history')) return 'history';
   return 'quickstart';
 }
 
 function resolveCurrentViewContext(pathname) {
+  if (pathname.startsWith('/quizzer')) {
+    return {
+      label: 'BUILT-IN QUIZZER',
+      tip: 'Configure 1–200 items across OPRE, OPMA, and ERGO, set countdown alarms with volume control, and export .txt/.json sheets.',
+    };
+  }
   if (SOLVER_CONTEXT_MAP[pathname]) {
     return SOLVER_CONTEXT_MAP[pathname];
   }
