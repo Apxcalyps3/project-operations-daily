@@ -200,11 +200,14 @@ const SOLVER_MODULES = [
     altText: 'Analytic Hierarchy Process & Pairwise Comparison Solver',
     keywords: ['AHP', 'Analytic Hierarchy Process', 'Pairwise', 'Saaty', 'Consistency Ratio', 'CR', 'Priority Vector', 'Eigenvalue', 'MCDM'],
   },
-  {
-    id: 'stat', course: 'OPRE', title: 'STATISTICAL ANALYSIS', Icon: StatAnalysisIcon,
-    route: '/solver/or-2/statistical-analysis', altText: 'Statistical Analysis Solver',
-    keywords: ['STAT', 'Statistics', 'Confidence Interval', 'Hypothesis Testing', 'Regression', 'Nonparametric', 'Goodness of Fit', 'Kolmogorov-Smirnov', 'Anderson-Darling'],
-  },
+  ...[
+    ['stand', 'STAND', 'DESCRIPTIVE STATISTICS & CIs', 'descriptive', 'DESCRIPTIVE'],
+    ['standist', 'STANDIST', 'PROBABILITY DISTRIBUTIONS', 'distributions', 'DISTRIBUTION'],
+    ['stanh', 'STANH', 'HYPOTHESIS TESTING', 'hypothesis', 'HYPOTHESIS'],
+    ['stanr', 'STANR', 'CORRELATION & REGRESSION', 'regression', 'CORRELATION'],
+    ['stannp', 'STANNP', 'NONPARAMETRIC TESTS', 'nonparametric', 'NONPARAMETRIC'],
+    ['stanfit', 'STANFIT', 'DISTRIBUTION FITTING', 'fitting', 'FITTING'],
+  ].map(([id, code, title, route, mode]) => ({ id, solverType: code, course: 'STAN', title, Icon: StatAnalysisIcon, route: `/solver/or-2/statistical-analysis/${route}`, altText: `${title} solver`, keywords: [code, 'STAN', title, mode, 'Statistics'] })),
   // OPMA (7)
   {
     id: 'st',

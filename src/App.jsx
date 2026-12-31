@@ -206,6 +206,12 @@ function App() {
                     <Route path="/solver/ahp" element={<AhpSolverPage />} />
                     <Route path="/solver/or-2/ahp" element={<AhpSolverPage />} />
                     <Route path="/solver/or-2/statistical-analysis" element={<StatisticalAnalysisSolverPage />} />
+                    <Route path="/solver/or-2/statistical-analysis/descriptive" element={<StatisticalAnalysisSolverPage initialMode="DESCRIPTIVE" />} />
+                    <Route path="/solver/or-2/statistical-analysis/distributions" element={<StatisticalAnalysisSolverPage initialMode="DISTRIBUTION" />} />
+                    <Route path="/solver/or-2/statistical-analysis/hypothesis" element={<StatisticalAnalysisSolverPage initialMode="HYPOTHESIS" />} />
+                    <Route path="/solver/or-2/statistical-analysis/regression" element={<StatisticalAnalysisSolverPage initialMode="CORRELATION" />} />
+                    <Route path="/solver/or-2/statistical-analysis/nonparametric" element={<StatisticalAnalysisSolverPage initialMode="NONPARAMETRIC" />} />
+                    <Route path="/solver/or-2/statistical-analysis/fitting" element={<StatisticalAnalysisSolverPage initialMode="FITTING" />} />
                     <Route path="/solver/om" element={<Navigate to="/solver" state={{ initialCourse: 'OPMA' }} replace />} />
                     <Route path="/solver/om/scheduling-theory" element={<SchedulingTheorySolverPage />} />
                     <Route path="/solver/om/facility-location" element={<FacilityLocationSolverPage />} />

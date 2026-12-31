@@ -1,26 +1,12 @@
-/**
- * Main Application Entry Point
- * Mounts the root React component into the DOM.
- */
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
+import App from './App.jsx'
+import './index.css'
 
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App.jsx';
-import './assets/styles/global.css';
-
-/* ============================================================
-   Application Bootstrap
-   ============================================================ */
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
     <App />
-  </React.StrictMode>,
-);
-
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Non-fatal: app remains functional without service worker
-    });
-  });
-}
+    <Analytics />
+  </StrictMode>,
+)
