@@ -68,6 +68,7 @@ export const QUIZ_COURSES = [
   { id: 'OPRE', label: 'OPRE', fullLabel: 'Operations Research' },
   { id: 'OPMA', label: 'OPMA', fullLabel: 'Operations Management' },
   { id: 'ERGO', label: 'ERGO', fullLabel: 'Ergonomics & Motion Study' },
+  { id: 'STAN', label: 'STAN', fullLabel: 'Statistical Analysis' },
 ];
 
 export const QUIZ_TOPICS = [
@@ -228,10 +229,13 @@ export const QUIZ_TOPICS = [
     supportsVisual: false,
   },
   {
-    id: 'STAT', label: 'Statistical Analysis', shortLabel: 'STAT', course: 'OPRE',
-    solverRoute: '/solver/or-2/statistical-analysis', visualModule: null, supportsVisual: false,
+    id: 'STAND', label: 'Descriptive Statistics & CIs', shortLabel: 'STAND', course: 'STAN', solverRoute: '/solver/or-2/statistical-analysis/descriptive', visualModule: null, supportsVisual: false,
   },
-
+  { id: 'STANDIST', label: 'Probability Distributions', shortLabel: 'STAN-DIST', course: 'STAN', solverRoute: '/solver/or-2/statistical-analysis/distributions', visualModule: null, supportsVisual: false },
+  { id: 'STANH', label: 'Hypothesis Testing', shortLabel: 'STAN-H', course: 'STAN', solverRoute: '/solver/or-2/statistical-analysis/hypothesis', visualModule: null, supportsVisual: false },
+  { id: 'STANR', label: 'Correlation & Regression', shortLabel: 'STAN-R', course: 'STAN', solverRoute: '/solver/or-2/statistical-analysis/regression', visualModule: null, supportsVisual: false },
+  { id: 'STANNP', label: 'Nonparametric Tests', shortLabel: 'STAN-NP', course: 'STAN', solverRoute: '/solver/or-2/statistical-analysis/nonparametric', visualModule: null, supportsVisual: false },
+  { id: 'STANFIT', label: 'Distribution Fitting', shortLabel: 'STAN-FIT', course: 'STAN', solverRoute: '/solver/or-2/statistical-analysis/fitting', visualModule: null, supportsVisual: false },
   // ── OPMA (7) ──
   {
     id: 'ST',

@@ -11,8 +11,8 @@ const MODES = [
 const inputStyle = { width: '100%', marginTop: 8 };
 const splitValues = (text) => text.split(/[\s,;]+/).filter(Boolean).map(Number);
 
-export default function StatisticalAnalysisSolverPage() {
-  const [mode, setMode] = useState('DESCRIPTIVE');
+export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTIVE' }) {
+  const [mode, setMode] = useState(initialMode);
   const [data, setData] = useState('4, 5, 6, 7, 8, 9');
   const [yData, setYData] = useState('8, 10, 11, 13, 15, 16');
   const [distribution, setDistribution] = useState('normal');

@@ -469,9 +469,11 @@ function buildComputationalProblem(topicId) {
       };
     }
 
-    case 'STAT': {
+    case 'STAT':
+    case 'STAND': case 'STANDIST': case 'STANH': case 'STANR': case 'STANNP': case 'STANFIT': {
       const data = Array.from({ length: 8 }, () => Math.floor(Math.random() * 20) + 10);
-      const result = Math.random() < 0.5 ? descriptiveStats(data) : distributionFitting({ data, bins: 4 });
+      const fittingMode = topicId === 'STANFIT' || topicId === 'STAT' || Math.random() < 0.5;
+      const result = fittingMode ? distributionFitting({ data, bins: 4 }) : descriptiveStats(data);
       const val = Number(result.mean ?? result.chiSquare);
       return { model: { data, mode: result.mean !== undefined ? 'DESCRIPTIVE' : 'FITTING' }, questionLabel: result.mean !== undefined ? 'Sample Mean' : 'Chi-Square Goodness-of-Fit Statistic', prompt: result.mean !== undefined ? `Compute the sample mean for observations: ${data.join(', ')}.` : `Compute the chi-square goodness-of-fit statistic for these observations: ${data.join(', ')}. Use 4 equal-width bins.`, canonicalNumeric: val, unit: '', decimals: 4, solutionSteps: result.mean !== undefined ? [`Sum the ${data.length} observations and divide by n = ${data.length}.`, `Sample mean = ${fmtNum(val, 4)}.`] : [`Count observations in four equal-width bins.`, `Compute χ² = Σ (Oᵢ − Eᵢ)²/Eᵢ = ${fmtNum(val, 4)}.`] };
     }

@@ -18,7 +18,7 @@ import CountdownTimer from '../components/challenge/CountdownTimer';
 import StreakBanner from '../components/challenge/StreakBanner';
 import ChallengeStatsView from '../components/challenge/ChallengeStatsView';
 import ChallengeLeaderboardView from '../components/challenge/ChallengeLeaderboardView';
-import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, LeanQualityIcon, PhysicalErgoIcon, CognitiveErgoIcon, MotionStudyIcon, TimeStudyIcon, BoshEnvIcon } from '../components/common/RetroIcons';
+import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, LeanQualityIcon, PhysicalErgoIcon, CognitiveErgoIcon, MotionStudyIcon, TimeStudyIcon, BoshEnvIcon, StatAnalysisIcon } from '../components/common/RetroIcons';
 import MathText from '../components/common/MathText';
 import { formatVariable } from '../services/mathFormatting';
 import { useChallengeStreaks } from '../hooks/useChallengeStreaks';
@@ -92,6 +92,11 @@ const CHALLENGE_TRACKS = [
     Icon: DPIcon,
     altText: 'Daily Dynamic & Goal Programming Challenge',
     keywords: ['DP', 'Dynamic Programming', 'Goal Programming', 'GP', 'Knapsack', 'OPRE'],
+  },
+  {
+    track: 'STAN_STATS', course: 'STAN', title: 'DAILY DESCRIPTIVE STATISTICS', Icon: StatAnalysisIcon,
+    altText: 'Daily STAN descriptive statistics challenge',
+    keywords: ['STAN', 'Statistics', 'Mean', 'Descriptive Statistics', 'Confidence Interval'],
   },
   {
     track: 'OR2_ST',
@@ -216,6 +221,7 @@ const CHALLENGE_FILTER_OPTIONS = [
   { id: 'OPRE', label: `OPRE (${countTracksByCourse('OPRE')})` },
   { id: 'OPMA', label: `OPMA (${countTracksByCourse('OPMA')})` },
   { id: 'ERGO', label: `ERGO (${countTracksByCourse('ERGO')})` },
+  { id: 'STAN', label: `STAN (${countTracksByCourse('STAN')})` },
 ];
 
 function getLocalTimezoneBadge() {
@@ -352,7 +358,7 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
   const getActiveModel = () => {
     if (!selectedChallenge) return null;
     const up = String(selectedChallenge).toUpperCase();
-    if (up.startsWith('OR2_') || up.startsWith('OM_') || up.startsWith('ERGO_')) {
+    if (up.startsWith('OR2_') || up.startsWith('OM_') || up.startsWith('ERGO_') || up.startsWith('STAN_')) {
       return getChallengeModelForDate(selectedChallenge, activeDateKey);
     }
     switch (selectedChallenge) {
@@ -710,7 +716,12 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
               }}
             >
               {/* Left Column: Problem Display */}
-              {String(selectedChallenge).startsWith('ERGO_') ? (
+      {String(selectedChallenge).startsWith('STAN_') ? (
+        <div className="space-y-4 font-mono" style={{ color: 'var(--text-main)' }}>
+          <div className="text-sm sm:text-base font-bold leading-relaxed"><MathText text={activeModel?.prompt || ''} /></div>
+          {activeModel?.hint && <div className="solver-info-box">HINT: {activeModel.hint}</div>}
+        </div>
+      ) : String(selectedChallenge).startsWith('ERGO_') ? (
                 <div className="space-y-4 font-mono" style={{ color: 'var(--text-main)' }}>
                   <div className="text-xs uppercase tracking-widest opacity-80">{activeModel?.subtitle}</div>
                   <div className="text-sm sm:text-base font-bold leading-relaxed">

@@ -35,6 +35,7 @@ import {
   matchesERGOModelForDateAndTrack,
   checkMatchesERGOCurrentDailyProblem,
 } from './ergoDailyChallengesService';
+import { descriptiveStats } from './or2/statisticalAnalysisEngine.js';
 
 export const CHALLENGE_KEYS = {
   LP: 'op_challenge_lp_solved',
@@ -44,7 +45,25 @@ export const CHALLENGE_KEYS = {
   ...OR2_CHALLENGE_KEYS,
   ...OM_CHALLENGE_KEYS,
   ...ERGO_CHALLENGE_KEYS,
+  STAN_STATS: 'op_challenge_stan_stats_solved',
 };
+
+export function getDailySTANModel(dateStr = getDayKey()) {
+  let seed = 0;
+  for (const ch of String(dateStr)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const values = Array.from({ length: 6 }, (_, i) => 8 + ((seed >>> (i * 3)) % 17));
+  const result = descriptiveStats(values);
+  return {
+    type: 'STAN_STATS', solverCode: 'STAND', solverRoute: '/solver/or-2/statistical-analysis/descriptive',
+    title: 'DAILY STAN — DESCRIPTIVE STATISTICS',
+    prompt: `Calculate the sample mean for these observations: ${values.join(', ')}.`,
+    inputLabel: 'x̄:',
+    hint: 'Add all observations, then divide by the sample size n.',
+    solverModel: { mode: 'DESCRIPTIVE', data: values },
+    correctValue: result.mean,
+    explanation: `The sample mean is Σxᵢ / n = ${result.mean}.`,
+  };
+}
 
 export const APP_LAUNCH_YEAR = 2026;
 export const APP_LAUNCH_MONTH = 7; // August (0-indexed)
@@ -577,6 +596,7 @@ export function getDailySPModel(dateStr = getDayKey()) {
 
 export function getChallengeModelForDate(track = 'LP', dateStr = getDayKey()) {
   const norm = String(track).toUpperCase();
+  if (norm.startsWith('STAN_')) return getDailySTANModel(dateStr);
   if (norm.startsWith('OR2_')) {
     return getOR2ChallengeModelForDate(norm, dateStr);
   }
