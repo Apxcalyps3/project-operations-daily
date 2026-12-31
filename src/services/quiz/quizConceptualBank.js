@@ -994,6 +994,7 @@ export const IDENTIFICATION_BANK = [
       'OSHA TRIR/LTIR/DART use 200,000 man-hours, whereas DOLE BOSH FR and SR use 1,000,000 man-hours.',
     ],
   },
+  { topicId: 'STAT', prompt: 'What does a confidence interval estimate?', acceptedAnswers: ['range of plausible population parameter values', 'population parameter range', 'interval estimate'], displayAnswer: 'A range of plausible population parameter values', solutionSteps: ['A confidence interval combines a point estimate with a margin of error.'] },
 ];
 
 export const CONCEPTUAL_TF_BANK = [
@@ -1503,6 +1504,7 @@ export const CONCEPTUAL_TF_BANK = [
     correctBoolean: true,
     solutionSteps: ['HAV EAV = 2.5 m/s² and ELV = 5.0 m/s²; WBV EAV = 0.5 m/s² and ELV = 1.15 m/s².'],
   },
+  { topicId: 'STAT', statement: 'A p-value is the probability, assuming the null hypothesis is true, of observing a result at least as extreme as the sample result.', correctBoolean: true, solutionSteps: ['The p-value is computed under the null model.'] },
 ];
 
 export const CONCEPTUAL_MCQ_BANK = [
@@ -2242,4 +2244,5 @@ export const CONCEPTUAL_MCQ_BANK = [
       '200,000 represents ~100 full-time workers/yr; 1,000,000 represents ~500 full-time workers/yr.',
     ],
   },
+  { topicId: 'STAT', prompt: 'Which test compares observed categorical counts with expected counts?', correctText: 'Chi-square goodness-of-fit test', distractors: ['Paired t-test', 'Pearson correlation', 'Sign test'], solutionSteps: ['The chi-square goodness-of-fit test compares observed and expected category frequencies.'] },
 ];

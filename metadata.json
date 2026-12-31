@@ -1,5 +1,6 @@
 {
   "name": "Operations Daily",
   "description": "Operations research and management suite (OR I, OR II & OM) featuring Linear Programming, Integer Programming, Sensitivity Analysis, Special Models (incl. CPM Crashing), Dynamic Programming (Backward & Forward), Queueing Theory (M/M/1 to G/G/c), Markov Chains, Inventory Control, Decision Theory, Game Theory, Goal Programming, Nonlinear Programming, Scheduling Theory, Facility Location, Facility Layout & Line Balancing, Forecasting & Aggregate Planning, Cost–Benefit Analysis, Lean, Maintenance & Quality, and rotating daily challenges in a retro-cyberpunk green aesthetic.",
-  "requestFrame": "true"
+  "requestFrame": "true",
+  "version": "7.0.0"
 }

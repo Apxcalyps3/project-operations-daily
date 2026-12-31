@@ -1,6 +1,6 @@
 /**
  * shareService.js
- * Unified Send & Share engine for Project Operations Daily v6.0.0.
+ * Unified Send & Share engine for Project Operations Daily v7.0.0.
  * Supports:
  * - Mode A: Short Supabase share links (/#/share/:code) + stateless compressed URL fallback (/#/share/inline/:encoded)
  * - Mode B: Direct user-to-user send & inbox (/#/history/shared)

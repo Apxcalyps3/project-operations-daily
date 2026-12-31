@@ -27,6 +27,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
   const [timerHours, setTimerHours] = useState(0);
   const [timerMinutes, setTimerMinutes] = useState(30);
   const [showStopwatch, setShowStopwatch] = useState(false);
+  const [hideTimer, setHideTimer] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const toggleTopic = (id) => {
@@ -97,6 +98,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
         contentFocus,
         itemCount: clamped,
         showStopwatch: timerMode === 'UNTIMED' ? showStopwatch : false,
+        hideTimer: timerMode === 'COUNTDOWN' ? hideTimer : false,
         timerMode,
         timeLimitSeconds: totalSeconds,
       });
@@ -398,6 +400,9 @@ const QuizSetupPanel = ({ onGenerate }) => {
                 }}
               >
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', fontWeight: 700 }}>
+                    <input type="checkbox" checked={hideTimer} onChange={(e) => setHideTimer(e.target.checked)} /> Hide countdown timer
+                  </label>
                   {TIMER_PRESETS.map((p) => {
                     const active = Number(timerHours) === p.hours && Number(timerMinutes) === p.minutes;
                     return (

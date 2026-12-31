@@ -1,7 +1,7 @@
 /**
  * localBackupService.js
  * Versioned local backup, validation, checksum verification, merge/replace restore,
- * and safe local data reset for Project Operations Daily v6.0.0.
+ * and safe local data reset for Project Operations Daily v7.0.0.
  *
  * Strictly allowlists app-owned data keys and NEVER reads, exports, or modifies
  * Supabase session/auth keys (sb-*) or temporary OAuth state.

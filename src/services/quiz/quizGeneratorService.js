@@ -43,6 +43,7 @@ import { solveGameTheory } from '../or2/gameTheoryEngine.js';
 import { solveGoalProgramming } from '../or2/goalProgrammingEngine.js';
 import { solveParabolic2DKKT } from '../or2/nonlinearProgrammingEngine.js';
 import { generateRandomAhpProblem, solveAhp, formatReciprocalDisplay } from '../or2/ahpEngine.js';
+import { descriptiveStats, distributionFitting } from '../or2/statisticalAnalysisEngine.js';
 
 import {
   generateRandomSchedulingTheoryProblem,
@@ -446,14 +447,16 @@ function buildComputationalProblem(topicId) {
     }
 
     case 'QT': {
-      const model = generateRandomQueueingProblem('M/M/1');
+      const queueModels = ['M/M/1', 'M/M/S', 'M/M/1/K', 'M/M/S/K', 'M/D/1', 'M/G/1', 'M/EK/1', 'G/G/C'];
+      const modelKey = queueModels[Math.floor(Math.random() * queueModels.length)];
+      const model = generateRandomQueueingProblem(modelKey);
       const res = solveQueueing(model);
       const val = Number(res?.Lq);
       if (!Number.isFinite(val)) return null;
       return {
         model,
-        questionLabel: 'Average Queue Length (Lq)',
-        prompt: `Consider an M/M/1 queue with arrival rate λ = ${model.arrivalRate} customers/hr and service rate μ = ${model.serviceRate} customers/hr. Find the average number of customers waiting in the queue (Lq).`,
+        questionLabel: `Average Queue Length (Lq) · ${model.model}`,
+        prompt: `Consider a ${model.model} queue with arrival rate λ = ${model.arrivalRate} customers/hr and service rate μ = ${model.serviceRate} customers/hr. Find the average number of customers waiting in the queue (Lq).`,
         canonicalNumeric: val,
         unit: 'customers',
         decimals: 4,
@@ -464,6 +467,13 @@ function buildComputationalProblem(topicId) {
           `Also note: P0 = ${fmtNum(res.P0, 4)}, Wq = ${fmtNum(res.Wq, 4)} hr.`,
         ],
       };
+    }
+
+    case 'STAT': {
+      const data = Array.from({ length: 8 }, () => Math.floor(Math.random() * 20) + 10);
+      const result = Math.random() < 0.5 ? descriptiveStats(data) : distributionFitting({ data, bins: 4 });
+      const val = Number(result.mean ?? result.chiSquare);
+      return { model: { data, mode: result.mean !== undefined ? 'DESCRIPTIVE' : 'FITTING' }, questionLabel: result.mean !== undefined ? 'Sample Mean' : 'Chi-Square Goodness-of-Fit Statistic', prompt: result.mean !== undefined ? `Compute the sample mean for observations: ${data.join(', ')}.` : `Compute the chi-square goodness-of-fit statistic for these observations: ${data.join(', ')}. Use 4 equal-width bins.`, canonicalNumeric: val, unit: '', decimals: 4, solutionSteps: result.mean !== undefined ? [`Sum the ${data.length} observations and divide by n = ${data.length}.`, `Sample mean = ${fmtNum(val, 4)}.`] : [`Count observations in four equal-width bins.`, `Compute χ² = Σ (Oᵢ − Eᵢ)²/Eᵢ = ${fmtNum(val, 4)}.`] };
     }
 
     case 'MC': {
@@ -1442,6 +1452,7 @@ export function generateQuiz({
   contentFocus = 'MIXED',
   itemCount = 10,
   showStopwatch = false,
+  hideTimer = false,
   timerMode = 'UNTIMED',
   timeLimitSeconds = 0,
   name = '',
@@ -1686,6 +1697,7 @@ export function generateQuiz({
       contentFocus: normalizedFocus,
       itemCount: clampedCount,
       showStopwatch: normalizedTimerMode === 'UNTIMED' ? Boolean(showStopwatch) : false,
+      hideTimer: normalizedTimerMode === 'COUNTDOWN' ? Boolean(hideTimer) : false,
       timerMode: normalizedTimerMode,
       timeLimitSeconds: clampedTimeLimit,
     },

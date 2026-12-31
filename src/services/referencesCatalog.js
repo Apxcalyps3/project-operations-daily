@@ -17,20 +17,29 @@ export const REFERENCE_CATEGORIES = [
 export const REFERENCE_COURSES = [
   { id: 'ALL', label: 'ALL' },
   { id: 'OPRE', label: 'OPRE' },
-  { id: 'OPRE', label: 'OPRE' },
   { id: 'OPMA', label: 'OPMA' },
   { id: 'ERGO', label: 'ERGO' },
   { id: 'VISUALS', label: 'VISUALS' },
 ];
 
 export const REFERENCES_CATALOG = [
+  { id: 'openstax-statistics', title: 'Introductory Statistics', authorOrOrg: 'OpenStax', category: 'BOOKS', courses: ['OPRE', 'OPMA'], summary: 'Free textbook covering descriptive statistics, probability, inference, correlation, and regression.', url: 'https://openstax.org/details/books/introductory-statistics', tags: ['Statistics', 'Probability', 'Regression'] },
+  { id: 'openintro-statistics', title: 'OpenIntro Statistics', authorOrOrg: 'OpenIntro', category: 'BOOKS', courses: ['OPRE', 'OPMA'], summary: 'Free open textbook on statistical reasoning, inference, and regression.', url: 'https://www.openintro.org/book/os/', tags: ['Statistics', 'Inference', 'Open textbook'] },
+  { id: 'jasp', title: 'JASP', authorOrOrg: 'JASP Team', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Free, open-source statistical analysis software with a spreadsheet interface.', url: 'https://jasp-stats.org/', tags: ['Statistics', 'Bayesian', 'ANOVA', 'Regression'] },
+  { id: 'jamovi', title: 'jamovi', authorOrOrg: 'jamovi project', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Free and open statistical software built on R.', url: 'https://www.jamovi.org/', tags: ['Statistics', 'R', 'Open source'] },
+  { id: 'r-rstudio', title: 'R & RStudio', authorOrOrg: 'R Project and Posit', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Open-source language and IDE for statistical computing.', url: 'https://posit.co/download/rstudio-desktop/', tags: ['Statistics', 'Regression', 'Open source'] },
+  { id: 'opensolver', title: 'OpenSolver', authorOrOrg: 'OpenSolver project', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source optimization add-in for Excel.', url: 'https://opensolver.org/', tags: ['Optimization', 'Linear programming'] },
+  { id: 'ortools', title: 'Google OR-Tools', authorOrOrg: 'Google', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source optimization tools for routing, scheduling, and linear/integer programming.', url: 'https://developers.google.com/optimization', tags: ['Optimization', 'Routing', 'Scheduling'] },
+  { id: 'pulp-scipy', title: 'PuLP / SciPy', authorOrOrg: 'COIN-OR and SciPy communities', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source Python packages for optimization and scientific computing.', url: 'https://scipy.org/', tags: ['Optimization', 'Statistics', 'Python'] },
+  { id: 'jaamsim', title: 'JaamSim', authorOrOrg: 'JaamSim project', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Open-source discrete-event simulation software.', url: 'https://jaamsim.com/', tags: ['Simulation', 'Queueing'] },
+  { id: 'octave', title: 'GNU Octave', authorOrOrg: 'GNU Project', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source numerical computing environment.', url: 'https://octave.org/', tags: ['Numerical methods', 'Statistics'] },
   // ─── REFERENCE BOOKS ───
   {
     id: 'hillier-lieberman',
     title: 'Introduction to Operations Research',
     authorOrOrg: 'Frederick S. Hillier & Gerald J. Lieberman · McGraw-Hill',
     category: 'BOOKS',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Classic foundational textbook covering simplex LP, duality, sensitivity analysis, integer programming, network flows, dynamic programming, queueing theory, and Markov chains.',
     url: 'https://www.mheducation.com/highered/product/introduction-operations-research-hillier-lieberman/M9781260575873.html',
@@ -41,7 +50,7 @@ export const REFERENCES_CATALOG = [
     title: 'Operations Research: An Introduction',
     authorOrOrg: 'Hamdy A. Taha · Pearson',
     category: 'BOOKS',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Step-by-step coverage of Big-M, Dual Simplex, Transportation, Assignment, PERT/CPM, Goal Programming, Game Theory, Decision Analysis, and stochastic models.',
     url: 'https://www.pearson.com/en-us/subject-catalog/p/operations-research-an-introduction/P200000003373',
@@ -52,7 +61,7 @@ export const REFERENCES_CATALOG = [
     title: 'Operations Research: Applications and Algorithms',
     authorOrOrg: 'Wayne L. Winston · Cengage',
     category: 'BOOKS',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Applied formulation and algorithmic reference spanning LP, Branch & Bound, Cutting Planes, Inventory models, Nonlinear Programming, KKT conditions, and queueing systems.',
     url: 'https://www.cengage.com/c/ebook-operations-research-applications-and-algorithms-4e-winston/9780357337769/',
@@ -386,7 +395,7 @@ export const REFERENCES_CATALOG = [
     authorOrOrg: 'ATOZMath · Step-by-Step Calculators',
     category: 'SOLVERS',
     platform: 'WEB',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Step-by-step online calculators covering Simplex, Dual Simplex, Transportation (NWCM/VAM), Assignment, Game Theory, PERT/CPM, and Queueing.',
     url: 'https://atozmath.com/default.aspx?q=or',
@@ -398,7 +407,7 @@ export const REFERENCES_CATALOG = [
     authorOrOrg: 'University of Wisconsin–Madison · Optimization Service',
     category: 'SOLVERS',
     platform: 'WEB',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Free internet-based service for solving large-scale LP, MILP, nonlinear, and stochastic optimization problems with state-of-the-art academic and commercial solvers.',
     url: 'https://neos-server.org/neos/',
@@ -410,7 +419,7 @@ export const REFERENCES_CATALOG = [
     authorOrOrg: 'Desmos · Interactive Geometry & Plotting',
     category: 'SOLVERS',
     platform: 'WEB',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Fast browser-based graphing tool ideal for plotting 2D LP feasible regions, half-space inequalities, iso-profit lines, and parabolic/quadratic curves.',
     url: 'https://www.desmos.com/calculator',
@@ -434,7 +443,7 @@ export const REFERENCES_CATALOG = [
     authorOrOrg: 'Graph Online · Network & Graph Visualizer',
     category: 'SOLVERS',
     platform: 'WEB',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Interactive browser canvas to construct directed/weighted graphs and visualize shortest paths, maximum flows, spanning trees, and stagecoach networks.',
     url: 'https://graphonline.top/en/',
@@ -482,7 +491,7 @@ export const REFERENCES_CATALOG = [
     authorOrOrg: 'eMathHelp · Step-by-Step Math & LP Calculators',
     category: 'SOLVERS',
     platform: 'WEB',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Free step-by-step web calculators for Simplex, Big-M, and Two-Phase linear programming alongside matrix algebra, derivatives, and multivariable optimization tools.',
     url: 'https://www.emathhelp.net/calculators/linear-programming/simplex-calculator/',
@@ -650,7 +659,7 @@ export const REFERENCES_CATALOG = [
     title: 'MIT OCW 15.053 — Optimization Methods in Management Science',
     authorOrOrg: 'MIT OpenCourseWare · Prof. James Orlin',
     category: 'COURSES',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Complete open lecture notes, slides, and practice problems covering LP, duality, sensitivity analysis, network flows, integer programming, and dynamic programming.',
     url: 'https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/',
@@ -661,7 +670,7 @@ export const REFERENCES_CATALOG = [
     title: 'SciPy scipy.optimize Documentation',
     authorOrOrg: 'SciPy Community · Scientific Python Reference',
     category: 'COURSES',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Official Python API reference for linprog (HiGHS), milp, linear_sum_assignment, minimize (SLSQP/trust-constr), and root/optimization solvers.',
     url: 'https://docs.scipy.org/doc/scipy/reference/optimize.html',
@@ -672,7 +681,7 @@ export const REFERENCES_CATALOG = [
     title: 'PuLP — Linear Programming in Python',
     authorOrOrg: 'COIN-OR Foundation · Modeling Library Docs',
     category: 'COURSES',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Official documentation and modeling tutorials for formulating LP and integer optimization models in Python using CBC, GLPK, and HiGHS.',
     url: 'https://coin-or.github.io/pulp/',
@@ -738,7 +747,7 @@ export const REFERENCES_CATALOG = [
     title: 'CVXPY Documentation',
     authorOrOrg: 'Stanford CVX Group · Python Convex Optimization',
     category: 'COURSES',
-    courses: ['OPRE', 'OPRE'],
+    courses: ['OPRE'],
     summary:
       'Official documentation for modeling linear, quadratic, nonlinear convex, integer, and goal optimization problems in Python—complementing PuLP and SciPy.',
     url: 'https://www.cvxpy.org/',

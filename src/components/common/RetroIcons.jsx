@@ -1010,6 +1010,14 @@ export const CognitiveErgoIcon = ({ className = 'w-full h-full' }) => (
   </svg>
 );
 
+export const StatAnalysisIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    <path d="M28 160H174M40 142V98M76 142V72M112 142V48M148 142V88" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
+    <path d="M34 64C64 38 92 102 122 76S156 38 172 50" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+    <circle cx="122" cy="76" r="8" fill="currentColor" />
+  </svg>
+);
+
 // ERGO — Motion Study Icon (Two-handed synchronized timeline bars)
 export const MotionStudyIcon = ({ className = 'w-full h-full' }) => (
   <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>

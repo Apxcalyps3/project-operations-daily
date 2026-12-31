@@ -31,6 +31,7 @@ const QuizRunnerView = ({
 }) => {
   const isCountdown =
     quiz.config?.timerMode === 'COUNTDOWN' && Number(quiz.config?.timeLimitSeconds) > 0;
+  const showTimerUi = isCountdown ? !quiz.config?.hideTimer : Boolean(quiz.config?.showStopwatch);
   const timeLimitSeconds = isCountdown ? Number(quiz.config.timeLimitSeconds) : 0;
   const alarmEnabled = quiz.alarmEnabled !== false;
 
@@ -379,7 +380,7 @@ const QuizRunnerView = ({
 
           {/* Hero Timer & Progress Row */}
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
-            <div style={{ flex: '1 1 260px' }}>
+            {showTimerUi && <div style={{ flex: '1 1 260px' }}>
               <div style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--text-dim)', marginBottom: '2px' }}>
                 {isCountdown ? 'TIME REMAINING' : 'ELAPSED TIME'}
               </div>
@@ -394,7 +395,7 @@ const QuizRunnerView = ({
                   />
                 </div>
               )}
-            </div>
+            </div>}
 
             <div style={{ flex: '1 1 240px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-main)' }}>

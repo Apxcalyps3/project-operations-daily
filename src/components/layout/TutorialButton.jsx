@@ -124,7 +124,7 @@ const TAB_CONTENT = {
     cards: [
       {
         title: '5 CORE HUBS',
-        text: 'Jump between SOLVER (29 engines), DAILY CHALLENGE (19 tracks), QUIZZER (29 topics), VISUALS (25 diagrams), and HISTORY from Home.',
+        text: 'Jump between SOLVER (30 engines), DAILY CHALLENGE (19 tracks), QUIZZER (30 topics), VISUALS (25 diagrams), and HISTORY from Home.',
       },
       {
         title: 'UNIFIED COURSE CHIPS',

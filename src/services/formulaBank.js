@@ -7,6 +7,8 @@
 export const LAST_FORMULA_STORAGE_KEY = 'op_daily_last_formula_id';
 
 export const FORMULA_BANK = [
+  { id: 'stat-confidence-interval', course: 'OPRE · OPERATIONS RESEARCH', topic: 'Mean Confidence Interval', formula: 'x̄ ± z(α/2) · s / √n', note: 'Estimates a population mean with a confidence level.', solverRoute: '/solver/or-2/statistical-analysis' },
+  { id: 'stat-chi-square', course: 'OPRE · OPERATIONS RESEARCH', topic: 'Chi-Square Goodness of Fit', formula: 'χ² = ∑ (Oᵢ − Eᵢ)² / Eᵢ', note: 'Compares observed category counts with a fitted distribution.', solverRoute: '/solver/or-2/statistical-analysis' },
   // ── Operations Research (OPRE) ──
   {
     id: 'lp-strong-duality',
