@@ -306,7 +306,7 @@ export const ACHIEVEMENT_CATALOG = [
   {
     id: 'solver_all_29',
     title: 'Grandmaster of Operations',
-    description: 'Complete at least 1 solve in all 29 solvers across the entire curriculum.',
+    description: 'Complete at least 1 solve in all 30 solvers across the entire curriculum.',
     category: 'MASTERY',
     rarity: 'LEGENDARY',
     xp: 250,

@@ -30,6 +30,7 @@ import {
   GPIcon,
   NLPIcon,
   AhpIcon,
+  StatAnalysisIcon,
   STIcon,
   FLIcon,
   LYIcon,
@@ -198,6 +199,11 @@ const SOLVER_MODULES = [
     route: '/solver/ahp',
     altText: 'Analytic Hierarchy Process & Pairwise Comparison Solver',
     keywords: ['AHP', 'Analytic Hierarchy Process', 'Pairwise', 'Saaty', 'Consistency Ratio', 'CR', 'Priority Vector', 'Eigenvalue', 'MCDM'],
+  },
+  {
+    id: 'stat', course: 'OPRE', title: 'STATISTICAL ANALYSIS', Icon: StatAnalysisIcon,
+    route: '/solver/or-2/statistical-analysis', altText: 'Statistical Analysis Solver',
+    keywords: ['STAT', 'Statistics', 'Confidence Interval', 'Hypothesis Testing', 'Regression', 'Nonparametric', 'Goodness of Fit', 'Kolmogorov-Smirnov', 'Anderson-Darling'],
   },
   // OPMA (7)
   {

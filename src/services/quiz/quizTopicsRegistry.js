@@ -227,6 +227,10 @@ export const QUIZ_TOPICS = [
     visualModule: null,
     supportsVisual: false,
   },
+  {
+    id: 'STAT', label: 'Statistical Analysis', shortLabel: 'STAT', course: 'OPRE',
+    solverRoute: '/solver/or-2/statistical-analysis', visualModule: null, supportsVisual: false,
+  },
 
   // ── OPMA (7) ──
   {

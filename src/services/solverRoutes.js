@@ -6,7 +6,7 @@
 
 export const ORDERED_SOLVER_TYPES = [
   'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS',
-  'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP',
+  'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT',
   'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS',
   'PE', 'CE', 'MS', 'TS', 'BE',
 ];
@@ -31,6 +31,7 @@ export const SOLVER_ROUTE_MAP = {
   GP: '/solver/or-2/goal-programming',
   NLP: '/solver/or-2/nonlinear-programming',
   AHP: '/solver/ahp',
+  STAT: '/solver/or-2/statistical-analysis',
   ST: '/solver/om/scheduling-theory',
   FL: '/solver/om/facility-location',
   LY: '/solver/om/facility-layout',
@@ -66,6 +67,7 @@ export const SOLVER_LABEL_MAP = {
   GP: 'GOAL PROGRAMMING',
   NLP: 'NONLINEAR PROGRAMMING',
   AHP: 'AHP & PAIRWISE',
+  STAT: 'STATISTICAL ANALYSIS',
   ST: 'SCHEDULING THEORY',
   FL: 'FACILITY LOCATION',
   LY: 'FACILITY LAYOUT',
@@ -81,7 +83,7 @@ export const SOLVER_LABEL_MAP = {
 };
 
 export const OR1_SOLVER_TYPES = new Set(['LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS']);
-export const OR2_SOLVER_TYPES = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP']);
+export const OR2_SOLVER_TYPES = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT']);
 export const OPRE_SOLVER_TYPES = new Set([...OR1_SOLVER_TYPES, ...OR2_SOLVER_TYPES]);
 export const OM_SOLVER_TYPES = new Set(['ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS']);
 export const OPMA_SOLVER_TYPES = OM_SOLVER_TYPES;

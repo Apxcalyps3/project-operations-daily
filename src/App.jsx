@@ -38,6 +38,7 @@ const GameTheorySolverPage = lazy(() => import('./pages/or2/GameTheorySolverPage
 const GoalProgrammingSolverPage = lazy(() => import('./pages/or2/GoalProgrammingSolverPage'));
 const NonlinearProgrammingSolverPage = lazy(() => import('./pages/or2/NonlinearProgrammingSolverPage'));
 const AhpSolverPage = lazy(() => import('./pages/or2/AhpSolverPage'));
+const StatisticalAnalysisSolverPage = lazy(() => import('./pages/or2/StatisticalAnalysisSolverPage'));
 const SchedulingTheorySolverPage = lazy(() => import('./pages/om/SchedulingTheorySolverPage'));
 const FacilityLocationSolverPage = lazy(() => import('./pages/om/FacilityLocationSolverPage'));
 const FacilityLayoutSolverPage = lazy(() => import('./pages/om/FacilityLayoutSolverPage'));
@@ -204,6 +205,7 @@ function App() {
                     <Route path="/solver/or-2/nonlinear-programming" element={<NonlinearProgrammingSolverPage />} />
                     <Route path="/solver/ahp" element={<AhpSolverPage />} />
                     <Route path="/solver/or-2/ahp" element={<AhpSolverPage />} />
+                    <Route path="/solver/or-2/statistical-analysis" element={<StatisticalAnalysisSolverPage />} />
                     <Route path="/solver/om" element={<Navigate to="/solver" state={{ initialCourse: 'OPMA' }} replace />} />
                     <Route path="/solver/om/scheduling-theory" element={<SchedulingTheorySolverPage />} />
                     <Route path="/solver/om/facility-location" element={<FacilityLocationSolverPage />} />

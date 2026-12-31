@@ -6745,7 +6745,7 @@ select.calendar-select:focus,
   }
 }
 
-/* ─── Built-In Quizzer v6.0.0 — Compact Hug-Content Cards & Fluid Typography ─── */
+/* ─── Built-In Quizzer v7.0.0 — Compact Hug-Content Cards & Fluid Typography ─── */
 .quiz-shell {
   width: 100%;
   max-width: 1180px;
@@ -7490,4 +7490,14 @@ button.retro-chip:hover:not(:disabled) {
   .achievement-card {
     max-width: 100%;
   }
+}
+[data-hub-cols='4'] .visual-hub-grid,
+[data-hub-cols='5'] .visual-hub-grid { gap: clamp(6px, 1.2vw, 14px); }
+@media (max-width: 700px) {
+  [data-hub-cols='4'] .visual-hub-grid,
+  [data-hub-cols='5'] .visual-hub-grid { gap: 5px; }
+  [data-hub-cols='4'] .scripted-window-title,
+  [data-hub-cols='5'] .scripted-window-title { font-size: clamp(0.42rem, 1.5vw, 0.62rem); letter-spacing: 0.025em; }
+  [data-hub-cols='4'] .scripted-window-icon,
+  [data-hub-cols='5'] .scripted-window-icon { padding: 5px; }
 }

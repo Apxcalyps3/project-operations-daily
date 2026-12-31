@@ -52,6 +52,7 @@ const ActiveQuizBanner = () => {
           Math.floor((nowMs - (ongoingQuiz.startedAtMs || nowMs)) / 1000)
       )
     : null;
+  const showCountdown = isCountdown && !ongoingQuiz.config?.hideTimer;
 
   return (
     <div
@@ -79,7 +80,7 @@ const ActiveQuizBanner = () => {
     >
       <span>
         ⚠ QUIZ IN PROGRESS ({answeredCount}/{totalCount} answered
-        {isCountdown ? ` · ⏳ ${formatDuration(remaining)} LEFT` : ''}) — Plug-to-Solver &amp; Visuals are locked until you mark your quiz as done.
+        {showCountdown ? ` · ⏳ ${formatDuration(remaining)} LEFT` : ''}) — Plug-to-Solver &amp; Visuals are locked until you mark your quiz as done.
       </span>
       <button
         type="button"

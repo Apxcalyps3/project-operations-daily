@@ -233,7 +233,7 @@ export function buildQuizTextExport(quiz, { includeSolutions = true } = {}) {
   const title = quiz.name || `${quiz.config?.testType || 'MIXED'} Quiz`;
 
   lines.push('================================================================');
-  lines.push(`OPERATIONS DAILY v6.0.0 — ${title}`);
+  lines.push(`OPERATIONS DAILY v7.0.0 — ${title}`);
   lines.push('================================================================');
   lines.push(`Test Type: ${quiz.config?.testType || 'MIXED'}`);
   lines.push(`Topics: ${(quiz.config?.topicIds || []).join(', ')}`);
