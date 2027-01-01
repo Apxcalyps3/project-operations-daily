@@ -132,7 +132,7 @@ const TAB_CONTENT = {
       },
       {
         title: 'FORMULA SPOTLIGHT',
-        text: 'The equation beneath the version stays steady while you work and rotates to a new formula whenever you return to Home.',
+        text: 'The Formula Spotlight in the top header bar stays steady while you work and rotates to a new formula whenever you return to Home.',
       },
       {
         title: 'THEME & SHORTCUTS',

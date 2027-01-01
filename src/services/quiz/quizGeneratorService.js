@@ -1278,6 +1278,8 @@ function buildDistractors(target, decimals = 2) {
   const tryAdd = (raw) => {
     const rounded = Number(raw.toFixed(decimals));
     if (!Number.isFinite(rounded)) return;
+    // Non-negative answers (Lq, L, Wq, W, rho, ...) must never get negative distractors
+    if (base >= 0 && rounded < 0) return;
     if (Math.abs(rounded - base) < Math.max(0.01, Math.pow(10, -decimals) * 0.8)) return;
     candidates.add(rounded);
   };
@@ -1292,6 +1294,9 @@ function buildDistractors(target, decimals = 2) {
   tryAdd(base - 2);
   tryAdd(base + 5);
   tryAdd(base * 2);
+  tryAdd(base + 1);
+  tryAdd(base + 3);
+  tryAdd(base * 1.5);
 
   return shuffle([...candidates]).slice(0, 3);
 }

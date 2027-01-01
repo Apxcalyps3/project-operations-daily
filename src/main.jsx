@@ -9,6 +9,13 @@ import { Analytics } from '@vercel/analytics/react';
 import App from './App.jsx';
 import './assets/styles/global.css';
 
+// Flat Mode (#38): restore reduced motion/glow preference before first paint
+try {
+  if (localStorage.getItem('pod_flat_mode') === '1') document.documentElement.dataset.flat = 'true';
+} catch {
+  // ignore storage errors
+}
+
 /* ============================================================
    Application Bootstrap
    ============================================================ */

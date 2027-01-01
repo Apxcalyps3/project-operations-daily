@@ -505,7 +505,7 @@ const NetworkFlowResults = ({ results, edges = [] }) => {
               return acc;
             }, {})}
             statusVariant={isDisconnected ? 'warning' : 'optimal'}
-            csvLabel="EXPORT FLOWS (CSV) ⤓"
+            csvLabel="EXPORT FLOWS (CSV)"
             onExportJSON={() =>
               exportModelToJSON(
                 {

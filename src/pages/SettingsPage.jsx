@@ -24,7 +24,7 @@ import iconThemed from '../assets/icons/icon-td.svg';
 import iconThemel from '../assets/icons/icon-tl.svg';
 import iconHero from '../assets/icons/icon-hero.svg';
 
-const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDyhPUIu7dd1a-IAw_JObL0s2dOK_xCZj-jgbaw/viewform?usp=publish-editor';
+const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDyhPUIu7dd1a-IAw_JObL0s2dOK_xCZj-jgbaw/viewform';
 
 /* ─────────────────────────────────────────────────
    ThemePanel — 2-card theme selector:
@@ -35,6 +35,23 @@ const HUB_COL_OPTIONS = ['auto', '2', '3', '4', '5'];
 
 const ThemePanel = () => {
   const { theme, toggleTheme, hubCols, setHubCols } = useTheme();
+  const [flat, setFlat] = useState(() => {
+    try {
+      return localStorage.getItem('pod_flat_mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleFlat = () => {
+    const next = !flat;
+    setFlat(next);
+    document.documentElement.dataset.flat = next ? 'true' : 'false';
+    try {
+      localStorage.setItem('pod_flat_mode', next ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '28px', width: '100%' }}>
@@ -54,7 +71,7 @@ const ThemePanel = () => {
               fontSize: '0.85rem',
               fontWeight: 700,
               letterSpacing: '0.15em',
-              color: theme === 'dark' ? 'var(--neon)' : 'var(--neon-dim)',
+              color: theme === 'dark' ? 'var(--neon)' : 'var(--text-dim)',
               textShadow: theme === 'dark' ? '0 0 10px var(--neon)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
@@ -79,7 +96,7 @@ const ThemePanel = () => {
               fontSize: '0.85rem',
               fontWeight: 700,
               letterSpacing: '0.15em',
-              color: theme === 'light' ? 'var(--neon)' : 'var(--neon-dim)',
+              color: theme === 'light' ? 'var(--neon)' : 'var(--text-dim)',
               textShadow: theme === 'light' ? '0 0 10px var(--neon)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
@@ -132,6 +149,15 @@ const ThemePanel = () => {
           ))}
         </div>
       </div>
+
+      {/* Flat Mode (#38): disables glow, shadows and animation */}
+      <label
+        className="solver-card-subtle"
+        style={{ display: 'flex', gap: '10px', alignItems: 'center', padding: '12px 18px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.1em' }}
+      >
+        <input type="checkbox" checked={flat} onChange={toggleFlat} aria-label="Reduced motion and glow (Flat Mode)" />
+        REDUCED MOTION &amp; GLOW (FLAT MODE)
+      </label>
     </div>
   );
 };
@@ -194,6 +220,30 @@ const BugReportPanel = () => {
       );
       setSubmitted(false);
       return;
+    }
+    // Spam deterrents (#39): honeypot trap + client-side cooldown (server-side rate limiting recommended too)
+    if (website.trim()) {
+      setValidationError('');
+      setSubmitted(true);
+      return;
+    }
+    const COOLDOWN_MS = 60000;
+    let lastSubmit;
+    try {
+      lastSubmit = Number(localStorage.getItem('pod_review_last_submit') || 0);
+    } catch {
+      lastSubmit = 0;
+    }
+    const waitMs = COOLDOWN_MS - (Date.now() - lastSubmit);
+    if (waitMs > 0) {
+      setValidationError(`PLEASE WAIT ${Math.ceil(waitMs / 1000)}S BEFORE SUBMITTING ANOTHER REPORT.`);
+      setSubmitted(false);
+      return;
+    }
+    try {
+      localStorage.setItem('pod_review_last_submit', String(Date.now()));
+    } catch {
+      // ignore storage errors
     }
     setValidationError('');
     setIsSubmitting(true);

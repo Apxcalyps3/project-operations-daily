@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import CommandPalette from './components/layout/CommandPalette';
 import { HashRouter as Router, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 
 import HomePage from './pages/HomePage';
@@ -155,6 +156,7 @@ function App() {
               <TopSettingsButton />
             </div>
             <AchievementToast />
+            <CommandPalette />
             <PwaInstallBanner />
             {/* Retro Perspective Grid Background Image */}
             <div className="perspective-grid-bg">

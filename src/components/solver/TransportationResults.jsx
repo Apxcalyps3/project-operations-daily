@@ -548,7 +548,7 @@ const TransportationResults = ({ results, sources = [], dests = [], isMax = fals
             vectorNames={vectorNames}
             vectorValues={vectorValues}
             variables={variablesMap}
-            csvLabel="EXPORT TABLEAU (CSV) ⤓"
+            csvLabel="EXPORT TABLEAU (CSV)"
             onExportJSON={() =>
               exportModelToJSON(
                 {

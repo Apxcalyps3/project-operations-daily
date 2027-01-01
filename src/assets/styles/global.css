@@ -7550,3 +7550,95 @@ button.retro-chip:hover:not(:disabled) {
     height: auto;
   }
 }
+
+
+/* ── v7.0.0 QA fixes (#40–#51) ─────────────────────────────────────── */
+
+/* Math symbols keep their case under ancestor text-transform: uppercase (ρ, f(x)) */
+.math-sym {
+  text-transform: none !important;
+}
+
+/* #42: window header must never collapse when sibling content grows/reflows */
+.retro-window-header {
+  min-height: 50px;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* #47/#50: keep native select chevron clear of month/year text */
+.retro-select,
+select.retro-select,
+.history-calendar-select {
+  padding-right: 34px !important;
+  text-overflow: ellipsis;
+}
+
+/* #44/#47: sticky translucent backdrop behind floating top nav */
+.top-nav-backdrop {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--bg-main, #000) 72%, transparent);
+}
+
+/* #45: selected pills keep AA contrast in both themes via --on-neon */
+.pill-btn.active,
+.pill-btn[aria-pressed='true'] {
+  color: var(--on-neon) !important;
+}
+
+/* #38: Flat Mode / reduced motion & glow */
+[data-flat='true'] *,
+[data-flat='true'] *::before,
+[data-flat='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* #38: consistent keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+/* Icon SVGs (#41/#46/#49) */
+.pod-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Challenge stats: balanced 4x2 KPI grid on mid-width screens (no 7+1 orphan) */
+@media (min-width: 701px) and (max-width: 1600px) {
+  .stats-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 700px) {
+  .stats-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Unfilled numeric placeholders dimmed; [ SELECT ] labels stay legible over grid lines */
+input::placeholder {
+  opacity: 0.45;
+}

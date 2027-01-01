@@ -1,3 +1,4 @@
+import { DownloadIcon, EditIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -252,7 +253,7 @@ const VisualsHistoryList = () => {
                     fontWeight: 700,
                   }}
                 >
-                  EXPORT LOGS (JSON) ⤓
+                  EXPORT LOGS (JSON) <DownloadIcon />
                 </button>
 
                 {!confirmClear ? (
@@ -561,7 +562,7 @@ const VisualsHistoryList = () => {
                             fontFamily: 'inherit',
                           }}
                         >
-                          ✎
+                          <EditIcon />
                         </button>
                       )}
                       <button

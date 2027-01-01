@@ -1,3 +1,4 @@
+import { DownloadIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
@@ -327,7 +328,7 @@ const ShareModal = ({ isOpen, onClose, kind, sourceData }) => {
                     <div className="share-qr-box">
                       <img src={qrDataUrl} alt="Share QR Code" className="share-qr-img" />
                       <RetroButton size="sm" onClick={handleDownloadQR}>
-                        DOWNLOAD QR ⤓
+                        DOWNLOAD QR <DownloadIcon />
                       </RetroButton>
                     </div>
                   ) : (

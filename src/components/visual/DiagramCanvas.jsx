@@ -1,3 +1,4 @@
+import { DownloadIcon, UploadIcon } from '../common/PodIcons';
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -406,7 +407,7 @@ const DiagramCanvas = ({
                 onClick={() => fileInputRef.current?.click()}
                 title="Import Visuals Config or Compatible Solver JSON"
               >
-                IMPORT JSON ⤒
+                IMPORT JSON <UploadIcon />
               </button>
             </>
           )}
@@ -422,7 +423,7 @@ const DiagramCanvas = ({
               }}
               title={isLocked ? 'Export disabled while Daily Challenge is active' : 'Export Visuals JSON Config'}
             >
-              JSON ⤓
+              JSON <DownloadIcon />
             </button>
           )}
           <button
@@ -437,7 +438,7 @@ const DiagramCanvas = ({
             }}
             title={isLocked ? 'Export disabled while Daily Challenge is active' : 'Export Theme-Resolved SVG'}
           >
-            SVG ⤓
+            SVG <DownloadIcon />
           </button>
           <button
             type="button"
@@ -446,7 +447,7 @@ const DiagramCanvas = ({
             disabled={isLocked || isExportingPng}
             title={isLocked ? 'Export disabled while Daily Challenge is active' : 'Export 2x High-DPI PNG'}
           >
-            {isExportingPng ? 'PNG...' : 'PNG ⤓'}
+            {isExportingPng ? 'PNG...' : <>PNG <DownloadIcon /></>}
           </button>
           <button
             type="button"

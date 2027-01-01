@@ -1,3 +1,4 @@
+import { DownloadIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   RetroWindow,
@@ -275,7 +276,7 @@ const LocalBackupPanel = () => {
           </div>
         </div>
         <RetroButton variant="primary" onClick={handleExport}>
-          EXPORT BACKUP (.JSON) ⤓
+          EXPORT BACKUP (.JSON) <DownloadIcon />
         </RetroButton>
       </div>
 

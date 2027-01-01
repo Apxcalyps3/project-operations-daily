@@ -69,7 +69,7 @@ export function clearUserLocalCaches() {
 
 const VALID_SOLVE_TYPES = new Set([
   'LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS',
-  'DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP',
+  'DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT',
   'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS',
   'PE', 'CE', 'MS', 'TS', 'BE',
 ]);

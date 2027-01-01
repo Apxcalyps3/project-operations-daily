@@ -1,3 +1,4 @@
+import { EditIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useRef } from 'react';
 import MathText from '../common/MathText';
 import { formatDuration } from '../../services/quiz/quizSessionStore';
@@ -281,7 +282,7 @@ const QuizRunnerView = ({
                     className="pill-btn"
                     style={{ padding: '3px 9px', fontSize: '0.7rem', fontWeight: 700 }}
                   >
-                    ✎ RENAME
+                    <EditIcon /> RENAME
                   </button>
                 </>
               )}
@@ -663,7 +664,7 @@ const QuizRunnerView = ({
                         style={{
                           border: `1.5px solid ${selected ? 'var(--neon)' : 'var(--border-panel, #333333)'}`,
                           backgroundColor: selected ? 'var(--neon)' : 'var(--surface-highlight)',
-                          color: selected ? '#0b130e' : 'var(--text-main)',
+                          color: selected ? 'var(--on-neon)' : 'var(--text-main)',
                         }}
                       >
                         <strong>{choice.label}.</strong> <MathText text={choice.text} />
@@ -690,7 +691,7 @@ const QuizRunnerView = ({
                           letterSpacing: '0.08em',
                           border: `1.5px solid ${selected ? 'var(--neon)' : 'var(--border-panel, #333333)'}`,
                           backgroundColor: selected ? 'var(--neon)' : 'var(--surface-highlight)',
-                          color: selected ? '#0b130e' : 'var(--text-main)',
+                          color: selected ? 'var(--on-neon)' : 'var(--text-main)',
                         }}
                       >
                         {opt}

@@ -67,7 +67,7 @@ const AchievementsPage = () => {
             <RetroMetricCard
               label="UNLOCKED"
               value={`${snapshot.unlockedCount} / ${snapshot.totalCount}`}
-              subtext="Across all 4 courses"
+              subtext="Across all 3 courses (OPRE, OPMA, ERGO)"
             />
             <RetroMetricCard
               label="COMPLETION"

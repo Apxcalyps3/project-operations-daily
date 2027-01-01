@@ -1,4 +1,5 @@
 import React from 'react';
+import MathText from '../MathText';
 
 /**
  * RetroMetricCard
@@ -37,16 +38,18 @@ const RetroMetricCard = ({
     .filter(Boolean)
     .join(' ');
 
+  const labelNode = typeof label === 'string' ? <MathText text={label} /> : label;
+
   const inner = (
     <>
       {label && (
         isInteractive ? (
           <span className="retro-metric-label-row">
-            <span className="retro-metric-label">{label}</span>
+            <span className="retro-metric-label">{labelNode}</span>
             <span className="retro-metric-arrow" aria-hidden="true">→</span>
           </span>
         ) : (
-          <span className="retro-metric-label">{label}</span>
+          <span className="retro-metric-label">{labelNode}</span>
         )
       )}
       <span className="retro-metric-value">{value}</span>

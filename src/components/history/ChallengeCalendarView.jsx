@@ -178,7 +178,7 @@ const ChallengeCalendarView = () => {
             />
             PAST ARCHIVE (SOLVER READY)
           </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', opacity: 0.55 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', opacity: 0.85 }}>
             <span
               style={{
                 width: '14px',

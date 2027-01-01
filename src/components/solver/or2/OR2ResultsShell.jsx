@@ -1,3 +1,4 @@
+import { DownloadIcon } from '../../common/PodIcons';
 import React, { useState, useEffect } from 'react';
 import StepNavigator from '../StepNavigator';
 import MathText from '../../common/MathText';
@@ -14,7 +15,7 @@ const OR2ResultsShell = ({
   onReset,
   onExportJSON,
   onExportCSV,
-  csvLabel = 'EXPORT CSV ⤓',
+  csvLabel = 'EXPORT CSV',
   preserveProseDecimals = false,
   sharePayload = null,
   renderStep,
@@ -94,12 +95,12 @@ const OR2ResultsShell = ({
             </span>
             {onExportJSON && (
               <button type="button" onClick={onExportJSON} className="retro-btn retro-btn--sm">
-                EXPORT JSON ⤓
+                EXPORT JSON <DownloadIcon />
               </button>
             )}
             {onExportCSV && (
               <button type="button" onClick={onExportCSV} className="retro-btn retro-btn--sm">
-                {csvLabel}
+                {csvLabel} <DownloadIcon />
               </button>
             )}
           </div>

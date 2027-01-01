@@ -1,3 +1,4 @@
+import { DownloadIcon } from '../common/PodIcons';
 import React, { useState, useEffect } from 'react';
 import StepNavigator from './StepNavigator';
 import OptimalSummaryCard from './OptimalSummaryCard';
@@ -114,8 +115,8 @@ const ProjectSchedulingResults = ({ results, method = 'PERT/CPM' }) => {
                 </table>
               </div>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                <button type="button" style={exportBtn} onClick={() => exportModelToJSON(results, 'cpm_project_crashing')}>EXPORT JSON ⤓</button>
-                <button type="button" style={exportBtn} onClick={() => exportCrashingToCSV(results)}>EXPORT CRASHING CSV ⤓</button>
+                <button type="button" style={exportBtn} onClick={() => exportModelToJSON(results, 'cpm_project_crashing')}>EXPORT JSON <DownloadIcon /></button>
+                <button type="button" style={exportBtn} onClick={() => exportCrashingToCSV(results)}>EXPORT CRASHING CSV <DownloadIcon /></button>
               </div>
             </div>
           )}
@@ -679,7 +680,7 @@ const ProjectSchedulingResults = ({ results, method = 'PERT/CPM' }) => {
               acc[`t_${t.task}`] = t.ef;
               return acc;
             }, {})}
-            csvLabel="EXPORT SCHEDULE (CSV) ⤓"
+            csvLabel="EXPORT SCHEDULE (CSV)"
             onExportJSON={() =>
               exportModelToJSON(
                 {

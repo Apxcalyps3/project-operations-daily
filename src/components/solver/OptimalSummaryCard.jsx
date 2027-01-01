@@ -1,3 +1,4 @@
+import { DownloadIcon } from '../common/PodIcons';
 import React from 'react';
 import { FractionValue } from './SimplexTableau';
 import { displayVariable } from '../../services/mathFormatting';
@@ -20,7 +21,7 @@ const OptimalSummaryCard = ({
   extraMetrics = null,
   onExportJSON = null,
   onExportCSV = null,
-  csvLabel = 'EXPORT CSV ⤓',
+  csvLabel = 'EXPORT CSV',
   statusVariant = 'optimal', // 'optimal' | 'warning' | 'error'
   vectorLabel = 'OPTIMAL VALUES',
   children = null,
@@ -220,12 +221,12 @@ const OptimalSummaryCard = ({
             </span>
             {onExportJSON && (
               <button type="button" onClick={onExportJSON} style={exportBtnStyle}>
-                EXPORT JSON ⤓
+                EXPORT JSON <DownloadIcon />
               </button>
             )}
             {onExportCSV && (
               <button type="button" onClick={onExportCSV} style={exportBtnStyle}>
-                {csvLabel}
+                {csvLabel} <DownloadIcon />
               </button>
             )}
           </div>

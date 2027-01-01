@@ -1,3 +1,4 @@
+import { EditIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MathText from '../common/MathText';
@@ -252,7 +253,7 @@ const QuizHistoryList = () => {
                               className="pill-btn"
                               style={{ padding: '2px 8px', fontSize: '0.68rem', fontWeight: 700 }}
                             >
-                              ✎ RENAME
+                              <EditIcon /> RENAME
                             </button>
                           </div>
                         )}

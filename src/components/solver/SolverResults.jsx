@@ -185,6 +185,12 @@ const SolverResults = ({ results, isMax }) => {
                     {Array.from({ length: currentStep.numVars }, (_, idx) => `X${toSubscriptDigits(idx + 1)}`).join(', ')} ≥ 0{' '}
                     <span style={{ fontSize: '0.82rem', color: 'var(--text-dim)' }}>(STRUCTURAL: NON-NEGATIVITY)</span>
                   </div>
+                  {/BRANCH AND BOUND|CUTTING PLANE/i.test(String(currentStep.description || '')) && (
+                    <div style={{ fontSize: '0.88rem', color: 'var(--text-main)', letterSpacing: '0.05em' }}>
+                      {Array.from({ length: currentStep.numVars }, (_, idx) => `X${toSubscriptDigits(idx + 1)}`).join(', ')} ∈ ℤ{' '}
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-dim)' }}>(INTEGRALITY REQUIREMENT)</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -374,6 +380,12 @@ const SolverResults = ({ results, isMax }) => {
                     {currentStep.allVarNames.map(displayVariable).join(', ')} ≥ 0{' '}
                     <span style={{ fontSize: '0.82rem', color: 'var(--text-dim)' }}>(STRUCTURAL: NON-NEGATIVITY)</span>
                   </div>
+                  {/BRANCH AND BOUND|CUTTING PLANE/i.test(String(currentStep.description || '')) && (
+                    <div style={{ fontSize: '0.88rem', color: 'var(--text-main)', letterSpacing: '0.05em' }}>
+                      {Array.from({ length: currentStep.numVars }, (_, idx) => `X${toSubscriptDigits(idx + 1)}`).join(', ')} ∈ ℤ{' '}
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-dim)' }}>(INTEGRALITY REQUIREMENT)</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -771,7 +783,7 @@ const SolverResults = ({ results, isMax }) => {
               winningBranch={results?.winningBranch || currentStep?.winningBranch}
               onExportJSON={handleExportJSON}
               onExportCSV={handleExportCSV}
-              csvLabel="EXPORT TABLEAU (CSV) ⤓"
+              csvLabel="EXPORT TABLEAU (CSV)"
               statusVariant={results.truncated ? 'warning' : 'optimal'}
             />
           )}

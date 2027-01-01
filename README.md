@@ -40,7 +40,7 @@ All solvers follow the **`Given > Solution Steps > Final Answer`** structure wit
 * **Local-Time Midnight Rollover:** Daily Challenges rotate automatically at **00:00 in the user's local timezone** (with reactive midnight rollover when a tab stays open), displaying the detected local timezone badge next to the live countdown. Email reset reminders also default to the browser's detected local IANA timezone instead of `UTC`.
 * **Streaks, Stats & Leaderboards:** Live-day streak tracking across all 19 tracks (excluding Archive Practice Mode), personal stats (`/challenge/stats`), and global leaderboards (`/challenge/leaderboard`) backed by Supabase Postgres.
 
-### 5. Visuals Studio (`/visuals` — 25 Interactive Modules)
+### 5. Visuals Studio (`/visuals` — 25 Unique Interactive Modules; one diagram is cross-listed under two course chips, so chip counts sum to 26)
 * Interactive SVG/diagram studio covering `OPRE`, `OPMA`, and `ERGO` with theme-resolved `EXPORT SVG`, 2× `EXPORT PNG`, `EXPORT JSON`, and `IMPORT JSON`.
 
 ### 6. History, Achievements, Sharing & Cloud Sync
