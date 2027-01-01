@@ -32,6 +32,7 @@ const QuizRunnerView = ({
   const isCountdown =
     quiz.config?.timerMode === 'COUNTDOWN' && Number(quiz.config?.timeLimitSeconds) > 0;
   const showTimerUi = isCountdown ? !quiz.config?.hideTimer : Boolean(quiz.config?.showStopwatch);
+  const [timerVisible, setTimerVisible] = useState(showTimerUi);
   const timeLimitSeconds = isCountdown ? Number(quiz.config.timeLimitSeconds) : 0;
   const alarmEnabled = quiz.alarmEnabled !== false;
 
@@ -380,7 +381,7 @@ const QuizRunnerView = ({
 
           {/* Hero Timer & Progress Row */}
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
-            {showTimerUi && <div style={{ flex: '1 1 260px' }}>
+            {timerVisible && <div style={{ flex: '1 1 260px' }}>
               <div style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--text-dim)', marginBottom: '2px' }}>
                 {isCountdown ? 'TIME REMAINING' : 'ELAPSED TIME'}
               </div>
@@ -414,7 +415,16 @@ const QuizRunnerView = ({
                 <span style={{ fontSize: '0.76rem', color: 'var(--text-dim)' }}>
                   🔒 Solutions, Solver &amp; Visual unlock after marking done
                 </span>
-                {unansweredCount > 0 && (
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => setTimerVisible((v) => !v)}
+                    className="pill-btn"
+                    style={{ fontSize: '0.74rem', padding: '5px 11px', fontWeight: 800 }}
+                  >
+                    {timerVisible ? 'HIDE TIMER' : isCountdown ? 'SHOW TIMER' : 'SHOW STOPWATCH'}
+                  </button>
+                  {unansweredCount > 0 && (
                   <button
                     type="button"
                     onClick={() => scrollToItem(unansweredItems[0].id)}
@@ -423,7 +433,8 @@ const QuizRunnerView = ({
                   >
                     NEXT UNANSWERED ↓
                   </button>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           </div>

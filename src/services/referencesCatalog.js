@@ -23,15 +23,15 @@ export const REFERENCE_COURSES = [
 ];
 
 export const REFERENCES_CATALOG = [
-  { id: 'openstax-statistics', title: 'Introductory Statistics', authorOrOrg: 'OpenStax', category: 'BOOKS', courses: ['OPRE', 'OPMA', 'STAN'], summary: 'Free textbook covering descriptive statistics, probability, inference, correlation, and regression.', url: 'https://openstax.org/details/books/introductory-statistics', tags: ['Statistics', 'Probability', 'Regression'] },
-  { id: 'openintro-statistics', title: 'OpenIntro Statistics', authorOrOrg: 'OpenIntro', category: 'BOOKS', courses: ['OPRE', 'OPMA', 'STAN'], summary: 'Free open textbook on statistical reasoning, inference, and regression.', url: 'https://www.openintro.org/book/os/', tags: ['Statistics', 'Inference', 'Open textbook'] },
-  { id: 'jasp', title: 'JASP', authorOrOrg: 'JASP Team', category: 'SOLVERS', courses: ['OPRE', 'OPMA', 'STAN'], summary: 'Free, open-source statistical analysis software with a spreadsheet interface.', url: 'https://jasp-stats.org/', tags: ['Statistics', 'Bayesian', 'ANOVA', 'Regression'] },
-  { id: 'jamovi', title: 'jamovi', authorOrOrg: 'jamovi project', category: 'SOLVERS', courses: ['OPRE', 'OPMA', 'STAN'], summary: 'Free and open statistical software built on R.', url: 'https://www.jamovi.org/', tags: ['Statistics', 'R', 'Open source'] },
-  { id: 'r-rstudio', title: 'R & RStudio', authorOrOrg: 'R Project and Posit', category: 'SOLVERS', courses: ['OPRE', 'OPMA', 'STAN'], summary: 'Open-source language and IDE for statistical computing.', url: 'https://posit.co/download/rstudio-desktop/', tags: ['Statistics', 'Regression', 'Open source'] },
+  { id: 'openstax-statistics', title: 'Introductory Statistics', authorOrOrg: 'OpenStax', category: 'BOOKS', courses: ['OPRE', 'OPMA'], summary: 'Free textbook covering descriptive statistics, probability, inference, correlation, and regression.', url: 'https://openstax.org/details/books/introductory-statistics', tags: ['Statistics', 'Probability', 'Regression'] },
+  { id: 'openintro-statistics', title: 'OpenIntro Statistics', authorOrOrg: 'OpenIntro', category: 'BOOKS', courses: ['OPRE', 'OPMA'], summary: 'Free open textbook on statistical reasoning, inference, and regression.', url: 'https://www.openintro.org/book/os/', tags: ['Statistics', 'Inference', 'Open textbook'] },
+  { id: 'jasp', title: 'JASP', authorOrOrg: 'JASP Team', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Free, open-source statistical analysis software with a spreadsheet interface.', url: 'https://jasp-stats.org/', tags: ['Statistics', 'Bayesian', 'ANOVA', 'Regression'] },
+  { id: 'jamovi', title: 'jamovi', authorOrOrg: 'jamovi project', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Free and open statistical software built on R.', url: 'https://www.jamovi.org/', tags: ['Statistics', 'R', 'Open source'] },
+  { id: 'r-rstudio', title: 'R & RStudio', authorOrOrg: 'R Project and Posit', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Open-source language and IDE for statistical computing.', url: 'https://posit.co/download/rstudio-desktop/', tags: ['Statistics', 'Regression', 'Open source'] },
   { id: 'opensolver', title: 'OpenSolver', authorOrOrg: 'OpenSolver project', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source optimization add-in for Excel.', url: 'https://opensolver.org/', tags: ['Optimization', 'Linear programming'] },
   { id: 'ortools', title: 'Google OR-Tools', authorOrOrg: 'Google', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source optimization tools for routing, scheduling, and linear/integer programming.', url: 'https://developers.google.com/optimization', tags: ['Optimization', 'Routing', 'Scheduling'] },
   { id: 'pulp-scipy', title: 'PuLP / SciPy', authorOrOrg: 'COIN-OR and SciPy communities', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source Python packages for optimization and scientific computing.', url: 'https://scipy.org/', tags: ['Optimization', 'Statistics', 'Python'] },
-  { id: 'jaamsim', title: 'JaamSim', authorOrOrg: 'JaamSim project', category: 'SOLVERS', courses: ['OPRE', 'OPMA', 'STAN'], summary: 'Open-source discrete-event simulation software.', url: 'https://jaamsim.com/', tags: ['Simulation', 'Queueing'] },
+  { id: 'jaamsim', title: 'JaamSim', authorOrOrg: 'JaamSim project', category: 'SOLVERS', courses: ['OPRE', 'OPMA'], summary: 'Open-source discrete-event simulation software.', url: 'https://jaamsim.com/', tags: ['Simulation', 'Queueing'] },
   { id: 'octave', title: 'GNU Octave', authorOrOrg: 'GNU Project', category: 'SOLVERS', courses: ['OPRE'], summary: 'Open-source numerical computing environment.', url: 'https://octave.org/', tags: ['Numerical methods', 'Statistics'] },
   // ─── REFERENCE BOOKS ───
   {
@@ -149,7 +149,7 @@ export const REFERENCES_CATALOG = [
     title: 'Factory Physics',
     authorOrOrg: 'Wallace J. Hopp & Mark L. Spearman · Waveland Press',
     category: 'BOOKS',
-    courses: ['OPRE', 'OPMA', 'STAN'],
+    courses: ['OPRE', 'OPMA'],
     summary:
       'Connects queueing theory (Little’s Law, Kingman’s VUT equation) with WIP, lead time, bottlenecks, and Lean pull/CONWIP systems.',
     url: 'https://www.waveland.com/browse.php?t=608',
@@ -503,7 +503,7 @@ export const REFERENCES_CATALOG = [
     authorOrOrg: 'PMCalculators · Project Management Calculators',
     category: 'SOLVERS',
     platform: 'WEB',
-    courses: ['OPRE', 'OPMA', 'STAN'],
+    courses: ['OPRE', 'OPMA'],
     summary:
       'Online project management calculators for PERT three-point estimates, CPM critical path and float analysis, earned value metrics, and schedule variance.',
     url: 'https://www.pmcalculators.com/',

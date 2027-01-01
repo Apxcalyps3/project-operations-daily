@@ -30,10 +30,9 @@ export const VALID_VISUAL_MODULES = new Set([
   'work-study-chart',
   'nasa-tlx',
   'bosh-env',
-  'statistical-analysis',
 ]);
 
-export const VALID_VISUAL_COURSES = new Set(['OPRE', 'OPMA', 'ERGO', 'STAN', 'OR1', 'OR2', 'OM']);
+export const VALID_VISUAL_COURSES = new Set(['OPRE', 'OPMA', 'ERGO', 'OR1', 'OR2', 'OM']);
 
 export const VALID_VISUAL_SOURCES = new Set([
   'SAVE',
@@ -199,7 +198,6 @@ const COURSE_MODULE_MAP = {
   OPRE: ['optimization-2d', 'optimization-3d', 'pert-cpm', 'network-flow', 'decision-tree', 'markov-chain', 'queueing-sim', 'matrix-prioritization'],
   OPMA: ['fishbone', 'why-why', 'rel-chart', 'facility-layout', 'vsm', 'spc-chart', 'pareto-chart', 'qc-stats-plot', 'affinity-relations', 'tree-pdpc', 'matrix-prioritization', 'sipoc-ctq', 'tpm-oee'],
   ERGO: ['niosh-lifting', 'cognitive-curve', 'work-study-chart', 'nasa-tlx', 'bosh-env'],
-  STAN: ['qc-stats-plot'],
 };
 
 /**
@@ -209,8 +207,6 @@ const COURSE_MODULE_MAP = {
 export function resolveVisualCourse(moduleId, config = {}) {
   const slug = String(moduleId || '').trim();
   const mode = String(config?.mode || '').toUpperCase();
-  if (slug === 'qc-stats-plot' && config?.course === 'STAN') return 'STAN';
-  if (slug === 'qc-stats-plot' && config?.course === 'STAN') return 'STAN';
 
   if (
     slug === 'optimization-2d' ||

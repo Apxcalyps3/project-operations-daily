@@ -8,7 +8,6 @@ export const HUB_COURSE_LABELS = {
   OPRE: 'OPRE',
   OPMA: 'OPMA',
   ERGO: 'ERGO',
-  STAN: 'STAN',
   OR1: 'OPRE',
   OR2: 'OPRE',
   OM: 'OPMA',
