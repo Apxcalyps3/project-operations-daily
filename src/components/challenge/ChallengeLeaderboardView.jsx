@@ -1,3 +1,4 @@
+import { RefreshIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -138,7 +139,7 @@ const ChallengeLeaderboardView = () => {
             disabled={loading}
             className="leaderboard-refresh-btn"
           >
-            {loading ? 'LOADING...' : '↻ REFRESH'}
+            {loading ? 'LOADING...' : <><RefreshIcon /> REFRESH</>}
           </button>
         </div>
       </div>

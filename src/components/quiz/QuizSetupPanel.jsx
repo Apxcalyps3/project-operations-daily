@@ -197,7 +197,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
                               cursor: 'pointer',
                               border: `1.5px solid ${active ? 'var(--neon)' : 'var(--border-panel, #333333)'}`,
                               backgroundColor: active ? 'var(--neon)' : 'transparent',
-                              color: active ? '#0b130e' : 'var(--text-main)',
+                              color: active ? 'var(--on-neon)' : 'var(--text-main)',
                               transition: 'all 0.12s ease',
                             }}
                           >
@@ -305,7 +305,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
                       cursor: 'pointer',
                       border: `1.5px solid ${active ? 'var(--neon)' : 'var(--border-panel, #333333)'}`,
                       backgroundColor: active ? 'var(--neon)' : 'var(--surface-highlight)',
-                      color: active ? '#0b130e' : 'var(--text-main)',
+                      color: active ? 'var(--on-neon)' : 'var(--text-main)',
                     }}
                   >
                     {n}
@@ -422,7 +422,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
                           cursor: 'pointer',
                           border: `1.5px solid ${active ? 'var(--neon)' : 'var(--border-panel, #333333)'}`,
                           backgroundColor: active ? 'var(--neon)' : 'transparent',
-                          color: active ? '#0b130e' : 'var(--text-main)',
+                          color: active ? 'var(--on-neon)' : 'var(--text-main)',
                         }}
                       >
                         {p.label}

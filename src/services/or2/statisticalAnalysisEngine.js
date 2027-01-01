@@ -1046,13 +1046,15 @@ export function correlationRegression(xData, yData, options = {}) {
     const se = Math.sqrt(mse);
     const rSquared = ssr / sst;
     const adjRSquared = 1 - (1 - rSquared) * ((n - 1) / dfErr);
-    const fStat = mse > 0 ? msr / mse : Infinity;
+    // Exact fit: SSE is numerically zero relative to SST -> F is +Infinity (avoid 1e+28 overflow values)
+    const exactFit = sse <= sst * 1e-20;
+    const fStat = !exactFit && mse > 0 ? msr / mse : Infinity;
     const fPValue = Number.isFinite(fStat) ? fUpperTailPValue(fStat, dfReg, dfErr) : 0;
 
     const coefRows = beta.map((b, j) => {
-      const bSe = Math.sqrt(Math.max(0, mse * inv[j][j]));
-      const tVal = bSe > 0 ? b / bSe : 0;
-      const pv = studentTPValue(tVal, dfErr, 'TWO_TAILED');
+      const bSe = exactFit ? 0 : Math.sqrt(Math.max(0, mse * inv[j][j]));
+      const tVal = exactFit ? (b === 0 || Math.abs(b) < 1e-9 ? 0 : Infinity * Math.sign(b)) : bSe > 0 ? b / bSe : 0;
+      const pv = Number.isFinite(tVal) ? studentTPValue(tVal, dfErr, 'TWO_TAILED') : 0;
       return { name: j === 0 ? 'Intercept (b₀)' : `X${j} (b${j})`, coef: b, se: bSe, t: tVal, pValue: pv };
     });
 
@@ -1435,6 +1437,10 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
   const usePlainExp = lo > 0;
   const expRate = usePlainExp ? 1 / mu : 1 / Math.max(1e-9, expScale);
 
+  const uPad = (hi - lo) / Math.max(1, n - 1);
+  const uLo = lo - uPad;
+  const uHi = hi + uPad;
+
   const candidates = {
     normal: {
       paramsCount: 2,
@@ -1453,8 +1459,9 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
     },
     uniform: {
       paramsCount: 2,
-      paramText: `a = ${fmt(lo, 4)}, b = ${fmt(hi, 4)}`,
-      cdf: (v) => Math.max(0, Math.min(1, (v - lo) / (hi - lo))),
+      paramText: `a = ${fmt(uLo, 4)}, b = ${fmt(uHi, 4)} (unbiased)`,
+      // Unbiased (UMVU) endpoints keep F(x_1) > 0 and F(x_n) < 1 so A² stays finite
+      cdf: (v) => Math.max(0, Math.min(1, (v - uLo) / (uHi - uLo))),
       adExact: false,
     },
   };
@@ -1505,9 +1512,13 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
       merged[merged.length - 1].e += last.e;
     }
 
-    const chiSquare = merged.reduce((s, b) => s + ((b.o - b.e) ** 2) / Math.max(1e-12, b.e), 0);
-    const df = Math.max(1, merged.length - 1 - spec.paramsCount);
-    const chiSquareP = chiSquareUpperP(chiSquare, df);
+    const dfRaw = merged.length - 1 - spec.paramsCount;
+    const chiValid = merged.length >= 2 && dfRaw >= 1;
+    const chiSquare = chiValid
+      ? merged.reduce((s, b) => s + ((b.o - b.e) ** 2) / Math.max(1e-12, b.e), 0)
+      : null;
+    const df = chiValid ? dfRaw : null;
+    const chiSquareP = chiValid ? chiSquareUpperP(chiSquare, df) : null;
 
     // K-S D & Stephens-adjusted p-value
     let ksD = 0;
@@ -1542,7 +1553,8 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
       adAdjusted: adRes.aStar,
       adPValue: adRes.pValue,
       adNote: spec.adExact ? 'Exact (Stephens)' : 'Approx.',
-      rejectChi2: chiSquareP < a,
+      chiValid,
+      rejectChi2: chiValid ? chiSquareP < a : false,
     };
   });
 
@@ -1580,7 +1592,10 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
       { label: 'BEST FIT', value: best.distribution.toUpperCase(), primary: true },
       { label: 'K–S D (p)', value: `${fmt(selected.ksD, 4)} (${fmt(selected.ksP, 3)})` },
       { label: 'A² STATISTIC', value: fmt(selected.andersonDarling, 4) },
-      { label: 'χ² GoF (p)', value: `${fmt(selected.chiSquare, 3)} (${fmt(selected.chiSquareP, 3)})` },
+      {
+        label: 'χ² GoF (p)',
+        value: selected.chiValid ? `${fmt(selected.chiSquare, 3)} (${fmt(selected.chiSquareP, 3)})` : 'N/A (n too small)',
+      },
     ],
     conclusion: `Best-fitting candidate by Anderson–Darling A² and K–S D is ${best.distribution.toUpperCase()} (${best.parameters}).`,
     steps: makeSteps(
@@ -1594,8 +1609,8 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
           rows: ranked.map((f) => [
             f.distribution.toUpperCase(),
             f.parameters,
-            `${fmt(f.chiSquare, 3)} (${f.degreesOfFreedom})`,
-            fmt(f.chiSquareP, 4),
+            f.chiValid ? `${fmt(f.chiSquare, 3)} (${f.degreesOfFreedom})` : 'N/A',
+            f.chiValid ? fmt(f.chiSquareP, 4) : 'N/A',
             `${fmt(f.ksD, 4)} (${fmt(f.ksP, 3)})`,
             `${fmt(f.andersonDarling, 3)} (${fmt(f.adPValue, 3)}, ${f.adNote})`,
           ]),
@@ -1603,7 +1618,9 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
       },
       {
         title: `FINAL ANSWER — BINNED OBSERVED VS EXPECTED (${selected.distribution.toUpperCase()})`,
-        description: `χ² merges bins with Eᵢ < 5 internally (${selected.mergedBins} effective bins, df = ${selected.degreesOfFreedom}).`,
+        description: selected.chiValid
+          ? `χ² merges bins with Eᵢ < 5 internally (${selected.mergedBins} effective bins, df = ${selected.degreesOfFreedom}).`
+          : `χ² goodness-of-fit is N/A: only ${selected.mergedBins} effective bin(s) remain after merging Eᵢ < 5 (insufficient sample size; need n ≳ 10–15 for this fit). Rely on K–S and A².`,
         type: 'CUSTOM_TABLE',
         table: {
           title: 'HISTOGRAM BINS',

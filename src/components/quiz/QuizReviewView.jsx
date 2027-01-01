@@ -1,3 +1,4 @@
+import { EditIcon } from '../common/PodIcons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MathText from '../common/MathText';
@@ -143,7 +144,7 @@ const QuizReviewView = ({ quiz, onSaveToHistory, onRename, onNewQuiz }) => {
                     className="pill-btn quiz-no-print"
                     style={{ padding: '3px 9px', fontSize: '0.7rem', fontWeight: 700 }}
                   >
-                    ✎ RENAME
+                    <EditIcon /> RENAME
                   </button>
                 </>
               )}

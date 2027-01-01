@@ -1,3 +1,4 @@
+import { DownloadIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -27,6 +28,12 @@ const HISTORY_COURSE_OPTIONS = [
   { id: 'OPMA', label: 'OPMA' },
   { id: 'ERGO', label: 'ERGO' },
 ];
+
+const getMethodLabel = (item) => {
+  const d = item?.details || {};
+  const m = d.method || d.model?.method || d.model?.mode || d.mode || '';
+  return typeof m === 'string' ? m.replace(/_/g, ' ').slice(0, 40) : '';
+};
 
 const SolverHistoryList = () => {
   const navigate = useNavigate();
@@ -94,7 +101,7 @@ const SolverHistoryList = () => {
   const filterTabs = useMemo(() => {
     if (isERGO) return ['ALL', 'PE', 'CE', 'MS', 'TS', 'BE'];
     if (isOPMA) return ['ALL', 'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS'];
-    if (course === 'OPRE') return ['ALL', 'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS', 'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP'];
+    if (course === 'OPRE') return ['ALL', 'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS', 'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT'];
 
     const present = new Set();
     history.forEach((item) => {
@@ -240,7 +247,7 @@ const SolverHistoryList = () => {
                     fontWeight: 700,
                   }}
                 >
-                  EXPORT LOGS (JSON) ⤓
+                  EXPORT LOGS (JSON) <DownloadIcon />
                 </button>
 
                 {!confirmClear ? (
@@ -434,6 +441,20 @@ const SolverHistoryList = () => {
                   >
                     {item.description || `SOLVED ${TYPE_DISPLAY_LABELS[String(item.type || '').toUpperCase()] || item.type} PROBLEM ${item.timestamp}`}
                   </span>
+                  {getMethodLabel(item) ? (
+                    <span
+                      style={{
+                        fontSize: '0.68rem',
+                        border: '1px solid var(--neon)',
+                        padding: '1px 6px',
+                        borderRadius: '3px',
+                        textTransform: 'uppercase',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {getMethodLabel(item)}
+                    </span>
+                  ) : null}
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
                     <button
                       type="button"

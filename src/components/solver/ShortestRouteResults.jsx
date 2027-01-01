@@ -443,7 +443,7 @@ const ShortestRouteResults = ({ results, edges = [] }) => {
             variables={variablesMap}
             statusVariant={isReachable ? 'optimal' : 'error'}
             vectorLabel={isReachable ? 'OPTIMAL VALUES' : 'REACHABILITY STATUS'}
-            csvLabel="EXPORT ROUTE (CSV) ⤓"
+            csvLabel="EXPORT ROUTE (CSV)"
             onExportJSON={() =>
               exportModelToJSON(
                 {

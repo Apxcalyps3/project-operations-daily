@@ -733,7 +733,7 @@ const SensitivityResults = ({ results, onApplyReinput = null }) => {
         slacks={results.slacks}
         onExportJSON={handleExportJSON}
         onExportCSV={handleExportCSV}
-        csvLabel="EXPORT SENSITIVITY (CSV) ⤓"
+        csvLabel="EXPORT SENSITIVITY (CSV)"
         extraMetrics={
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center' }}>

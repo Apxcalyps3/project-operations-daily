@@ -407,7 +407,7 @@ const AssignmentResults = ({ results, workers = [], tasks = [], isMax = false })
             vectorNames={vectorNames}
             vectorValues={vectorValues}
             variables={variablesMap}
-            csvLabel="EXPORT ASSIGNMENTS (CSV) ⤓"
+            csvLabel="EXPORT ASSIGNMENTS (CSV)"
             onExportJSON={() =>
               exportModelToJSON(
                 {

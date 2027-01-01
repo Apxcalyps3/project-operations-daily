@@ -1,3 +1,4 @@
+import { FirstIcon, LastIcon } from '../common/PodIcons';
 import React from 'react';
 
 /* ─────────────────────────────────────────────────
@@ -134,7 +135,7 @@ const StepNavigator = ({
             gap: '4px',
           }}
         >
-          <span>⏮</span> FIRST
+          <FirstIcon /> FIRST
         </button>
 
         {/* PREVIOUS Button */}
@@ -219,7 +220,7 @@ const StepNavigator = ({
             gap: '4px',
           }}
         >
-          LAST <span>⏭</span>
+          LAST <LastIcon />
         </button>
       </div>
     </div>
