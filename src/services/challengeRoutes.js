@@ -22,7 +22,6 @@ export const CHALLENGE_TRACK_SLUGS = {
   ERGO_MS: 'ergo-ms',
   ERGO_TS: 'ergo-ts',
   ERGO_BE: 'ergo-be',
-  STAN_STATS: 'stan-stats',
 };
 
 const SLUG_TO_TRACK = Object.fromEntries(

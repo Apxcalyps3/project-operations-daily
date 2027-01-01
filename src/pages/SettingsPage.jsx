@@ -680,7 +680,7 @@ const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
     </div>
 
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
-      <RetroMetricCard label={`${QUIZ_COURSES.length} COURSES`} value="OPRE · OPMA · ERGO · STAN" subtext="Full curriculum coverage" />
+      <RetroMetricCard label={`${QUIZ_COURSES.length} COURSES`} value="OPRE · OPMA · ERGO" subtext="Full curriculum coverage" />
       <RetroMetricCard label={`${ORDERED_SOLVER_TYPES.length} SOLVERS`} value={String(ORDERED_SOLVER_TYPES.length)} subtext="Step-by-step engines" onClick={() => onRouteNavigate('/solver')} />
       <RetroMetricCard label={`${VALID_VISUAL_MODULES.size} VISUALS`} value={String(VALID_VISUAL_MODULES.size)} subtext="Interactive SVG studio" onClick={() => onRouteNavigate('/visuals')} />
       <RetroMetricCard label={`${ALL_CHALLENGE_TRACKS.length} CHALLENGES`} value={String(ALL_CHALLENGE_TRACKS.length)} subtext="Seeded daily tracks" onClick={() => onRouteNavigate('/challenge')} />

@@ -1,6 +1,6 @@
 /**
  * solverRoutes.js
- * Single source of truth mapping all 29 solver types across OR I, OR II, OM, and ERGO
+ * Single source of truth mapping all 30 solver types across OR I, OR II, OM, and ERGO
  * to their routes, display labels, and course codes.
  */
 
@@ -32,12 +32,6 @@ export const SOLVER_ROUTE_MAP = {
   NLP: '/solver/or-2/nonlinear-programming',
   AHP: '/solver/ahp',
   STAT: '/solver/or-2/statistical-analysis',
-  STAND: '/solver/or-2/statistical-analysis/descriptive',
-  STANDIST: '/solver/or-2/statistical-analysis/distributions',
-  STANH: '/solver/or-2/statistical-analysis/hypothesis',
-  STANR: '/solver/or-2/statistical-analysis/regression',
-  STANNP: '/solver/or-2/statistical-analysis/nonparametric',
-  STANFIT: '/solver/or-2/statistical-analysis/fitting',
   ST: '/solver/om/scheduling-theory',
   FL: '/solver/om/facility-location',
   LY: '/solver/om/facility-layout',
@@ -74,12 +68,6 @@ export const SOLVER_LABEL_MAP = {
   NLP: 'NONLINEAR PROGRAMMING',
   AHP: 'AHP & PAIRWISE',
   STAT: 'STATISTICAL ANALYSIS',
-  STAND: 'DESCRIPTIVE STATISTICS & CIs',
-  STANDIST: 'PROBABILITY DISTRIBUTIONS',
-  STANH: 'HYPOTHESIS TESTING',
-  STANR: 'CORRELATION & REGRESSION',
-  STANNP: 'NONPARAMETRIC TESTS',
-  STANFIT: 'DISTRIBUTION FITTING',
   ST: 'SCHEDULING THEORY',
   FL: 'FACILITY LOCATION',
   LY: 'FACILITY LAYOUT',
@@ -95,8 +83,7 @@ export const SOLVER_LABEL_MAP = {
 };
 
 export const OR1_SOLVER_TYPES = new Set(['LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS']);
-export const OR2_SOLVER_TYPES = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP']);
-export const STAN_SOLVER_TYPES = new Set(['STAT', 'STAND', 'STANDIST', 'STANH', 'STANR', 'STANNP', 'STANFIT']);
+export const OR2_SOLVER_TYPES = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT']);
 export const OPRE_SOLVER_TYPES = new Set([...OR1_SOLVER_TYPES, ...OR2_SOLVER_TYPES]);
 export const OM_SOLVER_TYPES = new Set(['ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS']);
 export const OPMA_SOLVER_TYPES = OM_SOLVER_TYPES;
@@ -124,7 +111,6 @@ export function getSolverCourse(type) {
   if (OPRE_SOLVER_TYPES.has(key)) return 'OPRE';
   if (OPMA_SOLVER_TYPES.has(key)) return 'OPMA';
   if (ERGO_SOLVER_TYPES.has(key)) return 'ERGO';
-  if (STAN_SOLVER_TYPES.has(key)) return 'STAN';
   return 'GENERAL';
 }
 
@@ -133,7 +119,6 @@ export function formatCourseLabel(course) {
   if (key === 'OPRE' || key === 'OR1' || key === 'OR2') return 'OPRE';
   if (key === 'OPMA' || key === 'OM') return 'OPMA';
   if (key === 'ERGO') return 'ERGO';
-  if (key === 'STAN') return 'STAN';
   if (key === 'MIXED') return 'MIXED';
   if (key === 'GENERAL') return 'GENERAL';
   return key || 'GENERAL';

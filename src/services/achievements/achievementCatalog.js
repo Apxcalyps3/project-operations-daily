@@ -310,7 +310,7 @@ export const ACHIEVEMENT_CATALOG = [
     category: 'MASTERY',
     rarity: 'LEGENDARY',
     xp: 250,
-    target: 29,
+    target: 30,
     icon: '♛',
   },
   {

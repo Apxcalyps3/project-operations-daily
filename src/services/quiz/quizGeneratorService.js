@@ -43,7 +43,13 @@ import { solveGameTheory } from '../or2/gameTheoryEngine.js';
 import { solveGoalProgramming } from '../or2/goalProgrammingEngine.js';
 import { solveParabolic2DKKT } from '../or2/nonlinearProgrammingEngine.js';
 import { generateRandomAhpProblem, solveAhp, formatReciprocalDisplay } from '../or2/ahpEngine.js';
-import { descriptiveStats, distributionFitting } from '../or2/statisticalAnalysisEngine.js';
+import {
+  descriptiveStats,
+  probabilityDistribution,
+  hypothesisTest,
+  correlationRegression,
+  distributionFitting,
+} from '../or2/statisticalAnalysisEngine.js';
 
 import {
   generateRandomSchedulingTheoryProblem,
@@ -453,29 +459,136 @@ function buildComputationalProblem(topicId) {
       const res = solveQueueing(model);
       const val = Number(res?.Lq);
       if (!Number.isFinite(val)) return null;
+      const extras = [];
+      if (modelKey === 'M/M/S' || modelKey === 'M/M/S/K' || modelKey === 'G/G/C') extras.push(`servers = ${model.servers}`);
+      if (modelKey === 'M/M/1/K' || modelKey === 'M/M/S/K') extras.push(`capacity K = ${model.capacity}`);
+      if (modelKey === 'M/G/1') extras.push(`service std. dev. σ = ${model.serviceStdDev}`);
+      if (modelKey === 'M/EK/1') extras.push(`Erlang shape k = ${model.erlangK}`);
+      if (modelKey === 'G/G/C') extras.push(`Cₐ = ${model.cvArrival}, Cₛ = ${model.cvService}`);
+      const extraText = extras.length ? `, ${extras.join(', ')}` : '';
+      const formulaNote = {
+        'M/M/1': 'For M/M/1: Lq = ρ² / (1 − ρ).',
+        'M/M/S': 'For M/M/s: Lq = P0 · (λ/μ)ˢ · ρ / [s! · (1 − ρ)²].',
+        'M/M/1/K': 'For M/M/1/K: Lq = Ls − (1 − P0) using effective arrival rate λ(eff) = λ(1 − P(K)).',
+        'M/M/S/K': 'For M/M/s/K: compute truncated state probabilities up to K, then Lq = Σ(n−s)Pₙ for n > s.',
+        'M/D/1': 'For M/D/1: Lq = ρ² / [2(1 − ρ)] (half of M/M/1).',
+        'M/G/1': 'For M/G/1 (Pollaczek–Khinchine): Lq = (λ²σ² + ρ²) / [2(1 − ρ)].',
+        'M/EK/1': 'For M/Eₖ/1: Lq = [(k + 1) / (2k)] · ρ² / (1 − ρ).',
+        'G/G/C': 'For G/G/c (Allen–Cunneen / Kingman): Wq ≈ [(Cₐ² + Cₛ²)/2] · Wq(M/M/c), then Lq = λ · Wq.',
+      }[modelKey] || 'Apply the model’s steady-state queue-length formula.';
       return {
         model,
         questionLabel: `Average Queue Length (Lq) · ${model.model}`,
-        prompt: `Consider a ${model.model} queue with arrival rate λ = ${model.arrivalRate} customers/hr and service rate μ = ${model.serviceRate} customers/hr. Find the average number of customers waiting in the queue (Lq).`,
+        prompt: `Consider a ${model.model} queue with arrival rate λ = ${model.arrivalRate} customers/hr, service rate μ = ${model.serviceRate} customers/hr${extraText}. Find the average number of customers waiting in the queue (Lq).`,
         canonicalNumeric: val,
         unit: 'customers',
         decimals: 4,
         solutionSteps: [
-          `Compute traffic intensity ρ = λ / μ = ${model.arrivalRate} / ${model.serviceRate} = ${fmtNum(res.rho, 4)}.`,
-          `For M/M/1 queue, Lq = ρ² / (1 − ρ) = λ² / [μ(μ − λ)].`,
+          `Compute traffic intensity ρ = ${fmtNum(res.rho, 4)}.`,
+          formulaNote,
           `Lq = ${fmtNum(val, 4)} customers.`,
-          `Also note: P0 = ${fmtNum(res.P0, 4)}, Wq = ${fmtNum(res.Wq, 4)} hr.`,
+          `Also note: Wq = ${fmtNum(res.Wq, 4)} hr${Number.isFinite(res.P0) ? `, P0 = ${fmtNum(res.P0, 4)}` : ''}.`,
         ],
       };
     }
 
-    case 'STAT':
-    case 'STAND': case 'STANDIST': case 'STANH': case 'STANR': case 'STANNP': case 'STANFIT': {
-      const data = Array.from({ length: 8 }, () => Math.floor(Math.random() * 20) + 10);
-      const fittingMode = topicId === 'STANFIT' || topicId === 'STAT' || Math.random() < 0.5;
-      const result = fittingMode ? distributionFitting({ data, bins: 4 }) : descriptiveStats(data);
-      const val = Number(result.mean ?? result.chiSquare);
-      return { model: { data, mode: result.mean !== undefined ? 'DESCRIPTIVE' : 'FITTING' }, questionLabel: result.mean !== undefined ? 'Sample Mean' : 'Chi-Square Goodness-of-Fit Statistic', prompt: result.mean !== undefined ? `Compute the sample mean for observations: ${data.join(', ')}.` : `Compute the chi-square goodness-of-fit statistic for these observations: ${data.join(', ')}. Use 4 equal-width bins.`, canonicalNumeric: val, unit: '', decimals: 4, solutionSteps: result.mean !== undefined ? [`Sum the ${data.length} observations and divide by n = ${data.length}.`, `Sample mean = ${fmtNum(val, 4)}.`] : [`Count observations in four equal-width bins.`, `Compute χ² = Σ (Oᵢ − Eᵢ)²/Eᵢ = ${fmtNum(val, 4)}.`] };
+    case 'STAT': {
+      const sub = Math.floor(Math.random() * 7);
+      if (sub === 0) {
+        const data = Array.from({ length: 7 }, () => Math.floor(Math.random() * 20) + 10);
+        const r = descriptiveStats(data);
+        return {
+          model: { mode: 'DESCRIPTIVE', input: { data, confidence: 0.95 } },
+          questionLabel: 'Sample Mean (x̄)',
+          prompt: `Compute the sample mean (x̄) for these observations: ${data.join(', ')}.`,
+          canonicalNumeric: r.mean,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [`Sum = ${fmtNum(data.reduce((a, b) => a + b, 0), 2)}, n = ${data.length}.`, `x̄ = Σxᵢ / n = ${fmtNum(r.mean, 4)}.`],
+        };
+      }
+      if (sub === 1) {
+        const data = Array.from({ length: 6 }, () => Math.floor(Math.random() * 18) + 8);
+        const r = descriptiveStats(data);
+        return {
+          model: { mode: 'DESCRIPTIVE', input: { data, confidence: 0.95 } },
+          questionLabel: 'Sample Standard Deviation (s)',
+          prompt: `Compute the sample standard deviation (s) for these observations: ${data.join(', ')}.`,
+          canonicalNumeric: r.standardDeviation,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [`Mean x̄ = ${fmtNum(r.mean, 4)}.`, `s² = Σ(xᵢ − x̄)² / (n − 1) = ${fmtNum(r.sampleVariance, 4)}.`, `s = √s² = ${fmtNum(r.standardDeviation, 4)}.`],
+        };
+      }
+      if (sub === 2) {
+        const n = 8 + Math.floor(Math.random() * 5);
+        const k = 2 + Math.floor(Math.random() * 4);
+        const p = 0.4;
+        const r = probabilityDistribution({ distribution: 'binomial', trials: n, probability: p, x: k });
+        return {
+          model: { mode: 'DISTRIBUTION', input: { distribution: 'binomial', trials: n, probability: p, x: k } },
+          questionLabel: `Binomial PMF P(X = ${k})`,
+          prompt: `Let X ~ Binomial(n = ${n}, p = ${p}). Compute the exact probability P(X = ${k}).`,
+          canonicalNumeric: r.pdf,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [`P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ.`, `P(X = ${k}) = ${fmtNum(r.pdf, 4)}.`],
+        };
+      }
+      if (sub === 3) {
+        const lam = 2 + Math.floor(Math.random() * 4);
+        const k = 1 + Math.floor(Math.random() * 4);
+        const r = probabilityDistribution({ distribution: 'poisson', rate: lam, x: k });
+        return {
+          model: { mode: 'DISTRIBUTION', input: { distribution: 'poisson', rate: lam, x: k } },
+          questionLabel: `Poisson PMF P(X = ${k})`,
+          prompt: `Let X ~ Poisson(λ = ${lam}). Compute the exact probability P(X = ${k}).`,
+          canonicalNumeric: r.pdf,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [`P(X = k) = e^(−λ) · λᵏ / k!.`, `P(X = ${k}) = ${fmtNum(r.pdf, 4)}.`],
+        };
+      }
+      if (sub === 4) {
+        const xData = [2, 4, 6, 8, 10];
+        const m = 1 + Math.floor(Math.random() * 3);
+        const yData = xData.map((v) => v * m + Math.floor(Math.random() * 4));
+        const r = correlationRegression(xData, yData);
+        return {
+          model: { mode: 'CORRELATION', input: { xData, yData, alpha: 0.05 } },
+          questionLabel: 'Regression Slope (b₁)',
+          prompt: `Find the OLS simple linear regression slope (b₁) for:\nX = [${xData.join(', ')}]\nY = [${yData.join(', ')}]`,
+          canonicalNumeric: r.slope,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [`b₁ = Sxy / Sxx = ${fmtNum(r.slope, 4)}.`, `Intercept b₀ = ${fmtNum(r.intercept, 4)}, R² = ${fmtNum(r.rSquared, 4)}.`],
+        };
+      }
+      if (sub === 5) {
+        const data = Array.from({ length: 8 }, () => Math.floor(Math.random() * 14) + 15);
+        const mu0 = 20;
+        const r = hypothesisTest({ test: 'ONE_SAMPLE_T', data, mu0, alpha: 0.05 });
+        return {
+          model: { mode: 'HYPOTHESIS', input: { test: 'ONE_SAMPLE_T', data, mu0, alpha: 0.05 } },
+          questionLabel: 'One-Sample t-Statistic',
+          prompt: `Compute the one-sample t-statistic testing H₀: μ = ${mu0} for observations: ${data.join(', ')}.`,
+          canonicalNumeric: r.statistic,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [`t = (x̄ − μ₀) / (s / √n) = ${fmtNum(r.statistic, 4)} (df = ${r.df}, p = ${fmtNum(r.pValue, 5)}).`],
+        };
+      }
+      const data = Array.from({ length: 10 }, () => Math.floor(Math.random() * 20) + 10);
+      const r = distributionFitting({ data, distribution: 'normal', bins: 4 });
+      return {
+        model: { mode: 'FITTING', input: { data, distribution: 'normal', bins: 4 } },
+        questionLabel: 'Chi-Square GoF Statistic (χ²)',
+        prompt: `Fit a Normal distribution to observations: ${data.join(', ')} using 4 equal-width bins. Compute the χ² goodness-of-fit statistic.`,
+        canonicalNumeric: r.chiSquare,
+        unit: '',
+        decimals: 4,
+        solutionSteps: [`MLE params: μ = ${fmtNum(r.parameters.mean, 4)}, σ = ${fmtNum(r.parameters.standardDeviation, 4)}.`, `χ² = Σ(Oᵢ − Eᵢ)² / Eᵢ = ${fmtNum(r.chiSquare, 4)} (df = ${r.degreesOfFreedom}).`],
+      };
     }
 
     case 'MC': {
@@ -1670,6 +1783,20 @@ export function generateQuiz({
     pushFallbackFromSelected();
   }
 
+  // Enforce strict topic-header integrity (Issue #19)
+  const validTopicSet = new Set(validTopicIds);
+  const verifiedItems = items
+    .filter((it) => it && validTopicSet.has(it.topicId))
+    .map((it, idx) => {
+      const meta = QUIZ_TOPIC_MAP[it.topicId];
+      return {
+        ...it,
+        index: idx + 1,
+        topicLabel: meta.label,
+        course: meta.course,
+      };
+    });
+
   const nowIso = new Date().toISOString();
   const trimmedName = String(name || '').trim().slice(0, 80);
   const topicPreview =
@@ -1703,7 +1830,7 @@ export function generateQuiz({
       timerMode: normalizedTimerMode,
       timeLimitSeconds: clampedTimeLimit,
     },
-    items,
+    items: verifiedItems,
     userAnswers: {},
     grading: null,
     savedToHistory: false,
