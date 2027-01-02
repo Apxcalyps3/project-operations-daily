@@ -16,6 +16,7 @@ export const CHALLENGE_TRACK_SLUGS = {
   OM_LY: 'om-ly',
   OM_FC: 'om-fc',
   OM_CB: 'om-cb',
+  OM_EE: 'om-ee',
   OM_LQ: 'om-lq',
   ERGO_PE: 'ergo-pe',
   ERGO_CE: 'ergo-ce',

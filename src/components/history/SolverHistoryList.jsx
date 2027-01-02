@@ -41,6 +41,7 @@ const SolverHistoryList = () => {
   const [history, setHistory] = useState([]);
   const [selectedType, setSelectedType] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [dateFilter, setDateFilter] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
   const [shareItem, setShareItem] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
@@ -149,7 +150,7 @@ const SolverHistoryList = () => {
 
   const filterTabs = useMemo(() => {
     if (isERGO) return ['ALL', 'PE', 'CE', 'MS', 'TS', 'BE'];
-    if (isOPMA) return ['ALL', 'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS'];
+    if (isOPMA) return ['ALL', 'ST', 'FL', 'LY', 'FC', 'CB', 'EE', 'LQ', 'SS'];
     if (course === 'OPRE') return ['ALL', 'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS', 'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT'];
 
     const present = new Set();
@@ -178,6 +179,11 @@ const SolverHistoryList = () => {
 
       if (!matchesType) return false;
 
+      if (dateFilter) {
+        const ts = String(item.timestamp || item.createdAt || '');
+        if (!ts.includes(dateFilter)) return false;
+      }
+
       if (!searchQuery.trim()) return true;
 
       return matchesSearchQuery(
@@ -191,7 +197,7 @@ const SolverHistoryList = () => {
         searchQuery
       );
     });
-  }, [courseHistory, selectedType, searchQuery]);
+  }, [courseHistory, selectedType, searchQuery, dateFilter]);
 
   return (
     <div className="retro-window" style={{ maxWidth: '850px', width: '100%' }}>
@@ -273,6 +279,23 @@ const SolverHistoryList = () => {
                 fontFamily: 'inherit',
                 letterSpacing: '0.08em',
                 outline: 'none',
+              }}
+            />
+
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              aria-label="Filter solver history by date"
+              className="retro-input"
+              style={{
+                fontSize: '0.80rem',
+                padding: '6px 8px',
+                backgroundColor: 'var(--input-bg)',
+                color: 'var(--text-main)',
+                border: '1px solid var(--border-panel)',
+                borderRadius: '4px',
+                fontFamily: 'inherit',
               }}
             />
 
@@ -427,7 +450,24 @@ const SolverHistoryList = () => {
                   ? 'NO SOLVE RECORDS FOUND. RUN AN ANALYSIS TO BEGIN.'
                   : 'NO RECORDS MATCH THE APPLIED FILTER.'}
               </span>
-              {courseHistory.length > 0 && (
+              <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              aria-label="Filter solver history by date"
+              className="retro-input"
+              style={{
+                fontSize: '0.80rem',
+                padding: '6px 8px',
+                backgroundColor: 'var(--input-bg)',
+                color: 'var(--text-main)',
+                border: '1px solid var(--border-panel)',
+                borderRadius: '4px',
+                fontFamily: 'inherit',
+              }}
+            />
+
+            {courseHistory.length > 0 && (
                 <button
                   type="button"
                   onClick={() => {

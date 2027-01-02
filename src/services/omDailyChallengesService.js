@@ -37,6 +37,7 @@ import {
   solveLeanFlow,
   solveCapabilitySPC,
 } from './om/leanQualityEngine.js';
+import { runEngineeringEconomy } from './om/engineeringEconomyEngine.js';
 
 export const OM_CHALLENGE_KEYS = {
   OM_ST: 'op_challenge_om_st_solved',
@@ -44,6 +45,7 @@ export const OM_CHALLENGE_KEYS = {
   OM_LY: 'op_challenge_om_ly_solved',
   OM_FC: 'op_challenge_om_fc_solved',
   OM_CB: 'op_challenge_om_cb_solved',
+  OM_EE: 'op_challenge_om_ee_solved',
   OM_LQ: 'op_challenge_om_lq_solved',
 };
 
@@ -610,6 +612,70 @@ export function getDailyOMLQModel(dateStr) {
   };
 }
 
+/* ── Track 7: OM_EE (Engineering Economy) ── */
+export function getDailyOMEModel(dateStr) {
+  const hash = getDateHash(dateStr);
+  const variant = hash % 3;
+  const shift = hash % 4;
+
+  if (variant === 0) {
+    const principal = 5000 + shift * 2500;
+    const ratePct = [6, 8, 10, 12][hash % 4];
+    const n = 4 + (hash % 5);
+    const input = { principal, annualSeries: 0, gradient: 0, ratePct, n, compoundingPerYear: 1, continuous: false };
+    const res = runEngineeringEconomy('TVM', input);
+    const fv = Number((principal * res.summary.FP).toFixed(2));
+    return {
+      type: 'OM_EE',
+      solverCode: 'EE',
+      solverRoute: '/solver/om/engineering-economy',
+      subType: 'EE_COMPOUND_AMOUNT',
+      title: 'DAILY ENGINEERING ECONOMY — COMPOUND AMOUNT (F/P)',
+      prompt: `COMPUTE FUTURE WORTH F OF $${principal.toLocaleString()} AT ${ratePct}% FOR ${n} YEARS`,
+      inputLabel: 'F ($):',
+      solverModel: { mode: 'TVM', input },
+      correctValue: fv,
+      explanation: `F = P(1 + i)ⁿ = ${principal} × (1 + ${ratePct / 100})^${n} = $${fv.toFixed(2)}.`,
+    };
+  }
+  if (variant === 1) {
+    const cost = 60000 + shift * 20000;
+    const salvage = 6000 + shift * 2000;
+    const life = 5 + (hash % 3) * 2;
+    const input = { cost, salvage, life, depMethod: 'SL' };
+    const dep = Number(((cost - salvage) / life).toFixed(2));
+    return {
+      type: 'OM_EE',
+      solverCode: 'EE',
+      solverRoute: '/solver/om/engineering-economy',
+      subType: 'EE_SL_DEPRECIATION',
+      title: 'DAILY ENGINEERING ECONOMY — STRAIGHT-LINE DEPRECIATION',
+      prompt: `COMPUTE ANNUAL DEPRECIATION Dₜ FOR B=$${cost.toLocaleString()}, S=$${salvage.toLocaleString()}, N=${life} YRS`,
+      inputLabel: 'Dₜ ($/yr):',
+      solverModel: { mode: 'DEPRECIATION', input },
+      correctValue: dep,
+      explanation: `Dₜ = (B − S) / N = (${cost} − ${salvage}) / ${life} = $${dep.toFixed(2)}/yr.`,
+    };
+  }
+  const fixedCost = 30000 + shift * 10000;
+  const varCostPerUnit = 20 + (hash % 4) * 5;
+  const pricePerUnit = varCostPerUnit + 15 + (hash % 3) * 5;
+  const bepUnits = Number((fixedCost / (pricePerUnit - varCostPerUnit)).toFixed(2));
+  const input = { fixedCost, pricePerUnit, varCostPerUnit, targetUnits: 3000, ratePct: 10 };
+  return {
+    type: 'OM_EE',
+    solverCode: 'EE',
+    solverRoute: '/solver/om/engineering-economy',
+    subType: 'EE_BREAKEVEN_UNITS',
+    title: 'DAILY ENGINEERING ECONOMY — BREAK-EVEN QUANTITY (CVP)',
+    prompt: `FIND Q_BE FOR FC=$${fixedCost.toLocaleString()}, P=$${pricePerUnit}/u, v=$${varCostPerUnit}/u`,
+    inputLabel: 'Q_BE (units):',
+    solverModel: { mode: 'BREAKEVEN', input },
+    correctValue: bepUnits,
+    explanation: `Q_BE = FC / (P − v) = ${fixedCost} / (${pricePerUnit} − ${varCostPerUnit}) = ${bepUnits} units.`,
+  };
+}
+
 export function getOMChallengeModelForDate(track, dateStr) {
   switch (String(track).toUpperCase()) {
     case 'OM_ST':
@@ -622,6 +688,8 @@ export function getOMChallengeModelForDate(track, dateStr) {
       return getDailyOMFCModel(dateStr);
     case 'OM_CB':
       return getDailyOMCBModel(dateStr);
+    case 'OM_EE':
+      return getDailyOMEModel(dateStr);
     case 'OM_LQ':
       return getDailyOMLQModel(dateStr);
     default:
@@ -803,12 +871,12 @@ function matchesOMChallenge(normTrack, candidate, model) {
 }
 
 export function matchesOMModelForDateAndTrack(normTrack, candidateModel, dateKey) {
-  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_LQ'];
+  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ'];
   return tracks.some((t) => matchesOMChallenge(normTrack, candidateModel, getOMChallengeModelForDate(t, dateKey)));
 }
 
 export function checkMatchesOMCurrentDailyProblem(normTrack, candidateModel, todayKey) {
-  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_LQ'];
+  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ'];
   for (const t of tracks) {
     const model = getOMChallengeModelForDate(t, todayKey);
     if (matchesOMChallenge(normTrack, candidateModel, model)) {

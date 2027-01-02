@@ -2,7 +2,7 @@ import React from 'react';
 import { matchesSearchQuery, scoreSearchMatch } from '../../services/searchMatcher';
 import { useTheme } from '../../context/ThemeContext';
 
-const HUB_COL_OPTIONS = ['auto', '2', '3', '4', '5'];
+const HUB_COL_OPTIONS = ['auto', '1', '2', '3', '4', '5'];
 
 export const HUB_COURSE_LABELS = {
   OPRE: 'OPRE',

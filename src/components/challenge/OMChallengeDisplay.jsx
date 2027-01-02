@@ -403,6 +403,69 @@ const OMChallengeDisplay = ({ model }) => {
           </table>
         </div>
       )}
+
+      {model.subType === 'EE_COMPOUND_AMOUNT' && sm.input && (
+        <div className="solver-table-wrapper">
+          <table className="retro-matrix-table">
+            <thead>
+              <tr>
+                <th>PRINCIPAL (P)</th>
+                <th>ANNUAL RATE (i)</th>
+                <th>PERIODS (n)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${Number(sm.input.principal).toLocaleString()}</td>
+                <td>{sm.input.ratePct}%</td>
+                <td>{sm.input.n} yrs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {model.subType === 'EE_SL_DEPRECIATION' && sm.input && (
+        <div className="solver-table-wrapper">
+          <table className="retro-matrix-table">
+            <thead>
+              <tr>
+                <th>FIRST COST (B)</th>
+                <th>SALVAGE VALUE (S)</th>
+                <th>USEFUL LIFE (N)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${Number(sm.input.cost).toLocaleString()}</td>
+                <td>${Number(sm.input.salvage).toLocaleString()}</td>
+                <td>{sm.input.life} yrs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {model.subType === 'EE_BREAKEVEN_UNITS' && sm.input && (
+        <div className="solver-table-wrapper">
+          <table className="retro-matrix-table">
+            <thead>
+              <tr>
+                <th>FIXED COST (FC)</th>
+                <th>UNIT PRICE (P)</th>
+                <th>VARIABLE COST (v)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${Number(sm.input.fixedCost).toLocaleString()}</td>
+                <td>${Number(sm.input.pricePerUnit)}/u</td>
+                <td>${Number(sm.input.varCostPerUnit)}/u</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

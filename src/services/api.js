@@ -76,7 +76,7 @@ const VALID_SOLVE_TYPES = new Set([
 const VALID_CHALLENGE_TYPES = new Set([
   'LP', 'IP', 'SA', 'SP',
   'OR2_DP', 'OR2_ST', 'OR2_DG', 'OR2_NL',
-  'OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_LQ',
+  'OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ',
   'ERGO_PE', 'ERGO_CE', 'ERGO_MS', 'ERGO_TS', 'ERGO_BE',
 ]);
 
@@ -449,6 +449,40 @@ export function markChallengeAsSolved(type = 'LP', dateKey, modelSnapshot = {}, 
     }
   } catch (e) {
     console.error('markChallengeAsSolved error:', e);
+  }
+}
+
+export function deleteChallengeRecord(type = 'LP', dateKey) {
+  const normType = String(type || 'LP').toUpperCase();
+  const cleanDateKey = String(dateKey || '').slice(0, 10);
+  const key = CHALLENGE_KEYS[normType];
+  if (!key || !cleanDateKey) return getChallengeHistory(normType);
+
+  try {
+    const data = getChallengeHistory(normType);
+    delete data[cleanDateKey];
+    localStorage.setItem(key, JSON.stringify(data));
+    notifyChallengeHistoryUpdated();
+
+    const uid = getAuthenticatedUid();
+    if (uid && supabase && /^\d{4}-\d{2}-\d{2}$/.test(cleanDateKey)) {
+      Promise.resolve(profileReadyPromise)
+        .then(() =>
+          supabase
+            .from('challenge_solves')
+            .delete()
+            .eq('user_id', uid)
+            .eq('track', normType)
+            .eq('date_key', cleanDateKey)
+        )
+        .catch(() => {
+          // Local deletion preserved
+        });
+    }
+    return data;
+  } catch (e) {
+    console.error('deleteChallengeRecord error:', e);
+    return getChallengeHistory(normType);
   }
 }
 
