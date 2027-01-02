@@ -11,9 +11,9 @@ import {
 import { saveSolveRecord } from '../../services/api';
 
 const MODES = [
-  ['SYSTEM_RELIABILITY', 'SYSTEM RELIABILITY (SERIES / PARALLEL / K-OF-N / STANDBY)'],
-  ['EXPONENTIAL_AVAILABILITY', 'EXPONENTIAL RELIABILITY & AVAILABILITY (MTBF / MTTR)'],
-  ['ACCEPTANCE_SAMPLING', 'ACCEPTANCE SAMPLING (OC CURVE / α / β / AOQL / ATI)'],
+  ['SYSTEM_RELIABILITY', 'SYSTEM RELIABILITY'],
+  ['EXPONENTIAL_AVAILABILITY', 'EXPONENTIAL & AVAILABILITY'],
+  ['ACCEPTANCE_SAMPLING', 'ACCEPTANCE SAMPLING'],
 ];
 
 const TOPOLOGIES = [
@@ -24,8 +24,20 @@ const TOPOLOGIES = [
   ['STANDBY', 'Cold Standby'],
 ];
 
-const gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '12px' };
-const fieldStyle = { fontWeight: 700, fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '6px' };
+const gridStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+  gap: '12px',
+};
+const fieldStyle = {
+  fontWeight: 700,
+  fontSize: '0.8rem',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  gap: '6px',
+  height: '100%',
+};
 
 const parseNumbers = (text) =>
   String(text ?? '')
@@ -79,6 +91,7 @@ export default function ReliabilitySamplingSolverPage({ initialMode = 'SYSTEM_RE
     const inp = incoming.input || incoming;
     if (inp.topology) setTopology(String(inp.topology).toUpperCase());
     if (Array.isArray(inp.reliabilities)) setRelListText(inp.reliabilities.join(', '));
+    if (Array.isArray(inp.stages)) setStagesText(inp.stages.map((g) => g.join(', ')).join(' | '));
     if (inp.n !== undefined) setNVal(String(inp.n));
     if (inp.k !== undefined) setKVal(String(inp.k));
     if (inp.unitR !== undefined) setUnitR(String(inp.unitR));
@@ -148,6 +161,7 @@ export default function ReliabilitySamplingSolverPage({ initialMode = 'SYSTEM_RE
   const handleRandom = () => {
     const sample = generateRandomRelProblem(mode);
     setError('');
+    setResults(null);
     if (sample.topology) setTopology(sample.topology);
     if (Array.isArray(sample.reliabilities)) setRelListText(sample.reliabilities.join(', '));
     if (sample.n !== undefined) setNVal(String(sample.n));
@@ -166,6 +180,28 @@ export default function ReliabilitySamplingSolverPage({ initialMode = 'SYSTEM_RE
     if (sample.method) setSamplingMethod(sample.method);
   };
 
+  const handleReset = () => {
+    setError('');
+    setResults(null);
+    setTopology('SERIES');
+    setRelListText('0.95, 0.92, 0.98');
+    setStagesText('0.90, 0.90 | 0.95 | 0.85, 0.85');
+    setNVal('4');
+    setKVal('2');
+    setUnitR('0.9');
+    setBackups('1');
+    setLambda('0.002');
+    setTime('100');
+    setMttr('8');
+    setTargetR('0.9');
+    setLotSize('1000');
+    setSampleSize('80');
+    setAcceptNum('2');
+    setAqlPct('1.5');
+    setLtpdPct('7.0');
+    setSamplingMethod('BINOMIAL');
+  };
+
   const handleShare = async () => {
     const url = buildSolverShareUrl(location.pathname, lastPayload || { mode, input: buildInput() });
     const ok = await copyShareUrl(url);
@@ -176,146 +212,191 @@ export default function ReliabilitySamplingSolverPage({ initialMode = 'SYSTEM_RE
   return (
     <OR2SolverPageShell
       title="RELIABILITY & ACCEPTANCE SAMPLING"
-      subtitle="System Reliability · Availability (MTBF / MTTR) · OC Curve & AOQL"
-      modes={MODES}
-      activeMode={mode}
-      onModeChange={(m) => {
-        setMode(m);
-        setResults(null);
-        setError('');
-      }}
-      onSolve={handleSolve}
-      onRandom={handleRandom}
-      error={error}
-      shareHint={shareHint}
-      onShare={handleShare}
-      formView={
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {mode === 'SYSTEM_RELIABILITY' && (
-            <>
-              <label style={fieldStyle}>
-                TOPOLOGY
-                <select className="pill-select" value={topology} onChange={(e) => setTopology(e.target.value)}>
-                  {TOPOLOGIES.map(([id, lbl]) => (
-                    <option key={id} value={id}>{lbl}</option>
-                  ))}
-                </select>
-              </label>
-
-              {(topology === 'SERIES' || topology === 'PARALLEL') && (
-                <label style={fieldStyle}>
-                  <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <span>COMPONENT RELIABILITIES (0–1, COMMA-SEPARATED)</span>
-                    <CsvPasteButton
-                      label="PASTE CSV"
-                      onPaste={(text) => {
-                        const nums = parseNumbers(text).filter((v) => Number.isFinite(v) && v >= 0 && v <= 1);
-                        if (nums.length > 0) setRelListText(nums.join(', '));
-                      }}
-                    />
-                  </span>
-                  <input className="pill-input" value={relListText} onChange={(e) => setRelListText(e.target.value)} />
-                </label>
-              )}
-
-              {topology === 'SERIES_PARALLEL' && (
-                <label style={fieldStyle}>
-                  PARALLEL STAGES IN SERIES (SEPARATE STAGES WITH | )
-                  <input className="pill-input" value={stagesText} onChange={(e) => setStagesText(e.target.value)} />
-                </label>
-              )}
-
-              {topology === 'K_OUT_OF_N' && (
-                <div style={gridStyle}>
-                  <label style={fieldStyle}>
-                    TOTAL UNITS (n)
-                    <input type="number" className="pill-input" value={nVal} onChange={(e) => setNVal(e.target.value)} />
-                  </label>
-                  <label style={fieldStyle}>
-                    REQUIRED WORKING (k)
-                    <input type="number" className="pill-input" value={kVal} onChange={(e) => setKVal(e.target.value)} />
-                  </label>
-                  <label style={fieldStyle}>
-                    UNIT RELIABILITY (R)
-                    <input type="number" step="0.01" className="pill-input" value={unitR} onChange={(e) => setUnitR(e.target.value)} />
-                  </label>
-                </div>
-              )}
-
-              {topology === 'STANDBY' && (
-                <div style={gridStyle}>
-                  <label style={fieldStyle}>
-                    FAILURE RATE (λ)
-                    <input type="number" step="0.0005" className="pill-input" value={lambda} onChange={(e) => setLambda(e.target.value)} />
-                  </label>
-                  <label style={fieldStyle}>
-                    MISSION TIME (t)
-                    <input type="number" className="pill-input" value={time} onChange={(e) => setTime(e.target.value)} />
-                  </label>
-                  <label style={fieldStyle}>
-                    STANDBY BACKUPS (m)
-                    <input type="number" className="pill-input" value={backups} onChange={(e) => setBackups(e.target.value)} />
-                  </label>
-                </div>
-              )}
-            </>
-          )}
-
-          {mode === 'EXPONENTIAL_AVAILABILITY' && (
-            <div style={gridStyle}>
-              <label style={fieldStyle}>
-                FAILURE RATE (λ)
-                <input type="number" step="0.0005" className="pill-input" value={lambda} onChange={(e) => setLambda(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                MISSION TIME (t)
-                <input type="number" className="pill-input" value={time} onChange={(e) => setTime(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                MEAN TIME TO REPAIR (MTTR)
-                <input type="number" className="pill-input" value={mttr} onChange={(e) => setMttr(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                TARGET RELIABILITY (R*)
-                <input type="number" step="0.01" className="pill-input" value={targetR} onChange={(e) => setTargetR(e.target.value)} />
-              </label>
-            </div>
-          )}
-
-          {mode === 'ACCEPTANCE_SAMPLING' && (
-            <div style={gridStyle}>
-              <label style={fieldStyle}>
-                LOT SIZE (N)
-                <input type="number" className="pill-input" value={lotSize} onChange={(e) => setLotSize(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                SAMPLE SIZE (n)
-                <input type="number" className="pill-input" value={sampleSize} onChange={(e) => setSampleSize(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                ACCEPTANCE NUMBER (c)
-                <input type="number" className="pill-input" value={acceptNum} onChange={(e) => setAcceptNum(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                AQL (%)
-                <input type="number" step="0.1" className="pill-input" value={aqlPct} onChange={(e) => setAqlPct(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                LTPD (%)
-                <input type="number" step="0.1" className="pill-input" value={ltpdPct} onChange={(e) => setLtpdPct(e.target.value)} />
-              </label>
-              <label style={fieldStyle}>
-                DISTRIBUTION
-                <select className="pill-select" value={samplingMethod} onChange={(e) => setSamplingMethod(e.target.value)}>
-                  <option value="BINOMIAL">Binomial (Exact)</option>
-                  <option value="POISSON">Poisson Approximation</option>
-                </select>
-              </label>
-            </div>
-          )}
+      backTo="/solver"
+      backLabel="RETURN TO SOLVER SELECTION"
+      hasResults={Boolean(results)}
+      onClearResults={() => setResults(null)}
+      toolbarLeft={
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }} role="tablist" aria-label="Reliability and sampling mode">
+            {MODES.map(([id, label]) => {
+              const active = mode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setMode(id);
+                    setResults(null);
+                    setError('');
+                  }}
+                  className="pill-button"
+                  style={{
+                    fontSize: '0.72rem',
+                    padding: '5px 11px',
+                    fontWeight: 800,
+                    background: active ? 'var(--neon)' : 'transparent',
+                    color: active ? 'var(--on-neon)' : 'var(--text-main)',
+                    borderColor: active ? 'var(--neon)' : 'var(--border-subtle)',
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="pill-button"
+            style={{ fontSize: '0.74rem', padding: '5px 12px' }}
+          >
+            {shareHint || 'COPY SHARE LINK'}
+          </button>
         </div>
       }
+      onRandom={handleRandom}
+      onReset={handleReset}
+      onSolve={handleSolve}
+      errorMsg={error}
       resultsView={<ReliabilitySamplingResults results={results} />}
-    />
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        {mode === 'SYSTEM_RELIABILITY' && (
+          <>
+            <label style={fieldStyle}>
+              TOPOLOGY
+              <select className="pill-select" value={topology} onChange={(e) => setTopology(e.target.value)}>
+                {TOPOLOGIES.map(([id, lbl]) => (
+                  <option key={id} value={id}>{lbl}</option>
+                ))}
+              </select>
+            </label>
+
+            {(topology === 'SERIES' || topology === 'PARALLEL') && (
+              <label style={fieldStyle}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span>COMPONENT RELIABILITIES (0–1, COMMA-SEPARATED)</span>
+                  <CsvPasteButton
+                    label="PASTE CSV"
+                    onPaste={(text) => {
+                      const nums = parseNumbers(text).filter((v) => Number.isFinite(v) && v >= 0 && v <= 1);
+                      if (nums.length > 0) setRelListText(nums.join(', '));
+                    }}
+                  />
+                </span>
+                <input
+                  className="pill-input"
+                  value={relListText}
+                  onChange={(e) => setRelListText(e.target.value)}
+                  placeholder="e.g. 0.95, 0.92, 0.98"
+                />
+              </label>
+            )}
+
+            {topology === 'SERIES_PARALLEL' && (
+              <label style={fieldStyle}>
+                PARALLEL STAGES IN SERIES (SEPARATE STAGES WITH | )
+                <input
+                  className="pill-input"
+                  value={stagesText}
+                  onChange={(e) => setStagesText(e.target.value)}
+                  placeholder="e.g. 0.90, 0.90 | 0.95 | 0.85, 0.85"
+                />
+              </label>
+            )}
+
+            {topology === 'K_OUT_OF_N' && (
+              <div style={gridStyle}>
+                <label style={fieldStyle}>
+                  TOTAL UNITS (n)
+                  <input type="number" className="pill-input" value={nVal} onChange={(e) => setNVal(e.target.value)} />
+                </label>
+                <label style={fieldStyle}>
+                  REQUIRED WORKING (k)
+                  <input type="number" className="pill-input" value={kVal} onChange={(e) => setKVal(e.target.value)} />
+                </label>
+                <label style={fieldStyle}>
+                  UNIT RELIABILITY (R)
+                  <input type="number" step="0.01" className="pill-input" value={unitR} onChange={(e) => setUnitR(e.target.value)} />
+                </label>
+              </div>
+            )}
+
+            {topology === 'STANDBY' && (
+              <div style={gridStyle}>
+                <label style={fieldStyle}>
+                  FAILURE RATE (λ)
+                  <input type="number" step="0.0005" className="pill-input" value={lambda} onChange={(e) => setLambda(e.target.value)} />
+                </label>
+                <label style={fieldStyle}>
+                  MISSION TIME (t)
+                  <input type="number" className="pill-input" value={time} onChange={(e) => setTime(e.target.value)} />
+                </label>
+                <label style={fieldStyle}>
+                  STANDBY BACKUPS (m)
+                  <input type="number" className="pill-input" value={backups} onChange={(e) => setBackups(e.target.value)} />
+                </label>
+              </div>
+            )}
+          </>
+        )}
+
+        {mode === 'EXPONENTIAL_AVAILABILITY' && (
+          <div style={gridStyle}>
+            <label style={fieldStyle}>
+              FAILURE RATE (λ)
+              <input type="number" step="0.0005" className="pill-input" value={lambda} onChange={(e) => setLambda(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              MISSION TIME (t)
+              <input type="number" className="pill-input" value={time} onChange={(e) => setTime(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              MEAN TIME TO REPAIR (MTTR)
+              <input type="number" className="pill-input" value={mttr} onChange={(e) => setMttr(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              TARGET RELIABILITY (R*)
+              <input type="number" step="0.01" className="pill-input" value={targetR} onChange={(e) => setTargetR(e.target.value)} />
+            </label>
+          </div>
+        )}
+
+        {mode === 'ACCEPTANCE_SAMPLING' && (
+          <div style={gridStyle}>
+            <label style={fieldStyle}>
+              LOT SIZE (N)
+              <input type="number" className="pill-input" value={lotSize} onChange={(e) => setLotSize(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              SAMPLE SIZE (n)
+              <input type="number" className="pill-input" value={sampleSize} onChange={(e) => setSampleSize(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              ACCEPTANCE NUMBER (c)
+              <input type="number" className="pill-input" value={acceptNum} onChange={(e) => setAcceptNum(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              AQL (%)
+              <input type="number" step="0.1" className="pill-input" value={aqlPct} onChange={(e) => setAqlPct(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              LTPD (%)
+              <input type="number" step="0.1" className="pill-input" value={ltpdPct} onChange={(e) => setLtpdPct(e.target.value)} />
+            </label>
+            <label style={fieldStyle}>
+              DISTRIBUTION
+              <select className="pill-select" value={samplingMethod} onChange={(e) => setSamplingMethod(e.target.value)}>
+                <option value="BINOMIAL">Binomial (Exact)</option>
+                <option value="POISSON">Poisson Approximation</option>
+              </select>
+            </label>
+          </div>
+        )}
+      </div>
+    </OR2SolverPageShell>
   );
 }

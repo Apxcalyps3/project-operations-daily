@@ -505,7 +505,7 @@ const SolverPage = () => {
             .map(({ id, title, iconSrc, Icon, route, altText }) => {
               const pinned = pinnedIds.includes(id);
               return (
-                <div key={id} style={{ position: 'relative', display: 'flex', justifyContent: 'center', width: '100%' }}>
+                <div key={id} className="hub-card-wrap">
                   <Window
                     title={title}
                     iconSrc={iconSrc}

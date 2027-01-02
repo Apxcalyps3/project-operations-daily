@@ -815,7 +815,7 @@ const QuizRunnerView = ({
                     type="text"
                     value={val}
                     onChange={(e) => onAnswerChange(item.id, e.target.value)}
-                    placeholder="Enter number or fraction (e.g. 12.5 or 25/2)"
+                    placeholder="e.g. 12.5 or 25/4"
                     className="pill-input quiz-input"
                   />
                   {item.unit && (
