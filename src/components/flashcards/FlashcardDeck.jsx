@@ -85,6 +85,9 @@ const FlashcardDeck = () => {
   }, [deck.length, triggerSlide]);
 
   const handleCourseChange = (nextCourse) => {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
     setCourse(nextCourse);
     setOrderOverride(null);
     setIndex(0);
@@ -93,6 +96,9 @@ const FlashcardDeck = () => {
   };
 
   const handleShuffle = () => {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
     const shuffled = shuffleCards(deck);
     setOrderOverride(shuffled.map((c) => c.id));
     setIndex(0);
@@ -105,19 +111,22 @@ const FlashcardDeck = () => {
       if (!current) return;
       if (rateTimerRef.current) clearTimeout(rateTimerRef.current);
       setRateFlash(rating);
-      const next = rateCard(srsState, current.id, rating);
-      setSrsState(next);
+      // Reset to PROMPT immediately so DUE FIRST re-sorting never reveals the next card's answer
+      setFlipped(false);
       rateTimerRef.current = setTimeout(() => {
         setRateFlash('');
-        setFlipped(false);
+        setSrsState((prev) => rateCard(prev, current.id, rating));
         triggerSlide('next');
         setIndex((i) => (deck.length > 0 ? (i + 1) % deck.length : 0));
       }, 150);
     },
-    [current, deck.length, srsState, triggerSlide]
+    [current, deck.length, triggerSlide]
   );
 
   const handleReset = () => {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
     setSrsState(resetSrsState());
     setOrderOverride(null);
     setIndex(0);
@@ -188,6 +197,9 @@ const FlashcardDeck = () => {
             className={`pill-btn ${dueFirst ? 'active' : ''}`}
             aria-pressed={dueFirst}
             onClick={() => {
+              if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+              }
               setOrderOverride(null);
               setDueFirst((v) => !v);
               setIndex(0);

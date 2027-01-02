@@ -126,7 +126,7 @@ const HomePage = () => {
         />
         <Window
           title="FLASHCARDS"
-          svgIcon={<FlashcardsIcon style={{ width: '74%', height: '74%' }} />}
+          svgIcon={<FlashcardsIcon className="home-flashcards-svg" />}
           onClick={() => navigate('/flashcards')}
           altText="Flashcards — Spaced Repetition Review"
           badge={quizLockedBadge}

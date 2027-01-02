@@ -603,7 +603,9 @@ const Optimization2DVisual = () => {
         <>
           <div className="visual-control-group">
             <div className="visual-control-label">
-              <MathText text="OBJECTIVE Z = c_1 X_1 + c_2 X_2" />
+              <span>
+                <MathText text="OBJECTIVE Z = c_1 X_1 + c_2 X_2" />
+              </span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               <label style={{ fontSize: '0.75rem' }}>

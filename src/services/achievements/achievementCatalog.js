@@ -123,7 +123,7 @@ export const ACHIEVEMENT_CATALOG = [
     rarity: 'LEGENDARY',
     xp: 250,
     target: 3,
-    icon: '♛',
+    icon: '★',
   },
   {
     id: 'ergo_challenger',
@@ -195,7 +195,7 @@ export const ACHIEVEMENT_CATALOG = [
     rarity: 'LEGENDARY',
     xp: 250,
     target: 100,
-    icon: '♛',
+    icon: '★',
   },
 
   // ── VISUAL (4) ──
@@ -311,7 +311,7 @@ export const ACHIEVEMENT_CATALOG = [
     rarity: 'LEGENDARY',
     xp: 250,
     target: 30,
-    icon: '♛',
+    icon: '★',
   },
   {
     id: 'xp_1000',

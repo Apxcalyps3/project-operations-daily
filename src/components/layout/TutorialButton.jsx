@@ -123,8 +123,8 @@ const TAB_CONTENT = {
   quickstart: {
     cards: [
       {
-        title: '5 CORE HUBS',
-        text: 'Jump between SOLVER (30 engines), DAILY CHALLENGE (19 tracks), QUIZZER (30 topics), VISUALS (25 diagrams), and HISTORY from Home.',
+        title: '6 CORE HUBS',
+        text: 'Jump between SOLVER (30 engines), DAILY CHALLENGE (19 tracks), QUIZZER (30 topics), HISTORY, VISUALS (25 diagrams), and FLASHCARDS (96 cards) from Home.',
       },
       {
         title: 'UNIFIED COURSE CHIPS',

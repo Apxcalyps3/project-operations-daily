@@ -62,6 +62,7 @@ const VisualWorkspacePage = lazy(() => import('./pages/visual/VisualWorkspacePag
 const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 const ShareLandingPage = lazy(() => import('./pages/ShareLandingPage'));
 const FlashcardsPage = lazy(() => import('./pages/FlashcardsPage'));
+const QaPreviewPage = lazy(() => import('./pages/QaPreviewPage'));
 
 const RouteLoadingFallback = () => (
   <div
@@ -247,6 +248,7 @@ function App() {
                     <Route path="/visual/:module" element={<VisualLegacyRedirect />} />
                     <Route path="/achievements" element={<AchievementsPage />} />
                     <Route path="/flashcards" element={<FlashcardsPage />} />
+                    <Route path="/qa-preview" element={<QaPreviewPage />} />
                     <Route path="/share/inline/:encoded" element={<ShareLandingPage inline />} />
                     <Route path="/share/:code" element={<ShareLandingPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
