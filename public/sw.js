@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pod-pwa-v7.0.0';
+const CACHE_NAME = 'pod-pwa-v8.0.0';
 const CORE_SHELL_ASSETS = [
   '/',
   '/index.html',

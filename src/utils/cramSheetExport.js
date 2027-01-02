@@ -5,6 +5,7 @@
  */
 
 import { MATH_FORMULA_EXPORT_CSS, renderMathFormulaToHtml } from './mathFormulaParser.js';
+import { APP_RELEASE_VERSION } from '../../shared/releaseNotes.js';
 
 export function buildCramSheetHtml({ cards = [], title = 'CIE Cram Sheet', subtitle = '' } = {}) {
   const groups = ['OPRE', 'OPMA', 'ERGO']
@@ -89,7 +90,7 @@ export function buildCramSheetHtml({ cards = [], title = 'CIE Cram Sheet', subti
 <body>
   <header>
     <h1>OPERATIONS DAILY — ${safeTitle.toUpperCase()}</h1>
-    <p class="sub">POD.VER.7.0.0 · ${cards.length} cards · ${safeSub || 'Ink-friendly offline review sheet'} · ${new Date().toISOString().slice(0, 10)}</p>
+    <p class="sub">POD.VER.${APP_RELEASE_VERSION} · ${cards.length} cards · ${safeSub || 'Ink-friendly offline review sheet'} · ${new Date().toISOString().slice(0, 10)}</p>
   </header>
   ${sectionsHtml || '<p>No cards matched this cram sheet selection.</p>'}
 </body>

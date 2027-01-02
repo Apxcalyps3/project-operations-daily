@@ -6,6 +6,7 @@
 
 import { tokenizeMathText } from '../mathFormatting.js';
 import { formatDuration } from './quizSessionStore.js';
+import { APP_RELEASE_VERSION } from '../../../shared/releaseNotes.js';
 
 const SUB_MAP = {
   '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
@@ -233,7 +234,7 @@ export function buildQuizTextExport(quiz, { includeSolutions = true } = {}) {
   const title = quiz.name || `${quiz.config?.testType || 'MIXED'} Quiz`;
 
   lines.push('================================================================');
-  lines.push(`OPERATIONS DAILY v7.0.0 — ${title}`);
+  lines.push(`OPERATIONS DAILY v${APP_RELEASE_VERSION} — ${title}`);
   lines.push('================================================================');
   lines.push(`Test Type: ${quiz.config?.testType || 'MIXED'}`);
   lines.push(`Topics: ${(quiz.config?.topicIds || []).join(', ')}`);
