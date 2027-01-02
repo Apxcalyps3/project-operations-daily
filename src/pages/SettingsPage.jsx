@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useParams, Navigate } from 'react-router-dom';
 import QRCode from 'qrcode';
 import Window from '../components/layout/Window';
@@ -10,7 +10,7 @@ import ReferencesPanel from '../components/settings/ReferencesPanel';
 import { NumberDisplayIcon, ReferencesIcon } from '../components/common/RetroIcons';
 import { RetroWindow, RetroButton, RetroChip, RetroMetricCard } from '../components/common/ui';
 import { useTheme } from '../context/ThemeContext';
-import { saveRating, submitBugReport } from '../services/api';
+import { submitBugReport } from '../services/api';
 import { APP_RELEASE_VERSION, CURRENT_RELEASE } from '../../shared/releaseNotes';
 import { ORDERED_SOLVER_TYPES } from '../services/solverRoutes';
 import { VALID_VISUAL_MODULES } from '../services/visual/visualModulesRegistry';
@@ -25,6 +25,56 @@ import iconThemel from '../assets/icons/icon-tl.svg';
 import iconHero from '../assets/icons/icon-hero.svg';
 
 const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDyhPUIu7dd1a-IAw_JObL0s2dOK_xCZj-jgbaw/viewform';
+const CONTACT_EMAIL = 'project.operations.daily@gmail.com';
+const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=Operations%20Daily%20(POD.VER.${APP_RELEASE_VERSION})%20Feedback`;
+const GITHUB_REPO_URL = 'https://github.com/Apxcalyps3/project-operations-daily';
+
+const CopyEmailButton = ({ className = 'retro-btn retro-btn--sm' }) => {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = CONTACT_EMAIL;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        // ignore fallback copy failure
+      }
+    }
+    setCopied(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopied(false), 2200);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className={className}
+      aria-label={copied ? 'Email address copied' : `Copy email address ${CONTACT_EMAIL}`}
+    >
+      {copied ? '✓ COPIED' : 'COPY EMAIL'}
+    </button>
+  );
+};
 
 /* ─────────────────────────────────────────────────
    ThemePanel — 2-card theme selector:
@@ -211,12 +261,14 @@ const BugReportPanel = () => {
   const [githubIssue, setGithubIssue] = useState(null); // { issueNumber, issueUrl }
   const [githubFallbackUrl, setGithubFallbackUrl] = useState('');
   const [validationError, setValidationError] = useState('');
+  const [submitError, setSubmitError] = useState('');
 
   const isRecommendation = reportType === 'recommendation';
 
   const handleModeSwitch = (mode) => {
     setReportType(mode);
     setValidationError('');
+    setSubmitError('');
     setSubmitted(false);
     setGithubIssue(null);
     setGithubFallbackUrl('');
@@ -258,6 +310,7 @@ const BugReportPanel = () => {
       // ignore storage errors
     }
     setValidationError('');
+    setSubmitError('');
     setIsSubmitting(true);
     setSubmitted(false);
     setGithubIssue(null);
@@ -272,6 +325,14 @@ const BugReportPanel = () => {
       appVersion: `POD.VER.${APP_RELEASE_VERSION}`,
       pageUrl: typeof window !== 'undefined' ? window.location.href : '',
       website,
+    };
+    const buildGithubFallbackUrl = () => {
+      const params = new URLSearchParams({
+        title: `[${payload.type}][${payload.module}] ${payload.description.replace(/[\r\n]+/g, ' ').slice(0, 60)}`,
+        body: `**Type:** ${payload.type}\n**Module:** ${payload.module}\n**App Version:** \`${payload.appVersion}\`\n\n${payload.description}`,
+        labels: payload.type === 'BUG' ? 'bug' : 'enhancement',
+      });
+      return `${GITHUB_REPO_URL}/issues/new?${params.toString()}`;
     };
     try {
       const res = await submitBugReport({
@@ -293,20 +354,26 @@ const BugReportPanel = () => {
         const ct = ghResp.headers.get('content-type') || '';
         if (ct.includes('application/json')) {
           const ghData = await ghResp.json();
-          if (ghData?.ok && ghData?.issueUrl) {
+          if (ghResp.ok && ghData?.ok && ghData?.issueUrl) {
             setGithubIssue({ issueNumber: ghData.issueNumber, issueUrl: ghData.issueUrl });
-          } else if (ghData?.fallbackUrl) {
-            setGithubFallbackUrl(ghData.fallbackUrl);
+          } else {
+            setGithubFallbackUrl(ghData?.fallbackUrl || buildGithubFallbackUrl());
+            setSubmitError(
+              `Automatic GitHub issue submission failed. You can use the pre-filled GitHub link below or email us directly at ${CONTACT_EMAIL}.`
+            );
           }
+        } else {
+          setGithubFallbackUrl(buildGithubFallbackUrl());
+          setSubmitError(
+            `Automatic GitHub issue submission failed. You can use the pre-filled GitHub link below or email us directly at ${CONTACT_EMAIL}.`
+          );
         }
       } catch {
-        // Local Vite dev without serverless runtime — build client pre-filled fallback link
-        const params = new URLSearchParams({
-          title: `[${payload.type}][${payload.module}] ${payload.description.replace(/[\r\n]+/g, ' ').slice(0, 60)}`,
-          body: `**Type:** ${payload.type}\n**Module:** ${payload.module}\n**App Version:** \`${payload.appVersion}\`\n\n${payload.description}`,
-          labels: payload.type === 'BUG' ? 'bug' : 'enhancement',
-        });
-        setGithubFallbackUrl(`https://github.com/operations-daily/project-operations-daily/issues/new?${params.toString()}`);
+        // Local Vite dev or network failure — build client pre-filled fallback link
+        setGithubFallbackUrl(buildGithubFallbackUrl());
+        setSubmitError(
+          `Automatic GitHub issue submission failed. You can use the pre-filled GitHub link below or email us directly at ${CONTACT_EMAIL}.`
+        );
       }
 
       if (res?.ok) {
@@ -317,7 +384,16 @@ const BugReportPanel = () => {
         setModuleName(BUG_MODULES[0]);
         setSeverity('Medium');
         setCategory(RECOMMENDATION_CATEGORIES[0]);
+      } else {
+        setSubmitError(
+          `Submission could not be completed. Please try again or email us directly at ${CONTACT_EMAIL}.`
+        );
       }
+    } catch {
+      setGithubFallbackUrl(buildGithubFallbackUrl());
+      setSubmitError(
+        `Submission could not be completed. Please try again or email us directly at ${CONTACT_EMAIL}.`
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -398,6 +474,7 @@ const BugReportPanel = () => {
             onChange={(e) => {
               setDescription(e.target.value);
               if (validationError) setValidationError('');
+              if (submitError) setSubmitError('');
               if (submitted) setSubmitted(false);
             }}
             maxLength={2000}
@@ -440,6 +517,9 @@ const BugReportPanel = () => {
 
         {validationError && (
           <div className="bug-report-error" role="alert">{validationError}</div>
+        )}
+        {submitError && (
+          <div className="bug-report-error" role="alert">{submitError}</div>
         )}
 
         <div className="bug-report-actions" style={{ flexWrap: 'wrap', gap: '10px' }}>
@@ -498,14 +578,11 @@ const BugReportPanel = () => {
 
 /* ─────────────────────────────────────────────────
    ReviewPanel — 2-column split layout:
-   Left stack: [RATE 5-STAR] above [FEEDBACK QR]
+   Left stack: [FEEDBACK QR (SUS)] above [DIRECT EMAIL FALLBACK]
    Right column: [BUG REPORT & RECOMMENDATION]
 ───────────────────────────────────────────────── */
 const ReviewPanel = () => {
   const { theme } = useTheme();
-  const [rating, setRating] = useState(5);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedRating, setSubmittedRating] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
 
   useEffect(() => {
@@ -572,86 +649,9 @@ const ReviewPanel = () => {
 
   return (
     <div className="review-panel-grid">
-      {/* Left column: RATE stacked above FEEDBACK */}
+      {/* Left column: FEEDBACK (SUS) stacked above DIRECT EMAIL FALLBACK */}
       <div className="review-left-stack">
-        {/* 1. RATE Window with 5 Stars */}
-        <div className="retro-window-compact review-rate-window">
-          <div className="retro-window-header">
-            <div className="window-dots">
-              <span className="window-dot" />
-              <span className="window-dot" />
-              <span className="window-dot" />
-            </div>
-            <div className="window-title">RATE</div>
-          </div>
-          <div className="retro-window-body review-rate-body">
-            {/* 5 4-point stars in 1 single horizontal row centered */}
-            <div className="review-stars-row">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => { setRating(star); setSubmittedRating(false); }}
-                  style={{
-                    background: 'transparent',
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    outline: 'none',
-                    padding: '4px',
-                    cursor: 'pointer',
-                    transition: 'transform 0.2s ease',
-                  }}
-                  className="hover:scale-125 focus:outline-none"
-                  aria-label={`Rate ${star} stars`}
-                >
-                  <svg width="34" height="34" viewBox="0 0 24 24" fill={rating >= star ? 'var(--neon)' : 'none'} stroke="var(--neon)" strokeWidth="1.5">
-                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
-                  </svg>
-                </button>
-              ))}
-            </div>
-
-            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-              <div style={{ fontSize: '0.92rem', color: 'var(--neon)', fontWeight: 'bold', letterSpacing: '0.12em' }}>
-                RATING: {rating} / 5 STARS
-              </div>
-
-              {/* Explicit SUBMIT button with in-flight duplicate-click guard */}
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={async () => {
-                  if (isSubmitting) return;
-                  setIsSubmitting(true);
-                  setSubmittedRating(false);
-                  try {
-                    await saveRating(rating);
-                    setSubmittedRating(true);
-                  } finally {
-                    setIsSubmitting(false);
-                  }
-                }}
-                className="pill-button"
-                style={{
-                  fontSize: '0.82rem',
-                  padding: '8px 28px',
-                  opacity: isSubmitting ? 0.65 : 1,
-                  cursor: isSubmitting ? 'wait' : 'pointer',
-                }}
-              >
-                {isSubmitting ? 'TRANSMITTING...' : 'SUBMIT RATING'}
-              </button>
-
-              {submittedRating && (
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginTop: '2px', letterSpacing: '0.1em', fontWeight: 600 }}>
-                  ✔ TRANSMISSION LOGGED. THANK YOU!
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 2. FEEDBACK Window with QR */}
+        {/* 1. FEEDBACK Window with SUS Evaluation QR */}
         <div className="retro-window-compact review-feedback-window">
           <div className="retro-window-header">
             <div className="window-dots">
@@ -659,7 +659,7 @@ const ReviewPanel = () => {
               <span className="window-dot" />
               <span className="window-dot" />
             </div>
-            <div className="window-title">FEEDBACK</div>
+            <div className="window-title">SUS EVALUATION FORM</div>
           </div>
           <div className="retro-window-body review-feedback-body">
             <a
@@ -677,7 +677,7 @@ const ReviewPanel = () => {
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
-                  alt="Operations Daily Feedback QR Code"
+                  alt="Operations Daily SUS Evaluation QR Code"
                   className="qr-code-interactive"
                 />
               ) : (
@@ -687,8 +687,38 @@ const ReviewPanel = () => {
               )}
             </a>
             <p style={{ fontSize: '0.78rem', opacity: 0.85, letterSpacing: '0.12em', textAlign: 'center', margin: 0, fontWeight: 600, color: 'var(--text-dim)' }}>
-              SCAN OR CLICK TO SUBMIT FEEDBACK TRANSMISSION
+              SCAN OR CLICK TO OPEN SUS EVALUATION FORM
             </p>
+          </div>
+        </div>
+
+        {/* 2. Direct Email Fallback Window */}
+        <div className="retro-window-compact review-email-window">
+          <div className="retro-window-header">
+            <div className="window-dots">
+              <span className="window-dot" />
+              <span className="window-dot" />
+              <span className="window-dot" />
+            </div>
+            <div className="window-title">DIRECT EMAIL FALLBACK</div>
+          </div>
+          <div className="retro-window-body review-email-body">
+            <p className="review-email-text">
+              If the Bug Report, Recommendation, or SUS form fails or isn&apos;t working, reach out directly at:
+            </p>
+            <a href={CONTACT_MAILTO} className="review-email-address">
+              {CONTACT_EMAIL}
+            </a>
+            <div className="review-email-actions">
+              <a
+                href={CONTACT_MAILTO}
+                className="retro-btn retro-btn--primary retro-btn--sm"
+                style={{ textDecoration: 'none' }}
+              >
+                EMAIL US ↗
+              </a>
+              <CopyEmailButton />
+            </div>
           </div>
         </div>
       </div>
@@ -761,6 +791,29 @@ const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
         </ul>
       </div>
     )}
+
+    <div className="solver-card-subtle about-links-card">
+      <div style={{ fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--neon)' }}>
+        PROJECT LINKS &amp; CONTACT
+      </div>
+      <div className="about-links-row">
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="retro-btn retro-btn--secondary retro-btn--sm"
+          style={{ textDecoration: 'none' }}
+        >
+          VIEW SOURCE ON GITHUB ↗
+        </a>
+        <div className="about-contact-group">
+          <a href={CONTACT_MAILTO} className="review-email-address">
+            {CONTACT_EMAIL}
+          </a>
+          <CopyEmailButton />
+        </div>
+      </div>
+    </div>
 
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', paddingTop: '6px' }}>
       <RetroButton variant="secondary" onClick={() => onNavigate('references')}>
