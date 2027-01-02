@@ -65,7 +65,7 @@ All solvers follow the **`Given > Solution Steps > Final Answer`** structure wit
 ## Contact & Support
 
 * **Live App:** [https://operations-daily.vercel.app](https://operations-daily.vercel.app)
-* **GitHub Repository:** [https://github.com/Apxcalyps3/project-operations-daily](https://github.com/Apxcalyps3/project-operations-daily)
+* **GitHub Repository:** [https://github.com/project-operationsresearch/project-operations-daily](https://github.com/project-operationsresearch/project-operations-daily)
 * **Support Email:** [project.operations.daily@gmail.com](mailto:project.operations.daily@gmail.com) (also available as a direct fallback under **Settings → Review** and **Settings → About**)
 
 ---
