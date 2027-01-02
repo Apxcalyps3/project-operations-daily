@@ -366,7 +366,31 @@ export function exportNLPToCSV(results, defaultPrefix = 'nonlinear_programming')
   if (results?.optimalX !== undefined) lines.push(['x*', results.optimalX]);
   if (results?.optimalX1 !== undefined) lines.push(['x1*', results.optimalX1], ['x2*', results.optimalX2]);
   if (results?.lambda !== undefined) lines.push(['λ*', results.lambda]);
+  if (results?.detH !== undefined) lines.push(['det(H)', results.detH]);
+  if (results?.curvature) lines.push(['CURVATURE', results.curvature]);
+  if (results?.classification) lines.push(['CLASSIFICATION', results.classification]);
   lines.push(['f*', results?.optimalZ ?? '']);
+
+  if (Array.isArray(results?.iterations) && results.iterations.length > 0) {
+    lines.push([], ['ITERATIONS']);
+    if (results.method === 'GOLDEN_SECTION') {
+      lines.push(['iter', 'a', 'b', 'x1', 'x2', 'f(x1)', 'f(x2)', 'width', 'decision']);
+      results.iterations.forEach((it) =>
+        lines.push([it.iter, it.a, it.b, it.x1, it.x2, it.f1, it.f2, it.width, it.decision || ''])
+      );
+    } else if (results.method === 'NEWTON_1D') {
+      lines.push(['iter', 'x', 'f(x)', "f'(x)", "f''(x)", 'x_next', '|dx|']);
+      results.iterations.forEach((it) =>
+        lines.push([it.iter, it.x, it.fx, it.dfx, it.d2fx, it.xNext, it.stepDiff])
+      );
+    } else if (results.method === 'STEEPEST_DESCENT') {
+      lines.push(['iter', 'x1', 'x2', 'f(x)', 'g1', 'g2', '||grad||', 'stepSize', 'nextX1', 'nextX2']);
+      results.iterations.forEach((it) =>
+        lines.push([it.iter, it.x1, it.x2, it.fx, it.g1, it.g2, it.gradNorm, it.stepSize, it.nextX1, it.nextX2])
+      );
+    }
+  }
+
   downloadCSV(lines, defaultPrefix);
 }
 

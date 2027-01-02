@@ -14,7 +14,13 @@ import { solveEOQ } from './or2/inventoryEngine.js';
 import { solveDecisionAnalysis } from './or2/decisionAnalysisEngine.js';
 import { solveGameTheory } from './or2/gameTheoryEngine.js';
 import { solveGoalProgramming } from './or2/goalProgrammingEngine.js';
-import { solveParabolic1D, solveParabolic2DKKT, solveLagrangeQuadratic } from './or2/nonlinearProgrammingEngine.js';
+import {
+  solveParabolic1D,
+  solveParabolic2DKKT,
+  solveLagrangeQuadratic,
+  solveUnconstrained2D,
+  solveNewton1D,
+} from './or2/nonlinearProgrammingEngine.js';
 
 export const OR2_CHALLENGE_KEYS = {
   OR2_DP: 'op_challenge_or2_dp_solved',
@@ -284,7 +290,7 @@ export function getDailyOR2DGModel(dateStr) {
 /* ── Track 4: OR2_NL (Nonlinear & Parabolic Programming) ── */
 export function getDailyOR2NLModel(dateStr) {
   const hash = getDateHash(dateStr);
-  const variant = hash % 3;
+  const variant = hash % 5;
   // Secondary deterministic mixers derived from date hash
   const h1 = (hash >>> 3) ^ (hash * 2654435761 >>> 0);
   const h2 = (hash >>> 7) ^ (hash * 1597334677 >>> 0);
@@ -352,6 +358,64 @@ export function getDailyOR2NLModel(dateStr) {
       solverModel,
       correctValue: res.optimalZ,
       explanation: `KKT active-set evaluation finds (${res.optimalX1}, ${res.optimalX2}) with optimal value f* = ${res.optimalZ}.`,
+    };
+  }
+
+  if (variant === 3) {
+    const aVal = -pick(h1, 1, 3);
+    const bVal = -pick(h2, 1, 3);
+    const dVal = pick(h1 + 11, 4, 12);
+    const eVal = pick(h2 + 19, 4, 12);
+    const kVal = pick(hash + 5, 0, 6);
+    const solverModel = {
+      method: 'UNCONSTRAINED_HESSIAN',
+      isMax: true,
+      a: String(aVal),
+      b: String(bVal),
+      c: '0',
+      d: String(dVal),
+      e: String(eVal),
+      k: String(kVal),
+    };
+    const res = solveUnconstrained2D(solverModel);
+    return {
+      type: 'OR2_NL',
+      solverCode: 'NLP',
+      solverRoute: '/solver/or-2/nonlinear-programming',
+      subType: 'UNCONSTRAINED_HESSIAN',
+      title: 'DAILY OPERATIONS RESEARCH — UNCONSTRAINED HESSIAN TEST',
+      prompt: 'FIND THE GLOBAL MAXIMUM VALUE f(x₁*, x₂*) WHERE ∇f = 0',
+      inputLabel: 'f*:',
+      solverModel,
+      correctValue: String(res.optimalZNumeric),
+      explanation: `Solving ∇f = 0 yields (${res.optimalX1}, ${res.optimalX2}) with det(H) = ${res.detH} (${res.classification}) and f* = ${res.optimalZ}.`,
+    };
+  }
+
+  if (variant === 4) {
+    const c2 = -pick(h1, 1, 3);
+    const c1 = pick(h2, 6, 14);
+    const c0 = pick(hash + 17, 1, 8);
+    const solverModel = {
+      method: 'NEWTON_1D',
+      isMax: true,
+      coeffs: ['0', '0', String(c2), String(c1), String(c0)],
+      x0: '1',
+      tolerance: '0.0001',
+      maxIterations: '25',
+    };
+    const res = solveNewton1D(solverModel);
+    return {
+      type: 'OR2_NL',
+      solverCode: 'NLP',
+      solverRoute: '/solver/or-2/nonlinear-programming',
+      subType: 'NEWTON_1D',
+      title: "DAILY OPERATIONS RESEARCH — NEWTON'S 1D OPTIMIZATION",
+      prompt: "APPLY x_{k+1} = x_k − f'(x_k)/f''(x_k) FROM x₀ = 1 TO FIND f(x*)",
+      inputLabel: 'f*:',
+      solverModel,
+      correctValue: String(res.optimalZ),
+      explanation: `Newton's method converges to x* = ${res.optimalX} (${res.classification}) with f(x*) = ${res.optimalZ}.`,
     };
   }
 
@@ -547,6 +611,40 @@ function matchesOR2Challenge(normTrack, candidate, model) {
         ca.every((v, i) => eqNum(v, cm[i])) &&
         eqNum(candidate.lowerBound, m.lowerBound) &&
         eqNum(candidate.upperBound, m.upperBound)
+      );
+    }
+
+    if (m.method === 'NEWTON_1D') {
+      const ca = Array.isArray(candidate.coeffs) ? candidate.coeffs : [];
+      const cm = Array.isArray(m.coeffs) ? m.coeffs : [];
+      return (
+        ca.length === cm.length &&
+        ca.every((v, i) => eqNum(v, cm[i])) &&
+        eqNum(candidate.x0, m.x0)
+      );
+    }
+
+    if (m.method === 'UNCONSTRAINED_HESSIAN') {
+      return (
+        eqNum(candidate.a, m.a) &&
+        eqNum(candidate.b, m.b) &&
+        eqNum(candidate.c, m.c) &&
+        eqNum(candidate.d, m.d) &&
+        eqNum(candidate.e, m.e) &&
+        eqNum(candidate.k, m.k)
+      );
+    }
+
+    if (m.method === 'STEEPEST_DESCENT') {
+      return (
+        eqNum(candidate.a, m.a) &&
+        eqNum(candidate.b, m.b) &&
+        eqNum(candidate.c, m.c) &&
+        eqNum(candidate.d, m.d) &&
+        eqNum(candidate.e, m.e) &&
+        eqNum(candidate.k, m.k) &&
+        eqNum(candidate.x1Init, m.x1Init) &&
+        eqNum(candidate.x2Init, m.x2Init)
       );
     }
 

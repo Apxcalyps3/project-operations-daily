@@ -164,6 +164,46 @@ export const FORMULA_BANK = [
     note: 'Complementary slackness ties binding constraint multipliers to stationary gradient optimality.',
     solverRoute: '/solver/or-2/nonlinear-programming',
   },
+  {
+    id: 'nlp-golden-section',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Golden Section Search Ratio & Points',
+    formula: 'φ = \\frac{\\sqrt{5} − 1}{2} ≈ 0.618  ;  x_1 = b − φ(b − a),  x_2 = a + φ(b − a)',
+    note: 'Derivative-free 1D line search shrinking unimodal brackets by factor φ each iteration.',
+    solverRoute: '/solver/or-2/nonlinear-programming',
+  },
+  {
+    id: 'nlp-newton-1d',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: "Newton's Method (1D Optimization)",
+    formula: 'x_{k+1} = x_k − \\frac{f\'(x_k)}{f\'\'(x_k)}',
+    note: 'Quadratic-convergence 1D optimization step finding stationary points where f\'(x*) = 0.',
+    solverRoute: '/solver/or-2/nonlinear-programming',
+  },
+  {
+    id: 'nlp-hessian-test',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: '2D Hessian Determinant Test',
+    formula: 'det(H) = f_{xx} f_{yy} − (f_{xy})^{2}  ;  D_1 = f_{xx}',
+    note: 'D₂ > 0 & D₁ > 0 ⇒ min; D₂ > 0 & D₁ < 0 ⇒ max; D₂ < 0 ⇒ saddle point.',
+    solverRoute: '/solver/or-2/nonlinear-programming',
+  },
+  {
+    id: 'nlp-steepest-ascent',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Steepest Ascent / Descent Step',
+    formula: 'x^{(k+1)} = x^{(k)} ± t_k^{*} ∇f(x^{(k)})  ;  t_k^{*} = −\\frac{g_k · d_k}{d_k^{T} H d_k}',
+    note: 'Uses +∇f for maximization (ascent) and −∇f for minimization (descent) with exact quadratic step t*.',
+    solverRoute: '/solver/or-2/nonlinear-programming',
+  },
+  {
+    id: 'nlp-bordered-hessian',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Bordered Hessian (Lagrange 2nd-Order Test)',
+    formula: '|H̄| = 2pqc − 2bp^{2} − 2aq^{2}',
+    note: 'For 2D quadratic f with px₁ + qx₂ = r: |H̄| > 0 ⇒ constrained max; |H̄| < 0 ⇒ constrained min.',
+    solverRoute: '/solver/or-2/nonlinear-programming',
+  },
 
   // ── Networks & Project Management (OPRE) ──
   {

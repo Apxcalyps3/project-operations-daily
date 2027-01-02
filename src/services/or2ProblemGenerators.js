@@ -306,6 +306,50 @@ export function generateRandomNLPProblem(method = 'PARABOLIC_2D_KKT') {
       tolerance: '0.01',
     };
   }
+  if (m === 'NEWTON_1D') {
+    const c2 = -randInt(1, 3);
+    const c1 = randInt(4, 14);
+    const c0 = randInt(0, 8);
+    const vertex = -c1 / (2 * c2);
+    return {
+      method: 'NEWTON_1D',
+      isMax: true,
+      coeffs: ['0', String(randInt(0, 1) === 0 ? 0 : -1), String(c2), String(c1), String(c0)],
+      x0: String(Math.max(0, Math.round(vertex - 1))),
+      tolerance: '0.0001',
+      maxIterations: '25',
+    };
+  }
+  if (m === 'UNCONSTRAINED_HESSIAN') {
+    const pickMax = randInt(0, 1) === 0;
+    return {
+      method: 'UNCONSTRAINED_HESSIAN',
+      isMax: pickMax,
+      a: String(pickMax ? -randInt(1, 3) : randInt(1, 3)),
+      b: String(pickMax ? -randInt(1, 3) : randInt(1, 3)),
+      c: String(randInt(-1, 1)),
+      d: String(pickMax ? randInt(4, 12) : -randInt(4, 12)),
+      e: String(pickMax ? randInt(4, 12) : -randInt(4, 12)),
+      k: String(randInt(0, 6)),
+    };
+  }
+  if (m === 'STEEPEST_DESCENT') {
+    const pickMax = randInt(0, 1) === 0;
+    return {
+      method: 'STEEPEST_DESCENT',
+      isMax: pickMax,
+      a: String(pickMax ? -randInt(1, 3) : randInt(1, 3)),
+      b: String(pickMax ? -randInt(2, 4) : randInt(2, 4)),
+      c: '0',
+      d: String(pickMax ? randInt(4, 12) : -randInt(4, 12)),
+      e: String(pickMax ? randInt(4, 12) : -randInt(4, 12)),
+      k: String(randInt(0, 5)),
+      x1Init: '0',
+      x2Init: '0',
+      tolerance: '0.001',
+      maxIterations: '20',
+    };
+  }
   return {
     method: 'PARABOLIC_2D_KKT',
     isMax: true,

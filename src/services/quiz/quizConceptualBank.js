@@ -523,6 +523,26 @@ export const IDENTIFICATION_BANK = [
       'Each multiplier λᵢ measures the marginal change in f* per unit relaxation of constraint i.',
     ],
   },
+  {
+    topicId: 'NLP',
+    prompt: 'Which derivative-free 1D line search algorithm reduces a unimodal interval by the ratio φ = (√5 − 1)/2 ≈ 0.61803 per iteration?',
+    acceptedAnswers: ['golden section', 'golden section search', 'golden-section search'],
+    displayAnswer: 'Golden Section Search',
+    solutionSteps: [
+      'Golden Section Search places two interior probes x₁ = b − φ(b − a) and x₂ = a + φ(b − a).',
+      'Because of the golden ratio property φ² = 1 − φ, one probe is reused in the next iteration.',
+    ],
+  },
+  {
+    topicId: 'NLP',
+    prompt: "In 1D Nonlinear Programming, what iterative update formula does Newton's Method for optimization apply to locate a stationary point f'(x*) = 0?",
+    acceptedAnswers: ["x_k - f'(x_k)/f''(x_k)", "x_{k+1} = x_k - f'(x_k)/f''(x_k)", "newton's method", 'newtons method'],
+    displayAnswer: "xₖ₊₁ = xₖ − f'(xₖ) / f''(xₖ)",
+    solutionSteps: [
+      "Optimization applies Newton's step to the first derivative f'(x) = 0 rather than f(x) = 0.",
+      "Convergence is quadratic near a non-degenerate optimum where f''(x*) ≠ 0.",
+    ],
+  },
 
   // ── OR II — AHP (3) ──
   {
@@ -1334,6 +1354,22 @@ export const CONCEPTUAL_TF_BANK = [
     ],
   },
   {
+    topicId: 'NLP',
+    statement: 'In 2D unconstrained optimization, a stationary point (∇f = 0) with Hessian determinant det(H) < 0 is classified as a saddle point.',
+    correctBoolean: true,
+    solutionSteps: [
+      'det(H) < 0 means the Hessian is indefinite (eigenvalues of opposite sign), so f increases in one direction and decreases in another.',
+    ],
+  },
+  {
+    topicId: 'NLP',
+    statement: 'In Steepest Ascent with exact 1D line search, consecutive search directions are orthogonal to each other.',
+    correctBoolean: true,
+    solutionSteps: [
+      'Exact line search stops where the directional derivative vanishes: ∇f(xₖ₊₁) · dₖ = 0.',
+    ],
+  },
+  {
     topicId: 'AHP',
     statement: 'In AHP, a Consistency Ratio (CR) of 0.25 indicates acceptably consistent pairwise comparisons.',
     correctBoolean: false,
@@ -2020,6 +2056,32 @@ export const CONCEPTUAL_MCQ_BANK = [
     ],
     solutionSteps: [
       'Concavity prevents deceptive local peaks elsewhere in the convex feasible domain.',
+    ],
+  },
+  {
+    topicId: 'NLP',
+    prompt: 'At a stationary point ∇f(x₁, x₂) = 0, if det(H) > 0 and H₁₁ = ∂²f/∂x₁² > 0, how is the point classified?',
+    correctText: 'Local minimum (Hessian is positive definite)',
+    distractors: [
+      'Local maximum (Hessian is negative definite)',
+      'Saddle point (Hessian is indefinite)',
+      'Infeasible KKT boundary point',
+    ],
+    solutionSteps: [
+      'Positive leading principal minors (D₁ > 0, D₂ > 0) establish strict convexity locally.',
+    ],
+  },
+  {
+    topicId: 'NLP',
+    prompt: 'In Golden Section Search, why is the ratio φ = (√5 − 1)/2 ≈ 0.61803 used instead of 0.5?',
+    correctText: 'It allows one interior function evaluation to be reused on the next iteration',
+    distractors: [
+      'It guarantees quadratic convergence like Newton’s method',
+      'It removes the need for the objective to be unimodal',
+      'It computes the exact Hessian inverse automatically',
+    ],
+    solutionSteps: [
+      'Because φ² = 1 − φ, the surviving interior point sits at the exact golden ratio position in the new bracket.',
     ],
   },
 
