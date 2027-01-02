@@ -114,25 +114,37 @@ const QaPreviewPage = () => {
         style={{
           width: '100%',
           overflowX: 'auto',
-          display: 'flex',
-          justifyContent: 'center',
           paddingBottom: '12px',
+          boxSizing: 'border-box',
         }}
       >
-        <iframe
-          key={iframeSrc}
-          src={iframeSrc}
-          title={`Operations Daily QA Preview — ${vp.label} — ${routeHash}`}
+        <div
           style={{
-            width: `${vp.width}px`,
-            height: `${vp.height}px`,
-            border: '2px solid var(--neon)',
-            borderRadius: '8px',
-            background: 'var(--bg-main, #000)',
-            flexShrink: 0,
-            boxShadow: '0 8px 28px rgba(0,0,0,0.45)',
+            minWidth: '100%',
+            width: 'max-content',
+            display: 'flex',
+            justifyContent: 'center',
+            padding: '0 4px',
+            boxSizing: 'border-box',
           }}
-        />
+        >
+          <iframe
+            key={iframeSrc}
+            src={iframeSrc}
+            title={`Operations Daily QA Preview — ${vp.label} — ${routeHash}`}
+            style={{
+              width: `${vp.width}px`,
+              height: `${vp.height}px`,
+              maxWidth: 'none',
+              border: '2px solid var(--neon)',
+              borderRadius: '8px',
+              background: 'var(--bg-primary)',
+              flexShrink: 0,
+              boxSizing: 'border-box',
+              boxShadow: '0 8px 28px rgba(0,0,0,0.35)',
+            }}
+          />
+        </div>
       </div>
     </div>
   );

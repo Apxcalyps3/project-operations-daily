@@ -1394,7 +1394,7 @@ const MatrixPrioritizationVisual = () => {
                     </button>
                   )}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '140px', overflowY: 'auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {rows.map((r, idx) => (
                     <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <input
@@ -1447,7 +1447,7 @@ const MatrixPrioritizationVisual = () => {
                     </button>
                   )}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '120px', overflowY: 'auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {cols.map((c) => (
                     <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <input
@@ -1487,7 +1487,7 @@ const MatrixPrioritizationVisual = () => {
                       </button>
                     )}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '110px', overflowY: 'auto' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {rightCols.map((c) => (
                       <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <input
@@ -1533,7 +1533,7 @@ const MatrixPrioritizationVisual = () => {
                     </button>
                   )}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '140px', overflowY: 'auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {criteria.map((cr) => (
                     <div key={cr.id} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <input
@@ -1685,7 +1685,7 @@ const MatrixPrioritizationVisual = () => {
                     </button>
                   )}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '210px', overflowY: 'auto', paddingRight: '2px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingRight: '2px' }}>
                   {options.map((op) => (
                     <div
                       key={op.id}

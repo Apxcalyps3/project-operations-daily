@@ -264,12 +264,12 @@ const SolverHistoryList = () => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <input
               type="text"
-              placeholder="SEARCH BY DATE, SOLVER, OR METHOD..."
+              placeholder="SEARCH DATE, SOLVER, METHOD..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="retro-input"
               style={{
-                flex: '1 1 240px',
+                flex: '1 1 280px',
                 fontSize: '0.85rem',
                 padding: '6px 10px',
                 backgroundColor: 'var(--input-bg)',

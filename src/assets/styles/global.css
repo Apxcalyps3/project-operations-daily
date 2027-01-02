@@ -3741,31 +3741,37 @@ select.calendar-select:focus,
   }
 
   .top-return-arrow-btn {
-    position: absolute;
-    padding: 6px 8px;
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    z-index: 130;
+    padding: 5px 7px;
     border-radius: 10px;
   }
 
   .top-right-actions {
-    position: absolute;
-    top: max(12px, env(safe-area-inset-top));
-    right: max(10px, env(safe-area-inset-right));
-    gap: 6px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    gap: 5px;
   }
 
   .top-settings-btn,
   .top-notif-btn,
-  .top-help-btn {
-    padding: 6px 8px;
+  .top-help-btn,
+  .top-achievements-btn {
+    padding: 5px 7px;
     border-radius: 10px;
   }
 
   .return-arrow-svg,
   .top-settings-svg,
   .top-notif-svg,
-  .top-help-svg {
-    width: 22px;
-    height: 22px;
+  .top-help-svg,
+  .top-achievements-svg {
+    width: 20px;
+    height: 20px;
   }
 
   .retro-window-header {
@@ -5507,34 +5513,37 @@ select.calendar-select:focus,
   color: #78350f;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .top-right-actions {
-    flex-direction: column-reverse;
-    align-items: flex-end;
-    gap: 5px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
   }
 
   .top-settings-btn,
   .top-notif-btn,
-  .top-help-btn {
+  .top-help-btn,
+  .top-achievements-btn {
     padding: 5px 6px;
     border-radius: 9px;
   }
 
   .top-settings-svg,
   .top-notif-svg,
-  .top-help-svg {
+  .top-help-svg,
+  .top-achievements-svg {
     width: 18px;
     height: 18px;
   }
 
   .notif-popover {
     position: fixed;
-    top: 122px;
+    top: 58px;
     right: 10px;
     left: 10px;
     width: auto;
-    max-height: calc(100vh - 138px);
+    max-height: calc(100vh - 76px);
   }
 }
 
@@ -7654,7 +7663,7 @@ input::placeholder {
   padding: 4px 6px;
   border-radius: 14px;
   backdrop-filter: blur(8px);
-  background: color-mix(in srgb, var(--bg-main, #000) 76%, transparent);
+  background: var(--surface-floating);
 }
 
 /* #44: keep achievement unlock toast clear of right-side SUBMIT buttons */
@@ -7724,6 +7733,12 @@ input::placeholder {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--surface-floating);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .flashcard-stats {
@@ -8096,8 +8111,8 @@ input::placeholder {
 /* Floating utility bar backdrop & page clearance for scrolled controls */
 .top-right-actions {
   backdrop-filter: blur(10px);
-  background: color-mix(in srgb, var(--bg-main, #000) 88%, transparent);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  background: var(--surface-floating);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
 }
 .quiz-shell,
 .achievements-page {
@@ -8113,20 +8128,93 @@ input::placeholder {
 /* ── feat/resolve-open-issues: Phase 1 (#55) Responsive & UI Fixes ─────── */
 
 /* Full-width fixed frosted utility bar prevents tablet header collision & scroll overlap */
+.top-return-arrow-btn {
+  top: max(8px, env(safe-area-inset-top)) !important;
+  left: max(clamp(10px, 2vw, 24px), env(safe-area-inset-left)) !important;
+  z-index: 130 !important;
+}
 .top-right-actions {
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
+  z-index: 120 !important;
+  min-height: 52px;
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: flex-end;
-  padding: max(8px, env(safe-area-inset-top)) max(clamp(12px, 2vw, 24px), env(safe-area-inset-right)) 8px max(clamp(12px, 2vw, 24px), env(safe-area-inset-left)) !important;
+  padding: max(8px, env(safe-area-inset-top)) max(clamp(10px, 2vw, 24px), env(safe-area-inset-right)) 8px 60px !important;
   border-radius: 0 !important;
   border-bottom: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--bg-main, #000) 92%, transparent) !important;
+  background: var(--surface-floating) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+[data-theme='light'] .top-right-actions {
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 2px 10px rgba(6, 78, 59, 0.1);
+}
 .page-shell {
-  padding-top: 62px !important;
+  padding-top: max(68px, calc(60px + env(safe-area-inset-top))) !important;
+}
+.app-header--compact {
+  padding-top: 8px !important;
+  padding-bottom: 6px !important;
+}
+
+/* Compact mobile top bar — never stacks 5 rows vertically (#58.2, #59.2) */
+@media (max-width: 640px) {
+  .top-return-arrow-btn {
+    top: max(7px, env(safe-area-inset-top)) !important;
+    left: max(8px, env(safe-area-inset-left)) !important;
+    padding: 5px 7px !important;
+  }
+  .top-right-actions {
+    min-height: 46px;
+    gap: 5px !important;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 6px 52px !important;
+    justify-content: flex-end;
+  }
+  .top-right-actions .top-settings-btn,
+  .top-right-actions .top-notif-btn,
+  .top-right-actions .top-help-btn,
+  .top-right-actions .top-achievements-btn {
+    padding: 5px 6px !important;
+    border-radius: 9px !important;
+  }
+  .top-right-actions svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .page-shell {
+    padding-top: max(60px, calc(54px + env(safe-area-inset-top))) !important;
+  }
+  .app-header--compact {
+    padding-top: 6px !important;
+    margin-bottom: 4px !important;
+  }
+}
+
+@media (max-width: 340px) {
+  .top-right-actions {
+    flex-wrap: wrap !important;
+    row-gap: 4px;
+    justify-content: flex-end;
+  }
+  .page-shell {
+    padding-top: max(88px, calc(82px + env(safe-area-inset-top))) !important;
+  }
+}
+
+/* Visuals hub ITEMS/ROW=1 hover clearance (#58.6) */
+.visual-hub-grid {
+  padding-top: 10px;
+}
+[data-hub-cols='1'] .visual-hub-grid {
+  margin-top: 10px;
+}
+[data-hub-cols='1'] .visual-hub-grid .window-card:hover {
+  transform: translateY(-2px);
 }
 
 /* Formula Cheat Sheet responsive header title (#55.1) */
@@ -8154,11 +8242,11 @@ input::placeholder {
   color: #68a67f !important;
 }
 
-/* Tighten vertical gap above Flashcards tabs on mobile/tablet (#55.5) */
-@media (max-width: 900px) {
+/* Tighten vertical gap above Flashcards tabs on tablet while keeping logo below top bar */
+@media (max-width: 900px) and (min-width: 641px) {
   .app-header--compact {
-    padding-top: 0 !important;
-    margin-bottom: 0 !important;
+    padding-top: 8px !important;
+    margin-bottom: 4px !important;
   }
   .flashcard-shell {
     gap: 8px;

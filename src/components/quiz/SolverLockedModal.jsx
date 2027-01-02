@@ -5,9 +5,9 @@ import { RetroButton } from '../common/ui';
 /**
  * SolverLockedModal
  * Pop-up shown whenever a user attempts to open a Solver or Visual while an ongoing quiz is active.
- * - mode: 'solver' | 'visual'
+ * - mode: 'solver' | 'visual' | 'flashcards'
  * - Click mode (from hub): dismissible via Close, Escape, or backdrop click.
- * - Blocking mode (direct URL guard): routes secondary button back to /solver or /visuals.
+ * - Blocking mode (direct URL guard): routes secondary button back to /solver, /visuals, or /.
  */
 const SolverLockedModal = ({
   open,
@@ -32,13 +32,24 @@ const SolverLockedModal = ({
   if (!open) return null;
 
   const isVisual = mode === 'visual';
+  const isFlashcards = mode === 'flashcards';
   const resolvedTitle = itemTitle || solverTitle;
-  const headerTitle = isVisual ? 'VISUAL LOCKED' : 'SOLVER LOCKED';
-  const hubRoute = isVisual ? '/visuals' : '/solver';
-  const hubLabel = isVisual ? 'BACK TO VISUALS HUB' : 'BACK TO SOLVER HUB';
-  const copyText = isVisual
-    ? 'Visuals are chained and locked while you have an active ongoing quiz to protect quiz integrity. Complete or abandon your quiz to unlock all visuals.'
-    : 'Solvers are chained and locked while you have an active ongoing quiz to protect quiz integrity. Complete or abandon your quiz to unlock all solvers.';
+  const headerTitle = isFlashcards
+    ? 'FLASHCARDS LOCKED'
+    : isVisual
+      ? 'VISUAL LOCKED'
+      : 'SOLVER LOCKED';
+  const hubRoute = isFlashcards ? '/' : isVisual ? '/visuals' : '/solver';
+  const hubLabel = isFlashcards
+    ? 'BACK TO HOME'
+    : isVisual
+      ? 'BACK TO VISUALS HUB'
+      : 'BACK TO SOLVER HUB';
+  const copyText = isFlashcards
+    ? 'Flashcards are chained and locked while you have an active ongoing quiz to protect quiz integrity. Complete or abandon your quiz to unlock Flashcards.'
+    : isVisual
+      ? 'Visuals are chained and locked while you have an active ongoing quiz to protect quiz integrity. Complete or abandon your quiz to unlock all visuals.'
+      : 'Solvers are chained and locked while you have an active ongoing quiz to protect quiz integrity. Complete or abandon your quiz to unlock all solvers.';
 
   const totalItems = Array.isArray(ongoingQuiz?.items) ? ongoingQuiz.items.length : 0;
   const answeredCount = ongoingQuiz?.userAnswers
@@ -96,9 +107,11 @@ const SolverLockedModal = ({
           <div className="solver-locked-heading">
             {resolvedTitle
               ? `"${resolvedTitle}" IS CURRENTLY LOCKED`
-              : isVisual
-                ? 'ALL VISUALS ARE CURRENTLY LOCKED'
-                : 'ALL SOLVERS ARE CURRENTLY LOCKED'}
+              : isFlashcards
+                ? 'FLASHCARDS ARE CURRENTLY LOCKED'
+                : isVisual
+                  ? 'ALL VISUALS ARE CURRENTLY LOCKED'
+                  : 'ALL SOLVERS ARE CURRENTLY LOCKED'}
           </div>
 
           <p className="solver-locked-copy">{copyText}</p>

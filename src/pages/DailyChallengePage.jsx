@@ -617,8 +617,14 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
               flexWrap: 'wrap',
               justifyContent: 'center',
               alignItems: 'center',
-              gap: '20px',
-              marginBottom: '20px',
+              gap: '16px',
+              marginBottom: '18px',
+              padding: '10px 18px',
+              borderRadius: '10px',
+              background: 'var(--surface-floating)',
+              border: '1px solid var(--border-subtle)',
+              backdropFilter: 'blur(6px)',
+              WebkitBackdropFilter: 'blur(6px)',
               textAlign: 'center',
             }}
           >
@@ -700,7 +706,7 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
             )}
           </div>
 
-          <div className="retro-window">
+          <div className="retro-window" style={{ height: 'auto', minHeight: 'auto' }}>
             <div className="retro-window-header">
               <div className="window-title"><MathText text={activeModel?.title} /></div>
             </div>
@@ -711,10 +717,10 @@ const DailyChallengePage = ({ initialTab = 'hub' }) => {
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
                 gap: 'clamp(20px, 3vw, 48px)',
-                padding: 'clamp(16px, 3vw, 40px)',
-                alignItems: 'center',
-                alignContent: 'center',
-                minHeight: '100%',
+                padding: 'clamp(16px, 3vw, 32px)',
+                alignItems: 'start',
+                alignContent: 'start',
+                minHeight: 'auto',
               }}
             >
               {/* Left Column: Problem Display */}

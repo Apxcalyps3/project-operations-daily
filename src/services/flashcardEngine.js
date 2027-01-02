@@ -251,6 +251,12 @@ export function filterCardsByCourse(cards, course = 'ALL') {
   return cards.filter((c) => c.course === norm);
 }
 
+export function filterCardsByKind(cards, kind = 'ALL') {
+  const norm = String(kind || 'ALL').toUpperCase();
+  if (!norm || norm === 'ALL') return cards;
+  return cards.filter((c) => c.kind === norm);
+}
+
 export function filterCardsBySubtopic(cards, subtopic = 'ALL') {
   const norm = String(subtopic || 'ALL');
   if (!norm || norm === 'ALL') return cards;

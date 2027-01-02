@@ -17,7 +17,7 @@ const MODES = [
   ['BREAKEVEN', 'BREAK-EVEN (CVP) & REPLACEMENT (EUAC)'],
 ];
 
-const fieldBoxStyle = { fontWeight: 700, fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '6px' };
+const fieldBoxStyle = { fontWeight: 700, fontSize: '0.8rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '6px', height: '100%' };
 const gridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '12px' };
 
 const parseNumbers = (text) =>
