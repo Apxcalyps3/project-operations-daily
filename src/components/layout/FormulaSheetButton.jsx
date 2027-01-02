@@ -176,8 +176,22 @@ const FormulaSheetButton = () => {
                 className="retro-window-header"
                 style={{ justifyContent: 'space-between', gap: '12px' }}
               >
-                <div className="window-title">FORMULA CHEAT SHEET — POD.VER.7.0.0</div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }} className="formula-sheet-no-print">
+                <div
+                  className="window-title"
+                  style={{
+                    flex: '1 1 auto',
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  FORMULA CHEAT SHEET — POD.VER.7.0.0
+                </div>
+                <div
+                  style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}
+                  className="formula-sheet-no-print"
+                >
                   <button
                     type="button"
                     className="pill-btn"

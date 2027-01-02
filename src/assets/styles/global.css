@@ -8062,3 +8062,49 @@ input::placeholder {
     border-color: #333;
   }
 }
+
+/* ── fix/qa-polish-2: Live Audit Polish ────────────────────────────────── */
+
+/* Home FLASHCARDS icon matches visual scale & muted sage/emerald color of other 5 cards */
+.home-flashcards-svg {
+  width: 88%;
+  height: 88%;
+  max-width: 233px;
+  max-height: 170px;
+  color: #66a67e;
+  display: block;
+}
+[data-theme='light'] .home-flashcards-svg {
+  color: var(--neon);
+}
+
+/* Solver hub 5-column & card header clearance so titles don't clip behind ☆ pin */
+.visual-hub-grid .scripted-window-header {
+  padding-right: 30px;
+}
+[data-hub-cols='5'] .scripted-window-header {
+  padding-right: 32px;
+}
+.visual-hub-grid .scripted-window-title,
+[data-hub-cols='5'] .scripted-window-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Floating utility bar backdrop & page clearance for scrolled controls */
+.top-right-actions {
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg-main, #000) 88%, transparent);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+.quiz-shell,
+.achievements-page {
+  padding-top: 8px;
+  scroll-margin-top: 76px;
+}
+
+/* Symmetric centering of Flashcards deck under top header logo */
+.flashcard-shell {
+  margin: 0 auto;
+}
