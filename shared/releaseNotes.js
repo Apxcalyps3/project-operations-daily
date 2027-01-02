@@ -1,21 +1,17 @@
-export const APP_RELEASE_VERSION = '7.0.0';
+export const APP_RELEASE_VERSION = '8.0.0';
 
 export const CURRENT_RELEASE = {
   version: APP_RELEASE_VERSION,
   sendEmail: false,
-  title: 'Statistical Analysis (STAT), Quizzer Fixes & Open-Source References',
+  title: 'Nonlinear Programming Expansion, Probability & Combinatorics, and Linear Interpolation',
   summary:
-    'Project Operations Daily v7.0.0 introduces the unified Statistical Analysis (STAT) solver under OPRE (6 modes including Distribution Fitting Tests), fixes Built-In Quizzer topic integrity, multi-model Queueing Theory pools, and timer visibility controls, improves mobile 4–5 column hub layouts, and expands References with free/open-source alternatives.',
+    'Project Operations Daily v8.0.0 expands OPRE Nonlinear Programming into 3 pure-OR modes (7 solvers), adds IE/OR-grounded Combinatorics & Bayes’ Theorem inside Statistical Analysis (STAT), introduces a compact Linear Interpolation helper inside the Σ Lookup Tables modal, and syncs all CIE study banks (141 formulas, 240 flashcards, 271 conceptual quiz items).',
   highlights: [
-    'Statistical Analysis (STAT · OPRE): 6-mode engine covering Descriptive Stats & CIs, Probability Distributions (Normal, t, χ², Exponential, Uniform, Binomial, Poisson, Geometric, Hypergeometric), Hypothesis Testing, Correlation & Regression (Simple & Multiple OLS), Nonparametric Tests (Sign, Wilcoxon, Mann–Whitney, Kruskal–Wallis), and Distribution Fitting Tests (χ² GoF, K–S, Anderson–Darling, Auto Best-Fit).',
-    'Built-In Quizzer Fixes (#19, #22, #23, #24): strict topic-header invariant enforcement across all 31 topics, multi-model Queueing Theory generation (M/M/1, M/M/s, M/M/1/K, M/M/s/K, M/D/1, M/G/1, M/Ek/1, G/G/c), expanded STAT conceptual & computational pools, and full stopwatch/countdown visibility controls with live mid-quiz Show/Hide toggle.',
-    'Mobile Hub Layout Fix (#21): responsive 4- and 5-column mobile grid cards with hidden window dots, legible 2-line wrapped titles, and balanced icon scaling.',
-    'References Expansion (#20): added free & open-source alternatives (JASP, jamovi, R & RStudio, OpenSolver, Google OR-Tools, PuLP/SciPy, JaamSim, GNU Octave) plus open statistics textbooks.',
-    'Ergonomics & Motion Study (ERGO) + BOSH / ISO: 5 new Solvers (Physical, Cognitive, Motion Study, Time Study, Environmental/BOSH), 5 seeded Daily Challenges, 5 interactive Visuals, 19 Formula Spotlight equations, and 10 authoritative references.',
-    'Achievement System: 32 badges across 7 categories & 4 rarity tiers with XP tracking, retroactive history backfill, instant unlock toasts, NotificationBell alerts, and Supabase cloud sync.',
-    'Send & Share System: Share any Solver, Visual, or Quiz via short link + QR code (with offline fallback) or send directly to another operator’s Shared Inbox with full anti-cheat lockout enforcement.',
-    'Local Backup & Restore: Export, preview, merge, replace, or clear all local device data as a checksum-verified portable .json snapshot (strictly excluding auth tokens).',
-    'Enhanced Anti-Cheat: Active quizzes now lock both Solvers and Visuals with chained overlays & route guards, and Visuals enforce active Daily Challenge input lockout.',
+    'Nonlinear Programming (NLP · OPRE) — 3 Modes / 7 Solvers: 1D Line Search (Golden Section Search with decision traces, Newton’s Method for 1D optimization, 1D Parabolic Vertex), Multivariable Unconstrained (Stationary Points & Hessian Determinant Test, Steepest Ascent/Descent with exact quadratic line search), and Constrained Optimization (KKT Conditions with complementary slackness, Lagrange Multipliers with Bordered Hessian), plus share links & CSV iteration exports.',
+    'Probability, Combinatorics & Distributions (STAT · OPRE): Added Combinatorics & Counting (Permutations nPr, Combinations nCr, Fundamental Counting Principle with BigInt factorial steps) and Probability & Bayes’ Theorem (Conditional Probability independence check & Bayes’ Posterior Updating Table for supplier defects, machine diagnostics, and decision analysis), alongside 5 core distributions (Binomial, Poisson, Hypergeometric, Normal, Exponential) with interval probabilities.',
+    'Lookup Tables Linear Interpolation Helper: Added a compact collapsible LINEAR INTERPOLATION calculator inside the Σ modal’s Lookup Tables tab (for t, χ², F, and TVM rows) with live step substitution and extrapolation alerts.',
+    'Expanded CIE Study Banks & Verification: 32 Solvers, 21 Daily Challenge Tracks (5 NLP variants), 25 Visuals, 141 Formulas (Σ), 240 Flashcards (141 formulas + 99 concepts; 91 OPRE, 102 OPMA, 47 ERGO), and 31 Quizzer Topics (271 conceptual items + expanded NLP & STAT computational pools), verified by verify_v8.mjs.',
+    'PWA Cache Upgrade: Service Worker cache bumped to pod-pwa-v8.0.0 so legacy v7.0.0 caches purge automatically on activation.',
   ],
   actionLabel: 'VIEW ACHIEVEMENTS →',
   actionRoute: '/achievements',

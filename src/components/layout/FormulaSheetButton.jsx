@@ -6,6 +6,7 @@ import { DownloadIcon, FormulaIcon } from '../common/PodIcons';
 import { FORMULA_BANK } from '../../services/formulaBank';
 import { getFormulaSubtopic, normalizeFormulaCourse } from '../../services/flashcardEngine';
 import { ACTIVE_QUIZ_EVENT, getActiveOngoingQuiz } from '../../services/quiz/quizSessionStore';
+import { APP_RELEASE_VERSION } from '../../../shared/releaseNotes';
 import {
   Z_CRITICAL_TABLE,
   Z_CUMULATIVE_TABLE,
@@ -145,7 +146,7 @@ const buildLookupTablesHtmlDocument = (title, tableEntries) => {
 </head>
 <body>
   <h1>OPERATIONS DAILY — ${renderSafeTopic(title)}</h1>
-  <div class="meta">POD.VER.7.0.0 · Exported ${new Date().toISOString().slice(0, 10)}</div>
+  <div class="meta">POD.VER.${APP_RELEASE_VERSION} · Exported ${new Date().toISOString().slice(0, 10)}</div>
   ${sectionsHtml}
 </body>
 </html>`;
@@ -331,7 +332,7 @@ const FormulaSheetButton = () => {
 </head>
 <body>
   <h1>OPERATIONS DAILY — FORMULA CHEAT SHEET (${renderSafeTopic(course)})</h1>
-  <div class="meta">POD.VER.7.0.0 · ${filtered.length} formulas · Exported ${new Date().toISOString().slice(0, 10)}</div>
+  <div class="meta">POD.VER.${APP_RELEASE_VERSION} · ${filtered.length} formulas · Exported ${new Date().toISOString().slice(0, 10)}</div>
   ${sectionsHtml || '<p>No matching formulas.</p>'}
 </body>
 </html>`;
@@ -488,7 +489,7 @@ const FormulaSheetButton = () => {
                   }}
                 >
                   <span className="formula-sheet-title-full">
-                    {allowTablesOnly ? 'EXAM LOOKUP TABLES (FORMULAS LOCKED)' : 'FORMULA CHEAT SHEET — POD.VER.7.0.0'}
+                    {allowTablesOnly ? 'EXAM LOOKUP TABLES (FORMULAS LOCKED)' : `FORMULA CHEAT SHEET — POD.VER.${APP_RELEASE_VERSION}`}
                   </span>
                   <span className="formula-sheet-title-short">
                     {allowTablesOnly ? 'LOOKUP TABLES' : 'FORMULA SHEET'}

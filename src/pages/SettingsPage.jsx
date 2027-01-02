@@ -18,7 +18,9 @@ import { APP_RELEASE_VERSION, CURRENT_RELEASE } from '../../shared/releaseNotes'
 import { ORDERED_SOLVER_TYPES } from '../services/solverRoutes';
 import { VALID_VISUAL_MODULES } from '../services/visual/visualModulesRegistry';
 import { ALL_CHALLENGE_TRACKS } from '../services/streakService';
-import { QUIZ_COURSES } from '../services/quiz/quizTopicsRegistry';
+import { QUIZ_COURSES, QUIZ_TOPICS } from '../services/quiz/quizTopicsRegistry';
+import { FORMULA_BANK } from '../services/formulaBank';
+import { CIE_CONCEPT_CARDS } from '../services/cieTerminologyBank';
 
 import iconAccount from '../assets/icons/icon-account.svg';
 import iconTheme from '../assets/icons/icon-theme.svg';
@@ -880,7 +882,9 @@ const AboutPanel = ({ onNavigate, onRouteNavigate }) => {
       <RetroMetricCard label={`${ORDERED_SOLVER_TYPES.length} SOLVERS`} value={String(ORDERED_SOLVER_TYPES.length)} subtext="Step-by-step engines" onClick={() => onRouteNavigate('/solver')} />
       <RetroMetricCard label={`${VALID_VISUAL_MODULES.size} VISUALS`} value={String(VALID_VISUAL_MODULES.size)} subtext="Interactive SVG studio" onClick={() => onRouteNavigate('/visuals')} />
       <RetroMetricCard label={`${ALL_CHALLENGE_TRACKS.length} CHALLENGES`} value={String(ALL_CHALLENGE_TRACKS.length)} subtext="Seeded daily tracks" onClick={() => onRouteNavigate('/challenge')} />
-      <RetroMetricCard label="BUILT-IN QUIZZER" value="1–200" subtext="Up to 12h timer & export" onClick={() => onRouteNavigate('/quizzer')} />
+      <RetroMetricCard label={`${FORMULA_BANK.length} FORMULAS`} value={String(FORMULA_BANK.length)} subtext="Σ sheet + Lookup Tables" />
+      <RetroMetricCard label={`${FORMULA_BANK.length + CIE_CONCEPT_CARDS.length} FLASHCARDS`} value={String(FORMULA_BANK.length + CIE_CONCEPT_CARDS.length)} subtext={`${FORMULA_BANK.length} formulas + ${CIE_CONCEPT_CARDS.length} concepts`} onClick={() => onRouteNavigate('/flashcards')} />
+      <RetroMetricCard label={`${QUIZ_TOPICS.length} QUIZ TOPICS`} value="1–200" subtext="Up to 12h timer & export" onClick={() => onRouteNavigate('/quizzer')} />
     </div>
 
     {Array.isArray(CURRENT_RELEASE?.highlights) && CURRENT_RELEASE.highlights.length > 0 && (

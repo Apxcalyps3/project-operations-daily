@@ -69,7 +69,7 @@ export async function POST(request) {
     const category = sanitizeLine(body.category || '', 80);
     const description = String(body.description || '').trim();
     const contact = sanitizeLine(body.contact || '', 200);
-    const appVersion = sanitizeLine(body.appVersion || 'POD.VER.7.0.0', 40);
+    const appVersion = sanitizeLine(body.appVersion || 'POD.VER.8.0.0', 40);
     const pageUrl = sanitizeLine(body.pageUrl || '', 300);
 
     if (!description) {
