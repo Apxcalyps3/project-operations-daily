@@ -39,7 +39,7 @@ function normalizeSeverityLabel(raw) {
 function buildFallbackUrl(repo, title, body, labels) {
   const safeRepo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(repo || ''))
     ? String(repo).trim()
-    : 'project-operationsresearch/project-operations-daily';
+    : 'project-operations-daily/project-operations-daily';
   const params = new URLSearchParams();
   params.set('title', title);
   params.set('body', body);
