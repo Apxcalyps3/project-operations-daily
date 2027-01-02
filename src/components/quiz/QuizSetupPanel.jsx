@@ -107,6 +107,18 @@ const QuizSetupPanel = ({ onGenerate }) => {
     }
   };
 
+  const applyCieMockPreset = () => {
+    setErrorMsg('');
+    setQuizName('CIE 150-Item Mock Exam');
+    setSelectedTopics(QUIZ_TOPICS.map((t) => t.id));
+    setTestType('MULTIPLE_CHOICE');
+    setContentFocus('MIXED');
+    setItemCount(150);
+    setTimerMode('COUNTDOWN');
+    setTimerHours(3);
+    setTimerMinutes(0);
+  };
+
   return (
     <form onSubmit={handleSubmit} className="quiz-shell">
       <div className="retro-window quiz-window">
@@ -122,8 +134,24 @@ const QuizSetupPanel = ({ onGenerate }) => {
         <div className="retro-window-body" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
           {/* Quiz Name */}
           <section>
-            <div style={{ fontSize: '0.84rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--neon)', marginBottom: '8px' }}>
-              QUIZ NAME (OPTIONAL)
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--neon)' }}>
+                QUIZ NAME (OPTIONAL)
+              </div>
+              <button
+                type="button"
+                onClick={applyCieMockPreset}
+                className="pill-btn"
+                style={{
+                  fontSize: '0.72rem',
+                  padding: '5px 12px',
+                  fontWeight: 800,
+                  backgroundColor: 'var(--neon)',
+                  color: 'var(--on-neon)',
+                }}
+              >
+                CIE 150-ITEM MOCK PRESET (3H)
+              </button>
             </div>
             <input
               type="text"

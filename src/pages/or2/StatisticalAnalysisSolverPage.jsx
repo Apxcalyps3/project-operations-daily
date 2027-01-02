@@ -139,6 +139,51 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
     }
   };
 
+  const [shareMsg, setShareMsg] = useState('');
+
+  // Hydrate shared state from URL query parameters (?mode=...&data=...) (#36)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || '');
+    const qMode = params.get('mode');
+    const qData = params.get('data');
+    if (qMode) setMode(String(qMode).toUpperCase());
+    if (qData) setData(qData);
+  }, [location.search]);
+
+  const handlePasteCsv = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const nums = String(text || '')
+        .split(/[\s,;\t\r\n]+/)
+        .map((t) => t.trim())
+        .filter((t) => t !== '' && Number.isFinite(Number(t)));
+      if (!nums.length) {
+        setError('Clipboard does not contain numeric CSV values.');
+        return;
+      }
+      setData(nums.join(', '));
+      setError('');
+      setShareMsg(`Pasted ${nums.length} value(s) from clipboard.`);
+      setTimeout(() => setShareMsg(''), 2500);
+    } catch {
+      setError('Clipboard access denied. Paste values directly into the input box.');
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      const params = new URLSearchParams();
+      params.set('mode', mode);
+      if (data.trim()) params.set('data', data.trim());
+      const shareUrl = `${window.location.origin}${window.location.pathname}#${location.pathname}?${params.toString()}`;
+      await navigator.clipboard.writeText(shareUrl);
+      setShareMsg('Shareable link copied to clipboard.');
+      setTimeout(() => setShareMsg(''), 2500);
+    } catch {
+      setError('Unable to copy link automatically.');
+    }
+  };
+
   useEffect(() => {
     const incoming = location.state?.model;
     if (!incoming) return;
@@ -362,6 +407,28 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
         Descriptive inference, discrete &amp; continuous probability models, exact hypothesis tests,
         simple &amp; multiple OLS regression, nonparametric tests, and distribution fitting (χ², K–S, Anderson–Darling).
       </p>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+        <button
+          type="button"
+          className="pill-btn"
+          style={{ fontSize: '0.72rem', padding: '4px 10px' }}
+          onClick={handlePasteCsv}
+        >
+          PASTE CSV
+        </button>
+        <button
+          type="button"
+          className="pill-btn"
+          style={{ fontSize: '0.72rem', padding: '4px 10px' }}
+          onClick={handleCopyShareLink}
+        >
+          COPY SHARE LINK
+        </button>
+        {shareMsg && (
+          <span style={{ fontSize: '0.74rem', color: 'var(--neon)', fontWeight: 700 }}>{shareMsg}</span>
+        )}
+      </div>
 
       {mode === 'DESCRIPTIVE' && (
         <div style={gridStyle}>

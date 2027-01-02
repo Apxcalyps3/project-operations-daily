@@ -52,7 +52,6 @@ const QaPreviewPage = () => {
       }}
     >
       <div
-        className="retro-window"
         style={{
           width: 'min(1280px, 100%)',
           padding: '8px 12px',
@@ -62,6 +61,9 @@ const QaPreviewPage = () => {
           justifyContent: 'space-between',
           gap: '10px',
           boxSizing: 'border-box',
+          border: '1.5px solid var(--border-panel)',
+          borderRadius: '8px',
+          background: 'var(--bg-panel)',
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
