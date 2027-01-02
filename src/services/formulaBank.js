@@ -479,6 +479,130 @@ export const FORMULA_BANK = [
     note: 'DOLE OSHS disabling injury tracking alongside OSHA TRIR/DART (per 200,000 hrs).',
     solverRoute: '/solver/ergo/bosh-env',
   },
+  // ── 17th CIE IE/OR/OM/Ergo Additions ──
+  // OPMA — Engineering Economics & Accounting
+  {
+    id: 'opma-econ-compound-amount',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Compound Amount Factor (F/P)',
+    formula: 'F = P (1 + i)ⁿ',
+    note: 'Single-payment future value of present sum P compounded over n periods at rate i.',
+  },
+  {
+    id: 'opma-econ-present-worth',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Present Worth Factor (P/F)',
+    formula: 'P = F / (1 + i)ⁿ = F (1 + i)⁻ⁿ',
+    note: 'Discounts a future cash flow F back to present value over n compounding periods.',
+  },
+  {
+    id: 'opma-econ-uniform-series',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Uniform Series Factors (P/A, A/P)',
+    formula: 'P = A [(1 + i)ⁿ − 1] / [i(1 + i)ⁿ]  ;  A = P [i(1 + i)ⁿ] / [(1 + i)ⁿ − 1]',
+    note: 'Converts between an equal end-of-period annuity A and its present worth P.',
+  },
+  {
+    id: 'opma-econ-effective-rate',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Effective Annual Interest Rate',
+    formula: 'i_eff = (1 + r / m)ᵐ − 1',
+    note: 'True annual yield for nominal rate r compounded m times per year (continuous: eʳ − 1).',
+  },
+  {
+    id: 'opma-econ-capitalized-cost',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Capitalized Cost (Perpetuity)',
+    formula: 'P = A / i',
+    note: 'Present worth of a perpetual uniform annual cost A at periodic interest rate i (n → ∞).',
+  },
+  {
+    id: 'opma-econ-depreciation-sl-ddb',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Straight-Line & DDB Depreciation',
+    formula: 'SL: dₜ = (B − S) / N  ;  DDB: dₜ = (2 / N) · BVₜ₋₁',
+    note: 'SL allocates equal annual cost; DDB accelerates write-off at twice the SL rate without exceeding salvage S.',
+  },
+  {
+    id: 'opma-econ-breakeven',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Break-Even Quantity (CVP)',
+    formula: 'Q_BE = FC / (p − v)',
+    note: 'Minimum units where revenue covers fixed cost FC and variable cost v per unit (p − v = contribution margin).',
+  },
+  {
+    id: 'opma-acct-liquidity-turnover',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Current, Quick & Inventory Turnover Ratios',
+    formula: 'CR = CA / CL  ;  QR = (CA − Inv) / CL  ;  IT = COGS / Avg Inv',
+    note: 'Core CIE liquidity and inventory efficiency ratios from the balance sheet and income statement.',
+  },
+  // OPMA — Supply Chain & Logistics
+  {
+    id: 'opma-sc-newsvendor',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Newsvendor Critical Fractile',
+    formula: 'F(Q*) = Cᵤ / (Cᵤ + Cₒ)',
+    note: 'Optimal single-period order quantity balances underage cost Cᵤ against overage cost Cₒ.',
+  },
+  {
+    id: 'opma-sc-safety-stock',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Safety Stock (Constant Lead Time)',
+    formula: 'SS = z · σ_d · √L',
+    note: 'Buffer inventory protecting against demand variability σ_d over lead time L at service factor z.',
+  },
+  {
+    id: 'opma-sc-cash-to-cash',
+    course: 'OPMA · OPERATIONS MANAGEMENT',
+    topic: 'Cash-to-Cash Cycle Time & DOI',
+    formula: 'C2C = DIO + DSO − DPO  ;  DOI = (Avg Inv / COGS) × 365',
+    note: 'Measures days cash is tied up across inventory, receivables, and payables.',
+  },
+  // OPRE — System Simulation
+  {
+    id: 'opre-sim-inverse-transform',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Inverse Transform Sampling',
+    formula: 'X = F⁻¹(U),  U ~ Uniform(0, 1)',
+    note: 'Generates random variates from any invertible CDF F (e.g., Exponential: X = −(1/λ) ln(1 − U)).',
+  },
+  {
+    id: 'opre-sim-lcg',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Linear Congruential Generator (LCG)',
+    formula: 'Xₙ₊₁ = (a Xₙ + c) mod m  ;  Uₙ = Xₙ / m',
+    note: 'Classic pseudorandom number recurrence parameterized by multiplier a, increment c, and modulus m.',
+  },
+  {
+    id: 'opre-sim-replications',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Simulation Replication Sample Size',
+    formula: 'n = (z_{α/2} · s / h)²',
+    note: 'Estimates independent replications needed to achieve confidence-interval half-width h.',
+  },
+  // ERGO — Safety & Risk Management
+  {
+    id: 'ergo-safety-osha-trir',
+    course: 'ERGONOMICS & MOTION STUDY',
+    topic: 'OSHA Incidence Rate (TRIR)',
+    formula: 'TRIR = (Recordable Cases × 200,000) / Total Hours Worked',
+    note: 'Standardizes recordable injury/illness count per 100 full-time equivalent workers per year.',
+  },
+  {
+    id: 'ergo-safety-fmea-rpn',
+    course: 'ERGONOMICS & MOTION STUDY',
+    topic: 'FMEA Risk Priority Number (RPN)',
+    formula: 'RPN = S × O × D',
+    note: 'Prioritizes failure modes by Severity (S), Occurrence (O), and Detection (D), each scored 1–10.',
+  },
+  {
+    id: 'ergo-safety-reliability',
+    course: 'ERGONOMICS & MOTION STUDY',
+    topic: 'Series & Parallel System Reliability',
+    formula: 'Rₛ = ∏ Rᵢ  ;  Rₚ = 1 − ∏ (1 − Rᵢ)',
+    note: 'Series systems fail if any component fails; parallel redundancy succeeds if at least one works.',
+  },
 ];
 
 function persistLastFormulaId(id) {

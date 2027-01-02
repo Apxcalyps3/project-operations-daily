@@ -1086,7 +1086,13 @@ export function correlationRegression(xData, yData, options = {}) {
           table: {
             title: 'COEFFICIENTS',
             headers: ['Term', 'Estimate', 'Std. Error', 't-Stat', 'p-Value'],
-            rows: coefRows.map((c) => [c.name, fmt(c.coef, 4), fmt(c.se, 4), fmt(c.t, 4), fmt(c.pValue, 5)]),
+            rows: coefRows.map((c) => [
+              c.name,
+              fmt(c.coef, 4),
+              fmt(c.se, 4),
+              Number.isFinite(c.t) ? fmt(c.t, 4) : c.t > 0 ? '∞' : c.t < 0 ? '−∞' : '0',
+              fmt(c.pValue, 5),
+            ]),
           },
         },
         {

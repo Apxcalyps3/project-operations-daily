@@ -136,13 +136,18 @@ const TAB_CONTENT = {
       },
       {
         title: 'THEME & SHORTCUTS',
-        text: 'Switch Dark Retro and Light Terminal in Settings. Press ? anytime for this guide, or Esc to close modals.',
+        text: 'Switch Dark Retro and Light Terminal in Settings. Press ? anytime for this guide.',
+      },
+      {
+        title: 'KEYBOARD SHORTCUTS',
+        text: 'Ctrl+K / Cmd+K: Open Command Palette · Esc: Close active modal / palette · Flashcards (#/flashcards): Space / Enter (Flip card), ← / → (Previous / Next), 1 / 2 / 3 (Rate: Again / Good / Easy).',
       },
     ],
     jumps: [
       { label: 'OPEN SOLVERS →', route: '/solver' },
       { label: 'OPEN QUIZZER →', route: '/quizzer' },
       { label: 'OPEN VISUALS →', route: '/visuals' },
+      { label: 'OPEN FLASHCARDS →', route: '/flashcards' },
     ],
   },
   quizzer: {

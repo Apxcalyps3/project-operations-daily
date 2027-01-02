@@ -58,8 +58,48 @@ export const BellIcon = (props) => (
   </svg>
 );
 
+export const BellOffIcon = (props) => (
+  <svg {...base} {...props}>
+    <path d="M4 11V7a4 4 0 0 1 6.7-2.9M12 7.5V11l1.3 1.5H5.5M6.6 14a1.5 1.5 0 0 0 2.8 0M2.2 2.2l11.6 11.6" />
+  </svg>
+);
+
 export const ArrowRightIcon = (props) => (
   <svg {...base} {...props}>
     <path d="M2.5 8h11M9.5 4l4 4-4 4" />
+  </svg>
+);
+
+export const FormulaIcon = (props) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    {...props}
+  >
+    <path d="M18 4.5H6.5L13 12l-6.5 7.5H18" />
+  </svg>
+);
+
+export const FlashcardsIcon = (props) => (
+  <svg
+    viewBox="0 0 64 64"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={3.2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    {...props}
+  >
+    <rect x="7" y="13" width="38" height="28" rx="4" />
+    <path d="M17 49h34a4 4 0 0 0 4-4V23" />
+    <path d="M15 24h22M15 32h14" />
   </svg>
 );

@@ -1,0 +1,384 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import MathText from '../common/MathText';
+import CourseFilterBar from '../common/CourseFilterBar';
+import {
+  buildFlashcardDeck,
+  filterCardsByCourse,
+  getDeckStats,
+  isCardDue,
+  loadSrsState,
+  rateCard,
+  resetSrsState,
+  shuffleCards,
+  sortDueFirst,
+} from '../../services/flashcardEngine';
+
+const COURSE_OPTIONS = [
+  { id: 'ALL', label: 'ALL' },
+  { id: 'OPRE', label: 'OPRE' },
+  { id: 'OPMA', label: 'OPMA' },
+  { id: 'ERGO', label: 'ERGO' },
+];
+
+const FlashcardDeck = () => {
+  const navigate = useNavigate();
+  const baseDeck = useMemo(() => buildFlashcardDeck(), []);
+  const [course, setCourse] = useState('ALL');
+  const [dueFirst, setDueFirst] = useState(true);
+  const [srsState, setSrsState] = useState(() => loadSrsState());
+  const [orderOverride, setOrderOverride] = useState(null);
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [slideDir, setSlideDir] = useState(''); // 'next' | 'prev' | 'shuffle' | ''
+  const [slideSeq, setSlideSeq] = useState(0);
+  const [rateFlash, setRateFlash] = useState(''); // 'again' | 'good' | 'easy' | ''
+  const rateTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (rateTimerRef.current) clearTimeout(rateTimerRef.current);
+  }, []);
+
+  const deck = useMemo(() => {
+    const filtered = filterCardsByCourse(baseDeck, course);
+    if (orderOverride) {
+      const byId = new Map(filtered.map((c) => [c.id, c]));
+      const ordered = orderOverride.map((id) => byId.get(id)).filter(Boolean);
+      const missing = filtered.filter((c) => !orderOverride.includes(c.id));
+      return [...ordered, ...missing];
+    }
+    return dueFirst ? sortDueFirst(filtered, srsState) : filtered;
+  }, [baseDeck, course, dueFirst, orderOverride, srsState]);
+
+  const stats = useMemo(
+    () => getDeckStats(filterCardsByCourse(baseDeck, course), srsState),
+    [baseDeck, course, srsState]
+  );
+
+  const safeIndex = deck.length > 0 ? Math.min(index, deck.length - 1) : 0;
+  const current = deck[safeIndex] || null;
+  const currentDue = current ? isCardDue(current.id, srsState) : false;
+  const masteredPct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
+
+  const triggerSlide = useCallback((dir) => {
+    setSlideDir(dir);
+    setSlideSeq((s) => s + 1);
+  }, []);
+
+  const handleFlip = useCallback(() => {
+    if (!current) return;
+    setFlipped((f) => !f);
+  }, [current]);
+
+  const handlePrev = useCallback(() => {
+    if (deck.length === 0) return;
+    setFlipped(false);
+    triggerSlide('prev');
+    setIndex((i) => (i - 1 + deck.length) % deck.length);
+  }, [deck.length, triggerSlide]);
+
+  const handleNext = useCallback(() => {
+    if (deck.length === 0) return;
+    setFlipped(false);
+    triggerSlide('next');
+    setIndex((i) => (i + 1) % deck.length);
+  }, [deck.length, triggerSlide]);
+
+  const handleCourseChange = (nextCourse) => {
+    setCourse(nextCourse);
+    setOrderOverride(null);
+    setIndex(0);
+    setFlipped(false);
+    triggerSlide('shuffle');
+  };
+
+  const handleShuffle = () => {
+    const shuffled = shuffleCards(deck);
+    setOrderOverride(shuffled.map((c) => c.id));
+    setIndex(0);
+    setFlipped(false);
+    triggerSlide('shuffle');
+  };
+
+  const handleRate = useCallback(
+    (rating) => {
+      if (!current) return;
+      if (rateTimerRef.current) clearTimeout(rateTimerRef.current);
+      setRateFlash(rating);
+      const next = rateCard(srsState, current.id, rating);
+      setSrsState(next);
+      rateTimerRef.current = setTimeout(() => {
+        setRateFlash('');
+        setFlipped(false);
+        triggerSlide('next');
+        setIndex((i) => (deck.length > 0 ? (i + 1) % deck.length : 0));
+      }, 150);
+    },
+    [current, deck.length, srsState, triggerSlide]
+  );
+
+  const handleReset = () => {
+    setSrsState(resetSrsState());
+    setOrderOverride(null);
+    setIndex(0);
+    setFlipped(false);
+    triggerSlide('shuffle');
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        handleFlip();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      } else if (flipped && e.key === '1') {
+        e.preventDefault();
+        handleRate('again');
+      } else if (flipped && e.key === '2') {
+        e.preventDefault();
+        handleRate('good');
+      } else if (flipped && e.key === '3') {
+        e.preventDefault();
+        handleRate('easy');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [flipped, handleFlip, handleNext, handlePrev, handleRate]);
+
+  const slideClass =
+    slideDir === 'next'
+      ? 'fc-slide-next'
+      : slideDir === 'prev'
+        ? 'fc-slide-prev'
+        : slideDir === 'shuffle'
+          ? 'fc-fade-shuffle'
+          : '';
+
+  return (
+    <div className="flashcard-shell">
+      <div className="flashcard-toolbar">
+        <CourseFilterBar
+          value={course}
+          onChange={handleCourseChange}
+          options={COURSE_OPTIONS}
+          ariaLabel="Flashcard course filter"
+          compact
+        />
+
+        <div className="flashcard-actions">
+          <button
+            type="button"
+            className="pill-btn"
+            onClick={handleShuffle}
+            aria-label="Shuffle flashcards"
+            style={{ fontSize: '0.7rem', padding: '4px 10px' }}
+          >
+            SHUFFLE
+          </button>
+          <button
+            type="button"
+            className={`pill-btn ${dueFirst ? 'active' : ''}`}
+            aria-pressed={dueFirst}
+            onClick={() => {
+              setOrderOverride(null);
+              setDueFirst((v) => !v);
+              setIndex(0);
+              setFlipped(false);
+              triggerSlide('shuffle');
+            }}
+            style={{
+              fontSize: '0.7rem',
+              padding: '4px 10px',
+              background: dueFirst ? 'var(--neon)' : 'transparent',
+              color: dueFirst ? 'var(--on-neon)' : 'var(--text-main)',
+            }}
+          >
+            DUE FIRST: {dueFirst ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            className="pill-btn"
+            onClick={handleReset}
+            aria-label="Reset flashcard spaced-repetition progress"
+            style={{ fontSize: '0.7rem', padding: '4px 10px' }}
+          >
+            RESET
+          </button>
+        </div>
+      </div>
+
+      <div className="flashcard-stats-bar" aria-live="polite">
+        <div className="flashcard-stats">
+          <span>
+            CARD {deck.length ? safeIndex + 1 : 0} / {deck.length}
+          </span>
+          <span>DUE: {stats.due}</span>
+          <span>MASTERED: {stats.mastered} ({masteredPct}%)</span>
+        </div>
+        <div className="flashcard-progress" role="progressbar" aria-valuenow={masteredPct} aria-valuemin={0} aria-valuemax={100} aria-label="Flashcard mastery progress">
+          <div className="flashcard-progress-fill" style={{ width: `${masteredPct}%` }} />
+        </div>
+      </div>
+
+      {current ? (
+        <div
+          key={`${current.id}-${slideSeq}`}
+          className={`flashcard-scene ${slideClass} ${rateFlash ? `is-rating-${rateFlash}` : ''}`}
+        >
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label={flipped ? 'Flashcard answer side. Press Space to flip back.' : 'Flashcard question side. Press Space to reveal answer.'}
+            onClick={handleFlip}
+            onKeyDown={(e) => {
+              if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                handleFlip();
+              }
+            }}
+            className={`flashcard-inner ${flipped ? 'is-flipped' : ''}`}
+          >
+            {/* Front Face */}
+            <div className="retro-window flashcard-face flashcard-face-front">
+              <div className="retro-window-header" style={{ justifyContent: 'space-between', gap: '10px' }}>
+                <div className="window-title">
+                  {current.course} · {current.kind} · PROMPT
+                </div>
+                <span className="flashcard-due-pill">
+                  {currentDue ? 'DUE' : 'SCHEDULED'}
+                </span>
+              </div>
+              <div className="flashcard-body">
+                <div className="flashcard-prompt">
+                  <MathText text={current.front} />
+                </div>
+                <div className="flashcard-hint">
+                  CLICK OR PRESS SPACE / ENTER TO FLIP
+                </div>
+              </div>
+            </div>
+
+            {/* Back Face */}
+            <div className="retro-window flashcard-face flashcard-face-back">
+              <div className="retro-window-header" style={{ justifyContent: 'space-between', gap: '10px' }}>
+                <div className="window-title">
+                  {current.course} · {current.kind} · ANSWER
+                </div>
+                <span className="flashcard-due-pill">
+                  {currentDue ? 'DUE' : 'SCHEDULED'}
+                </span>
+              </div>
+              <div className="flashcard-body">
+                <div className="flashcard-answer">
+                  <MathText text={current.back} />
+                </div>
+                {current.note && (
+                  <p className="flashcard-note">
+                    <MathText text={current.note} />
+                  </p>
+                )}
+                {current.solverRoute && (
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(current.solverRoute);
+                    }}
+                    style={{ fontSize: '0.7rem', padding: '4px 10px', marginTop: '4px' }}
+                  >
+                    OPEN SOLVER →
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="retro-window flashcard-stage">
+          <div className="flashcard-body">NO CARDS FOR THIS FILTER.</div>
+        </div>
+      )}
+
+      <div className="flashcard-controls">
+        <button
+          type="button"
+          className="pill-btn"
+          onClick={handlePrev}
+          aria-label="Previous flashcard"
+          style={{ padding: '6px 14px', fontSize: '0.74rem' }}
+        >
+          ← PREV
+        </button>
+
+        <button
+          type="button"
+          className="pill-btn"
+          onClick={handleFlip}
+          aria-label="Flip flashcard"
+          style={{
+            padding: '6px 18px',
+            fontSize: '0.74rem',
+            fontWeight: 800,
+            background: 'var(--neon)',
+            color: 'var(--on-neon)',
+          }}
+        >
+          {flipped ? 'SHOW PROMPT' : 'FLIP CARD'}
+        </button>
+
+        <button
+          type="button"
+          className="pill-btn"
+          onClick={handleNext}
+          aria-label="Next flashcard"
+          style={{ padding: '6px 14px', fontSize: '0.74rem' }}
+        >
+          NEXT →
+        </button>
+      </div>
+
+      <div className={`flashcard-srs-row ${flipped && current ? 'is-visible' : 'is-hidden'}`} role="group" aria-label="Rate your recall">
+        <button
+          type="button"
+          disabled={!flipped || !current}
+          className="pill-btn flashcard-srs-btn is-again"
+          onClick={() => handleRate('again')}
+        >
+          [1] AGAIN
+        </button>
+        <button
+          type="button"
+          disabled={!flipped || !current}
+          className="pill-btn flashcard-srs-btn is-good"
+          onClick={() => handleRate('good')}
+        >
+          [2] GOOD
+        </button>
+        <button
+          type="button"
+          disabled={!flipped || !current}
+          className="pill-btn flashcard-srs-btn is-easy"
+          onClick={() => handleRate('easy')}
+        >
+          [3] EASY
+        </button>
+      </div>
+
+      <div className="flashcard-shortcuts">
+        SHORTCUTS: SPACE/ENTER FLIP · ←/→ NAVIGATE · 1/2/3 RATE RECALL
+      </div>
+    </div>
+  );
+};
+
+export default FlashcardDeck;

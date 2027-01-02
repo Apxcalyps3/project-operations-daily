@@ -71,7 +71,7 @@ export const ACHIEVEMENT_CATALOG = [
     rarity: 'RARE',
     xp: 60,
     target: 5,
-    icon: '✦',
+    icon: '★',
   },
   {
     id: 'bosh_officer',
@@ -81,7 +81,7 @@ export const ACHIEVEMENT_CATALOG = [
     rarity: 'COMMON',
     xp: 25,
     target: 1,
-    icon: '⛑',
+    icon: '▲',
   },
 
   // ── CHALLENGE (6) ──
@@ -93,7 +93,7 @@ export const ACHIEVEMENT_CATALOG = [
     rarity: 'COMMON',
     xp: 25,
     target: 1,
-    icon: '⚑',
+    icon: '●',
   },
   {
     id: 'challenge_15',
@@ -103,7 +103,7 @@ export const ACHIEVEMENT_CATALOG = [
     rarity: 'RARE',
     xp: 60,
     target: 15,
-    icon: '⚔',
+    icon: '◆',
   },
   {
     id: 'challenge_50',

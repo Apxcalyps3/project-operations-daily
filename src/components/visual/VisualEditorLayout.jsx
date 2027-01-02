@@ -48,30 +48,28 @@ const VisualEditorLayout = ({
 
           <div className="visual-controls-body">
             {/* Presets & Action Bar */}
-            {(presets.length > 0 || onRandomize || onReset) && (
+            {presets.length > 0 && onSelectPreset ? (
               <div className="visual-control-group">
-                {presets.length > 0 && onSelectPreset && (
-                  <label className="visual-control-label" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '4px' }}>
-                    <span>PRESET SCENARIO</span>
-                    <div className="visual-select-wrap">
-                      <select
-                        value={selectedPreset}
-                        onChange={(e) => onSelectPreset(e.target.value)}
-                        className="pill-select"
-                        style={{ width: '100%', fontSize: '0.8rem' }}
-                      >
-                        {!selectedPreset && (
-                          <option value="">Custom / Loaded</option>
-                        )}
-                        {presets.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </label>
-                )}
+                <label className="visual-control-label" style={{ flexDirection: 'column', alignItems: 'stretch', gap: '4px' }}>
+                  <span>PRESET SCENARIO</span>
+                  <div className="visual-select-wrap">
+                    <select
+                      value={selectedPreset}
+                      onChange={(e) => onSelectPreset(e.target.value)}
+                      className="pill-select"
+                      style={{ width: '100%', fontSize: '0.8rem' }}
+                    >
+                      {!selectedPreset && (
+                        <option value="">Custom / Loaded</option>
+                      )}
+                      {presets.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </label>
 
                 {(onRandomize || onReset) && (
                   <div className="visual-action-row" style={{ justifyContent: 'space-between', marginTop: '2px' }}>
@@ -98,7 +96,30 @@ const VisualEditorLayout = ({
                   </div>
                 )}
               </div>
-            )}
+            ) : (onRandomize || onReset) ? (
+              <div className="visual-action-row" style={{ justifyContent: 'flex-end', gap: '8px' }}>
+                {onReset && (
+                  <button
+                    type="button"
+                    onClick={onReset}
+                    className="pill-button"
+                    style={{ fontSize: '0.76rem', padding: '5px 12px' }}
+                  >
+                    RESET
+                  </button>
+                )}
+                {onRandomize && (
+                  <button
+                    type="button"
+                    onClick={onRandomize}
+                    className="pill-button"
+                    style={{ fontSize: '0.76rem', padding: '5px 12px' }}
+                  >
+                    RANDOMIZE
+                  </button>
+                )}
+              </div>
+            ) : null}
 
             {controlsContent}
           </div>

@@ -3609,9 +3609,9 @@ select.calendar-select:focus,
   }
 
   .home-grid .window-card:nth-child(5) {
-    grid-column: 1 / -1;
-    max-width: calc(50% - 7px) !important;
-    justify-self: center;
+    grid-column: auto;
+    max-width: 100% !important;
+    justify-self: stretch;
   }
 
   .retro-window.references-window {
@@ -7641,4 +7641,424 @@ select.retro-select,
 /* Unfilled numeric placeholders dimmed; [ SELECT ] labels stay legible over grid lines */
 input::placeholder {
   opacity: 0.45;
+}
+
+/* ── v7.0.0 QA follow-up polish (#44, #47, #41/#46/#49) ────────────────── */
+
+/* #44: subtle translucent backdrop behind floating top-right nav icons */
+.top-right-actions {
+  padding: 4px 6px;
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg-main, #000) 76%, transparent);
+}
+
+/* #44: keep achievement unlock toast clear of right-side SUBMIT buttons */
+.achievement-toast {
+  left: 20px;
+  right: auto;
+}
+
+/* #44: tighten subscript/superscript tracking inside visual controls (c₁X₁ + c₂X₂) */
+.visual-control-group sub,
+.visual-control-group sup,
+.visual-control-label sub,
+.visual-control-label sup {
+  letter-spacing: 0 !important;
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* #44: normalize card header height in 5-column hub grids */
+[data-hub-cols='5'] .scripted-window-header {
+  min-height: 46px;
+  align-items: center;
+}
+[data-hub-cols='5'] .scripted-window-title {
+  line-height: 1.2;
+}
+
+/* ── Batch C: Flashcards (#/flashcards) & Formula Cheat Sheet Modal ─────── */
+
+.app-header--compact {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  margin-bottom: 4px !important;
+}
+.app-header--compact .logo-image {
+  max-height: 44px;
+}
+.app-header--compact .logo-subtitle {
+  display: none;
+}
+
+.flashcard-shell {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 16px;
+  box-sizing: border-box;
+}
+
+.flashcard-toolbar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.flashcard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flashcard-stats-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.flashcard-stats {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--text-dim);
+}
+
+.flashcard-progress {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.flashcard-progress-fill {
+  height: 100%;
+  background: var(--neon);
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3D flip scene + directional slide animations */
+.flashcard-scene {
+  width: 100%;
+  perspective: 1100px;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.flashcard-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-inner:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.flashcard-face {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 205px;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-sizing: border-box;
+}
+
+.flashcard-face-front {
+  transform: rotateY(0deg);
+}
+
+.flashcard-face-back {
+  transform: rotateY(180deg);
+  border-color: var(--neon);
+}
+
+.flashcard-inner.is-flipped .flashcard-face-back {
+  animation: fcGlowPulse 380ms ease-out;
+}
+
+@keyframes fcGlowPulse {
+  0% { box-shadow: 0 0 0 rgba(74, 222, 128, 0); }
+  50% { box-shadow: 0 0 22px rgba(74, 222, 128, 0.55); }
+  100% { box-shadow: var(--glow-shadow); }
+}
+
+@keyframes fcSlideNext {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fcSlidePrev {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fcFadeShuffle {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.fc-slide-next { animation: fcSlideNext 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.fc-slide-prev { animation: fcSlidePrev 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.fc-fade-shuffle { animation: fcFadeShuffle 180ms ease-out; }
+
+.flashcard-scene.is-rating-again .flashcard-face { border-color: #ef4444; box-shadow: 0 0 18px rgba(239, 68, 68, 0.45); }
+.flashcard-scene.is-rating-good .flashcard-face { border-color: var(--neon); box-shadow: 0 0 18px rgba(74, 222, 128, 0.45); }
+.flashcard-scene.is-rating-easy .flashcard-face { border-color: var(--neon); box-shadow: 0 0 24px rgba(74, 222, 128, 0.65); }
+
+.flashcard-due-pill {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--neon);
+  color: var(--neon);
+  flex-shrink: 0;
+}
+
+.flashcard-body {
+  flex: 1;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.flashcard-prompt {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.flashcard-answer {
+  font-size: clamp(0.95rem, 1.85vw, 1.15rem);
+  font-weight: 700;
+  color: var(--neon);
+  line-height: 1.45;
+  text-transform: none;
+  font-family: var(--font-retro);
+  overflow-wrap: anywhere;
+}
+
+.flashcard-note {
+  margin: 0;
+  max-width: 580px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.flashcard-hint,
+.flashcard-shortcuts {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.flashcard-controls,
+.flashcard-srs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.flashcard-srs-row {
+  min-height: 32px;
+  transition: opacity 160ms ease;
+}
+
+.flashcard-srs-row.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flashcard-srs-row.is-visible {
+  opacity: 1;
+}
+
+.flashcard-srs-btn {
+  padding: 5px 13px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.flashcard-srs-btn.is-again {
+  border-color: var(--danger-border, #ef4444);
+}
+
+.flashcard-srs-btn.is-good {
+  border-color: var(--neon);
+}
+
+.flashcard-srs-btn.is-easy {
+  background: var(--neon);
+  color: var(--on-neon);
+  border-color: var(--neon);
+}
+
+/* Flat Mode & Reduced Motion instant swaps */
+[data-flat='true'] .flashcard-inner {
+  transition: none !important;
+}
+[data-flat='true'] .flashcard-scene {
+  animation: none !important;
+}
+[data-flat='true'] .flashcard-inner.is-flipped .flashcard-face-back {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-inner,
+  .flashcard-progress-fill,
+  .flashcard-srs-row {
+    transition: none !important;
+  }
+  .flashcard-scene,
+  .flashcard-inner.is-flipped .flashcard-face-back {
+    animation: none !important;
+  }
+}
+
+/* Formula Cheat Sheet Modal */
+.formula-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 6vh 14px 18px;
+  box-sizing: border-box;
+}
+
+.formula-sheet-modal {
+  width: min(820px, 96vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.formula-sheet-controls {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.formula-sheet-list {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+}
+
+.formula-sheet-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--surface-elevated, var(--bg-panel));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formula-sheet-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.formula-sheet-topic {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-main);
+  text-transform: none;
+}
+
+.formula-sheet-course {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--neon);
+  color: var(--neon);
+  flex-shrink: 0;
+}
+
+.formula-sheet-expr {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--neon);
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.formula-sheet-note {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+  text-transform: none;
+}
+
+@media print {
+  .formula-sheet-backdrop {
+    position: static;
+    background: none;
+    padding: 0;
+  }
+  .formula-sheet-modal {
+    max-height: none;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+  .formula-sheet-no-print,
+  .top-right-actions,
+  .perspective-grid-bg,
+  .page-shell {
+    display: none !important;
+  }
+  .formula-sheet-list {
+    overflow: visible;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .formula-sheet-item {
+    break-inside: avoid;
+    border-color: #333;
+  }
 }

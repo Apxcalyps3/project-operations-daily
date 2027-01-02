@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate, useParams, Navigate } from 'react-router-dom';
 import Window from '../components/layout/Window';
 import Navbar from '../components/layout/Navbar';
@@ -24,6 +24,13 @@ const HistoryPage = () => {
   const { section } = useParams();
   const view = HISTORY_SECTIONS.includes(section) ? section : null;
   const setView = (next) => navigate(next ? `/history/${next}` : '/history');
+
+  // Clear stray focus glow when switching into/between History views (#30)
+  useEffect(() => {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  }, [view]);
 
   if (section && !HISTORY_SECTIONS.includes(section)) {
     return <Navigate to="/history" replace />;
