@@ -18,7 +18,7 @@ import CountdownTimer from '../components/challenge/CountdownTimer';
 import StreakBanner from '../components/challenge/StreakBanner';
 import ChallengeStatsView from '../components/challenge/ChallengeStatsView';
 import ChallengeLeaderboardView from '../components/challenge/ChallengeLeaderboardView';
-import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, LeanQualityIcon, PhysicalErgoIcon, CognitiveErgoIcon, MotionStudyIcon, TimeStudyIcon, BoshEnvIcon } from '../components/common/RetroIcons';
+import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, EngineeringEconomyIcon, LeanQualityIcon, PhysicalErgoIcon, CognitiveErgoIcon, MotionStudyIcon, TimeStudyIcon, BoshEnvIcon } from '../components/common/RetroIcons';
 import MathText from '../components/common/MathText';
 import { formatVariable } from '../services/mathFormatting';
 import { useChallengeStreaks } from '../hooks/useChallengeStreaks';
@@ -162,7 +162,7 @@ const CHALLENGE_TRACKS = [
     track: 'OM_EE',
     course: 'OPMA',
     title: 'DAILY ENGINEERING ECONOMY',
-    Icon: CostBenefitIcon,
+    Icon: EngineeringEconomyIcon,
     altText: 'Daily Engineering Economy Challenge (TVM, Depreciation, Break-Even)',
     keywords: ['Engineering Economy', 'TVM', 'Compound Interest', 'Depreciation', 'Break-Even', 'CVP', 'EUAC', 'OPMA'],
   },

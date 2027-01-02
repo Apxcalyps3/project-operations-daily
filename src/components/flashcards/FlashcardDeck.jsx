@@ -17,6 +17,8 @@ import {
   sortDueFirst,
 } from '../../services/flashcardEngine';
 
+const FLASHCARD_FRONT_MODE_KEY = 'pod_flashcards_front_mode';
+
 const COURSE_OPTIONS = [
   { id: 'ALL', label: 'ALL' },
   { id: 'OPRE', label: 'OPRE' },
@@ -30,6 +32,13 @@ const FlashcardDeck = () => {
   const [course, setCourse] = useState('ALL');
   const [cardType, setCardType] = useState('ALL');
   const [subtopic, setSubtopic] = useState('ALL');
+  const [frontMode, setFrontMode] = useState(() => {
+    try {
+      return localStorage.getItem(FLASHCARD_FRONT_MODE_KEY) === 'desc' ? 'desc' : 'term';
+    } catch {
+      return 'term';
+    }
+  });
   const [dueFirst, setDueFirst] = useState(true);
   const [srsState, setSrsState] = useState(() => loadSrsState());
   const [orderOverride, setOrderOverride] = useState(null);
@@ -175,6 +184,22 @@ const FlashcardDeck = () => {
     [current, deck.length, triggerSlide]
   );
 
+  const handleFrontModeToggle = (e) => {
+    e.currentTarget.blur();
+    blurActive();
+    setFrontMode((prev) => {
+      const next = prev === 'term' ? 'desc' : 'term';
+      try {
+        localStorage.setItem(FLASHCARD_FRONT_MODE_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+    setFlipped(false);
+    triggerSlide('shuffle');
+  };
+
   const handleReset = () => {
     blurActive();
     setSrsState(resetSrsState());
@@ -186,6 +211,7 @@ const FlashcardDeck = () => {
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (e.repeat) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (document.querySelector('[role="dialog"]')) return;
       const target = e.target;
@@ -278,6 +304,21 @@ const FlashcardDeck = () => {
           </button>
           <button
             type="button"
+            className={`pill-btn ${frontMode === 'desc' ? 'active' : ''}`}
+            aria-pressed={frontMode === 'desc'}
+            aria-label="Toggle flashcard front side between term and description"
+            onClick={handleFrontModeToggle}
+            style={{
+              fontSize: '0.7rem',
+              padding: '4px 10px',
+              background: frontMode === 'desc' ? 'var(--neon)' : 'transparent',
+              color: frontMode === 'desc' ? 'var(--on-neon)' : 'var(--text-main)',
+            }}
+          >
+            FRONT: {frontMode === 'term' ? 'TERM' : 'DESC'}
+          </button>
+          <button
+            type="button"
             className={`pill-btn ${dueFirst ? 'active' : ''}`}
             aria-pressed={dueFirst}
             onClick={() => {
@@ -345,9 +386,22 @@ const FlashcardDeck = () => {
                 </span>
               </div>
               <div className="flashcard-body">
-                <div className="flashcard-prompt">
-                  <MathText text={current.front} />
-                </div>
+                {frontMode === 'term' ? (
+                  <div className="flashcard-prompt">
+                    <MathText text={current.front} />
+                  </div>
+                ) : (
+                  <>
+                    <div className="flashcard-answer">
+                      <MathText text={current.back} />
+                    </div>
+                    {current.note && (
+                      <p className="flashcard-note">
+                        <MathText text={current.note} />
+                      </p>
+                    )}
+                  </>
+                )}
                 <div className="flashcard-hint">
                   CLICK OR PRESS SPACE / ENTER TO FLIP
                 </div>
@@ -365,13 +419,21 @@ const FlashcardDeck = () => {
                 </span>
               </div>
               <div className="flashcard-body">
-                <div className="flashcard-answer">
-                  <MathText text={current.back} />
-                </div>
-                {current.note && (
-                  <p className="flashcard-note">
-                    <MathText text={current.note} />
-                  </p>
+                {frontMode === 'term' ? (
+                  <>
+                    <div className="flashcard-answer">
+                      <MathText text={current.back} />
+                    </div>
+                    {current.note && (
+                      <p className="flashcard-note">
+                        <MathText text={current.note} />
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <div className="flashcard-prompt">
+                    <MathText text={current.front} />
+                  </div>
                 )}
                 {current.solverRoute && (
                   <button

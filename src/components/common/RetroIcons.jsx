@@ -478,6 +478,42 @@ export const CostBenefitIcon = ({ className = 'w-full h-full' }) => (
   </svg>
 );
 
+// 17b. OPMA — Engineering Economy (EE) Icon (Cash-Flow Timeline + Compound Growth Curve)
+export const EngineeringEconomyIcon = ({ className = 'w-full h-full' }) => (
+  <svg
+    viewBox="0 0 200 200"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={`settings-number-icon ${className}`}
+  >
+    {/* Timeline axis */}
+    <line x1="22" y1="100" x2="178" y2="100" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+    {/* Tick marks */}
+    <line x1="36" y1="94" x2="36" y2="106" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <line x1="70" y1="95" x2="70" y2="105" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <line x1="104" y1="95" x2="104" y2="105" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <line x1="138" y1="95" x2="138" y2="105" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <line x1="170" y1="95" x2="170" y2="105" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    {/* Initial outlay downward arrow at t = 0 */}
+    <line x1="36" y1="100" x2="36" y2="146" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <path d="M27 136 L36 148 L45 136" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    {/* Ascending cash-flow inflows at t = 1..4 */}
+    <line x1="70" y1="100" x2="70" y2="74" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+    <path d="M62 82 L70 72 L78 82" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" />
+    <line x1="104" y1="100" x2="104" y2="62" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+    <path d="M96 70 L104 60 L112 70" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" />
+    <line x1="138" y1="100" x2="138" y2="48" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+    <path d="M130 56 L138 46 L146 56" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" />
+    <line x1="170" y1="100" x2="170" y2="34" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <path d="M161 43 L170 31 L179 43" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    {/* Compound growth dashed curve */}
+    <path d="M36 86 Q104 72 170 28" stroke="currentColor" strokeWidth="2.8" strokeDasharray="6 6" strokeLinecap="round" opacity="0.65" />
+    <text x="100" y="180" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="18">
+      PW / IRR
+    </text>
+  </svg>
+);
+
 // 18. OM — Lean, Total Productive Maintenance & Quality (LQ) Icon (Control Limits + Cpk Gauge)
 export const LeanQualityIcon = ({ className = 'w-full h-full' }) => (
   <svg

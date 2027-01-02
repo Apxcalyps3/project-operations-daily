@@ -1,9 +1,10 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 /**
  * Navbar — Top-left curved return arrow button shown on all non-home pages.
- * Matches all 22 uploaded draft screens.
+ * Portaled to document.body so it sits cleanly above the root-level .top-right-actions bar.
  */
 const Navbar = ({ backTo = '/', label = 'Go back' }) => {
   const navigate = useNavigate();
@@ -19,8 +20,9 @@ const Navbar = ({ backTo = '/', label = 'Go back' }) => {
     }
   };
 
-  return (
+  return createPortal(
     <button
+      type="button"
       onClick={handleBack}
       className="top-return-arrow-btn"
       title={label || 'Go back'}
@@ -37,7 +39,8 @@ const Navbar = ({ backTo = '/', label = 'Go back' }) => {
           fill="currentColor"
         />
       </svg>
-    </button>
+    </button>,
+    document.body
   );
 };
 
