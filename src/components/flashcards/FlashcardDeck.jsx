@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import MathText from '../common/MathText';
+import MathFormula from '../common/MathFormula';
 import CourseFilterBar from '../common/CourseFilterBar';
 import {
   buildFlashcardDeck,
@@ -388,16 +388,16 @@ const FlashcardDeck = () => {
               <div className="flashcard-body">
                 {frontMode === 'term' ? (
                   <div className="flashcard-prompt">
-                    <MathText text={current.front} />
+                    <MathFormula text={current.front} />
                   </div>
                 ) : (
                   <>
                     <div className="flashcard-answer">
-                      <MathText text={current.back} />
+                      <MathFormula text={current.back} />
                     </div>
                     {current.note && (
                       <p className="flashcard-note">
-                        <MathText text={current.note} />
+                        <MathFormula text={current.note} />
                       </p>
                     )}
                   </>
@@ -422,17 +422,17 @@ const FlashcardDeck = () => {
                 {frontMode === 'term' ? (
                   <>
                     <div className="flashcard-answer">
-                      <MathText text={current.back} />
+                      <MathFormula text={current.back} />
                     </div>
                     {current.note && (
                       <p className="flashcard-note">
-                        <MathText text={current.note} />
+                        <MathFormula text={current.note} />
                       </p>
                     )}
                   </>
                 ) : (
                   <div className="flashcard-prompt">
-                    <MathText text={current.front} />
+                    <MathFormula text={current.front} />
                   </div>
                 )}
                 {current.solverRoute && (

@@ -8253,3 +8253,77 @@ input::placeholder {
     padding-top: 0;
   }
 }
+
+/* ── Zero-Dependency MathFormula Typesetting (.mf-*) ───────────────────── */
+.mf-root {
+  display: inline;
+  line-height: 1.9;
+  vertical-align: middle;
+  text-transform: none;
+}
+.mf-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0.08em 0.16em;
+  line-height: 1.15;
+  font-size: 0.88em;
+}
+.mf-num {
+  display: block;
+  padding: 0 0.24em 0.1em;
+  border-bottom: 1.35px solid currentColor;
+  text-align: center;
+  white-space: nowrap;
+}
+.mf-den {
+  display: block;
+  padding: 0.1em 0.24em 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.mf-sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 0.06em;
+}
+.mf-rad {
+  font-size: 1.12em;
+  line-height: 1;
+  padding-right: 0.04em;
+  transform: translateY(0.06em);
+}
+.mf-sqrt-body {
+  display: inline-block;
+  border-top: 1.35px solid currentColor;
+  padding: 0.06em 0.18em 0;
+  line-height: 1.25;
+}
+.mf-sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  top: 0;
+}
+.mf-sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: sub;
+  bottom: 0;
+}
+.formula-ticker .mf-frac {
+  font-size: 0.82em;
+  margin: 0.04em 0.14em;
+}
+.formula-ticker-equation {
+  line-height: 2.1;
+}
+.formula-sheet-expr {
+  line-height: 2.05;
+}
+.flashcard-answer {
+  line-height: 2.05;
+}

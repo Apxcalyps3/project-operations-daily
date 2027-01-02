@@ -30,8 +30,8 @@ export function getFormulaSubtopic(entry = {}) {
   if (id.startsWith('opma-econ-') || id.startsWith('opma-acct-') || id.startsWith('cb-')) return 'Engineering Economy';
   if (id.startsWith('st-') || id.startsWith('fl-') || id.startsWith('ly-') || id.startsWith('fc-')) return 'Production & Facility';
   if (id.startsWith('lq-') || id.startsWith('ss-') || id.startsWith('tpm-')) return 'Quality & Six Sigma';
-  if (id.startsWith('ergo-safety-') || id.startsWith('ergo-bosh-') || id.startsWith('ergo-noise-') || id.startsWith('ergo-wbgt-') || id.startsWith('ergo-lumen-') || id.startsWith('ergo-vibration-')) return 'Safety & BOSH';
-  if (id.startsWith('ergo-mtm1-') || id.startsWith('ergo-standard-') || id.startsWith('ergo-wright-') || id.startsWith('ergo-man-machine')) return 'Work & Time Study';
+  if (id.startsWith('ergo-safety-') || id.startsWith('ergo-bosh-') || id.startsWith('ergo-noise-') || id.startsWith('ergo-wbgt') || id.startsWith('ergo-lumen-') || id.startsWith('ergo-inverse-square-') || id.startsWith('ergo-vibration-')) return 'Safety & BOSH';
+  if (id.startsWith('ergo-mtm1-') || id.startsWith('ergo-standard-') || id.startsWith('ergo-time-study-') || id.startsWith('ergo-work-sampling-') || id.startsWith('ergo-wright-') || id.startsWith('ergo-man-machine')) return 'Work & Time Study';
   if (id.startsWith('ergo-niosh-') || id.startsWith('ergo-murrell-') || id.startsWith('ergo-anthropometry') || id.startsWith('ergo-l5s1-')) return 'Physical Ergonomics';
   if (id.startsWith('ergo-fitts-') || id.startsWith('ergo-hick-') || id.startsWith('ergo-sdt-') || id.startsWith('ergo-nasa-') || id.startsWith('ergo-therp-') || id.startsWith('ergo-weber-')) return 'Cognitive Ergonomics';
   const course = normalizeFormulaCourse(entry.course);
@@ -84,7 +84,7 @@ const CONCEPT_CARDS = [
     kind: 'CONCEPT',
     front: "When does Little's Law (L = λW) apply?",
     back: 'To any stable (steady-state) queueing system regardless of arrival distribution, service distribution, or number of servers.',
-    note: 'Always use the effective arrival rate λ_eff when balking or finite capacity K is present.',
+    note: 'Always use the effective arrival rate λ_{eff} when balking or finite capacity K is present.',
     solverRoute: '/solver/or-2/queueing',
   },
   {
