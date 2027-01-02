@@ -1,6 +1,8 @@
-# Operations Daily (v7.0.0)
+# Operations Daily (`POD.VER.7.0.0`)
 
-An educational and professional Operations Research, Operations Management, and Ergonomics suite (**OPRE**, **OPMA**, and **ERGO**) engineered with dual high-contrast **Dark Retro-Cyberpunk** and **Light Terminal** themes, exact rational arithmetic, installable **Android & iOS PWA** support with offline-ready client-side solvers, a Built-In Quizzer, deterministic local-time Daily Challenges with stats & global leaderboards, and optional Google Cloud Sync via Supabase (Auth + Postgres + RLS).
+**Live App:** [https://operations-daily.vercel.app](https://operations-daily.vercel.app)
+
+An educational and professional **Operations Research (`OPRE`)**, **Operations Management (`OPMA`, including Engineering Economy)**, **Ergonomics (`ERGO`)**, and **17th CIE Exam Review** suite engineered with **Dark Theme**, **Light Theme**, and **Flat Mode** (reduced motion & glow), exact rational arithmetic, installable **Android & iOS PWA** support with offline-ready client-side solvers, a Built-In Quizzer, deterministic local-time Daily Challenges with stats & global leaderboards, and optional Google Cloud Sync via Supabase (Auth + Postgres + RLS).
 
 ---
 
@@ -31,7 +33,7 @@ All solvers follow the **`Given > Solution Steps > Final Answer`** structure wit
 * **ERGO (Ergonomics & Motion Study):** Physical Ergonomics, Cognitive Ergonomics, Motion Study, Time Study & Work Measurement, and Environmental Ergonomics & BOSH / ISO.
 
 ### 3. Built-In Quizzer (`/quizzer`)
-* Supports **Multiple Choice**, **Problem Solving**, **Identification**, **True / False**, and **Mixed** quizzes across all **30 curriculum topics** (18 `OPRE` including `STAT`, 7 `OPMA`, 5 `ERGO`; 1–200 items, up to 12h countdown timer) with strict topic-header integrity, multi-model Queueing Theory coverage (`M/M/1` to `G/G/c`), and stopwatch/countdown hide toggles.
+* Supports **Multiple Choice**, **Problem Solving**, **Identification**, **True / False**, and **Mixed** quizzes across all **30 curriculum topics** (18 `OPRE` including `STAT`, 7 `OPMA`, 5 `ERGO`; 1–200 items, up to 12h countdown timer) — including a **150-Item CIE Weighted Mock Exam Preset** (`3H`) — with strict topic-header integrity, multi-model Queueing Theory coverage (`M/M/1` to `G/G/c`), and stopwatch/countdown hide toggles.
 * **Upgraded Timer Alarm System:** Louder dual-oscillator harmonic Web Audio chimes routed through a `DynamicsCompressorNode` master bus (zero external audio files), multi-pulse `checkpoint` / `warning` / `finish` alerts, mobile vibration (`navigator.vibrate`), iOS Safari audio unlocking, persistent **alarm volume slider (20%–100%)**, and a **TEST ALARM** button.
 * **Exports & Integrity:** Blank or completed `.txt` and `.json` exports, timestamp checkpoints, and active-quiz solver/visual lockout protection.
 
@@ -56,7 +58,15 @@ All solvers follow the **`Given > Solution Steps > Final Answer`** structure wit
 * **Theme & Layout:** Instant **Dark Theme** and **Light Theme** switching with **Flat Mode** (Reduced Motion & Glow toggle), default **`AUTO`** hub grid (`AUTO | 1 | 2 | 3 | 4 | 5`), and dynamic PWA `theme-color` syncing.
 * **Global Command Palette & Quick Start:** Press **`Ctrl+K` / `Cmd+K`** to jump to any solver, visual, challenge, flashcard deck, reference, or setting; press **`Esc`** to close modals; pin favorite solvers and launch sample problems from `#/solver`.
 * **Number Display:** System-wide toggle between **Exact Fractions** and **Rounded Decimals** (`0`–`6` decimal places).
-* **Review & References:** SUS feedback QR code, in-app Bug Report / Recommendation form (GitHub issues integration with honeypot + 60s cooldown), and curated reference catalog (`OPRE`, `OPMA`, `ERGO`, `VISUALS`) including free Engineering Economy, Technical Reference, Flashcard, and Timed Mock Exam resources.
+* **Review, About & References:** SUS Evaluation Form QR code, in-app Bug Report / Recommendation form (GitHub issues integration with honeypot + 60s cooldown), **Direct Email Fallback** (`project.operations.daily@gmail.com` with `mailto:` and 1-click copy), **Settings → About** repository & contact links, and a curated **83-entry Reference Catalog** (`OPRE`, `OPMA`, `ERGO`, `VISUALS`) including free Engineering Economy, Technical Reference, Flashcard, and Timed Mock Exam resources.
+
+---
+
+## Contact & Support
+
+* **Live App:** [https://operations-daily.vercel.app](https://operations-daily.vercel.app)
+* **GitHub Repository:** [https://github.com/Apxcalyps3/project-operations-daily](https://github.com/Apxcalyps3/project-operations-daily)
+* **Support Email:** [project.operations.daily@gmail.com](mailto:project.operations.daily@gmail.com) (also available as a direct fallback under **Settings → Review** and **Settings → About**)
 
 ---
 
@@ -93,7 +103,9 @@ npm run preview
    * `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `UNSUBSCRIBE_SECRET`, and `APP_PUBLIC_URL` (for Daily Reset Reminders & Site/Release Update Emails)
 4. Configure Google Cloud Console OAuth 2.0 Web Client and Supabase Auth URL Configuration with your production domain.
 
-## v7.0.0
+## v7.0.0 (`POD.VER.7.0.0`)
 
-Adds the six-mode Statistical Analysis solver and quiz topic, queueing model quiz coverage, timer visibility controls, responsive solver hub layouts, open software & CIE review references (Issues #19–#24, #31–#34), the **Flashcards Hub** (`#/flashcards`, 140 cards), **Formula Cheat Sheet Modal** (`Σ`, 121 formulas with `<MathFormula>` stacked typesetting, Print & HTML Download), **`Ctrl+K` Command Palette**, **Flat Mode** (Reduced Motion & Glow), default 3 items/row hub grid, solver favorites & sample quick-starts, and monochrome inline SVG UI/accessibility polish (Issues #38, #39, #40–#51).
+Includes **31 Solvers**, **20 Daily Challenge Tracks**, **25 Visuals**, **121 Formulas (`Σ`)**, **140 Flashcards**, **30 Quizzer Topics** (with a **150-Item CIE Weighted Mock Exam Preset**), and **83 References**.
+
+Adds the six-mode Statistical Analysis solver and quiz topic, Engineering Economy solver and daily track, queueing model quiz coverage, timer visibility controls, responsive solver hub layouts, open software & CIE review references (Issues #19–#24, #31–#34), the **Flashcards Hub** (`#/flashcards`, 140 cards with `FRONT: TERM` / `FRONT: DESC` toggle, type & subtopic filters), **Formula Cheat Sheet Modal** (`Σ`, 121 formulas with `<MathFormula>` stacked typesetting, subtopic filter, Print & HTML Download), **`Ctrl+K` Command Palette**, **Flat Mode** (Reduced Motion & Glow), default **`AUTO`** hub grid (`AUTO | 1 | 2 | 3 | 4 | 5`), solver & visual favorites, CSV paste fallback, shareable URL state, full History search/pin/bulk actions, **Settings → Review** direct email fallback & **Settings → About** repository/contact links, and monochrome inline SVG UI/accessibility polish.
 

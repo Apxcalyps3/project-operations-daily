@@ -1,5 +1,11 @@
 {
   "name": "project-operations-daily",
+  "description": "Operations Daily — Operations Research (OPRE), Operations Management (OPMA, including Engineering Economy), Ergonomics (ERGO), and 17th CIE Exam Review suite.",
+  "homepage": "https://operations-daily.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Apxcalyps3/project-operations-daily.git"
+  },
   "private": true,
   "version": "7.0.0",
   "type": "module",

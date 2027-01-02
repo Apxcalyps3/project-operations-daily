@@ -14,22 +14,29 @@ dist-ssr
 
 # Environment files
 .env
+.env.local
+.env.*.local
 .env.*
 !.env.example
 
-# Automated browser verification artifacts
+# Automated browser verification & QA artifacts
 .playwright-cli/
 .aistudio/
+qa-screenshots/
+
+# Backup files
+*.bak
+*.old
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 .vercel
-.env*
