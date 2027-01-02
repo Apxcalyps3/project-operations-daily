@@ -147,10 +147,11 @@ export default function ReliabilitySamplingSolverPage({ initialMode = 'SYSTEM_RE
       const out = runReliabilitySampling(mode, input);
       setResults(out);
       setLastPayload({ mode, input });
-      saveSolveRecord({
-        type: 'REL',
-        description: out.title,
-        details: { method: mode, summary: out.summary, input },
+      saveSolveRecord('REL', {
+        title: out.title,
+        method: mode,
+        summary: out.summary,
+        input,
       });
     } catch (err) {
       setResults(null);

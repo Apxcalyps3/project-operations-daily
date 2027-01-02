@@ -86,7 +86,7 @@ export function buildReminderEmail({
 
   const statusSummary = hasStreak
     ? `You have an active ${streak}-day Daily Challenge streak. Solve at least 1 active challenge before local midnight (${localDateKey || 'today'}, ${timeZone}) to keep your streak alive.`
-    : `Today's Daily Challenges across OR I, OR II, and OM (14 active tracks) reset in about ${remainingText} at midnight (${timeZone}). Solve any 1 active track to start your streak.`;
+    : `Today's Daily Challenges across OPRE, OPMA, and ERGO (21 active tracks) reset in about ${remainingText} at midnight (${timeZone}). Solve any 1 active track to start your streak.`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -120,7 +120,7 @@ export function buildReminderEmail({
                   <td style="padding:12px 14px;font-size:13px;color:#065f46;">
                     <div><strong>CURRENT STREAK:</strong> ${escapeHtml(String(streak))} ${streak === 1 ? 'day' : 'days'}</div>
                     <div><strong>TIME UNTIL RESET:</strong> ~${escapeHtml(remainingText)} (${escapeHtml(timeZone)})</div>
-                    <div><strong>TRACKS AVAILABLE:</strong> OR I (LP, IP, SA, SP) · OR II · OM (14 tracks)</div>
+                    <div><strong>TRACKS AVAILABLE:</strong> OPRE · OPMA · ERGO (21 active tracks)</div>
                   </td>
                 </tr>
               </table>

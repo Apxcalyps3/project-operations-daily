@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { CHALLENGE_UPDATED_EVENT } from '../../services/api';
@@ -260,30 +261,35 @@ const NotificationBell = () => {
         )}
       </div>
 
-      {/* Bottom-right urgent toast — strictly for active streak (≥ 1d) at risk near midnight */}
-      {snapshot.urgentToastItem && !open && (
-        <div className="notif-toast" role="alert" aria-live="polite">
-          <div className="notif-toast-top">
-            <span className="notif-item-category">{snapshot.urgentToastItem.category}</span>
-            <button
-              type="button"
-              onClick={handleToastDismiss}
-              className="notif-dismiss-btn"
-              aria-label="Dismiss streak reminder"
-              title="Dismiss"
-            >
-              ×
-            </button>
-          </div>
-          <div className="notif-item-title">{snapshot.urgentToastItem.title}</div>
-          <div className="notif-item-message">{snapshot.urgentToastItem.message}</div>
-          <div className="notif-toast-actions">
-            <button type="button" onClick={handleToastAction} className="notif-toast-cta">
-              {snapshot.urgentToastItem.actionLabel}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Bottom-right urgent toast — strictly for active streak (≥ 1d) at risk near midnight.
+          Portaled to document.body so .top-right-actions backdrop-filter cannot trap fixed positioning. */}
+      {snapshot.urgentToastItem &&
+        !open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="notif-toast" role="alert" aria-live="polite">
+            <div className="notif-toast-top">
+              <span className="notif-item-category">{snapshot.urgentToastItem.category}</span>
+              <button
+                type="button"
+                onClick={handleToastDismiss}
+                className="notif-dismiss-btn"
+                aria-label="Dismiss streak reminder"
+                title="Dismiss"
+              >
+                ×
+              </button>
+            </div>
+            <div className="notif-item-title">{snapshot.urgentToastItem.title}</div>
+            <div className="notif-item-message">{snapshot.urgentToastItem.message}</div>
+            <div className="notif-toast-actions">
+              <button type="button" onClick={handleToastAction} className="notif-toast-cta">
+                {snapshot.urgentToastItem.actionLabel}
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 };
