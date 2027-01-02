@@ -707,7 +707,63 @@ export const IDENTIFICATION_BANK = [
     ],
   },
 
-  // ── OM — LQ (3) ──
+  // ── OM — EE (4) ──
+  {
+    topicId: 'EE',
+    prompt: 'In Engineering Economy, what acronym denotes the minimum acceptable rate of return a project must earn to be economically attractive?',
+    acceptedAnswers: ['marr', 'minimum attractive rate of return'],
+    displayAnswer: 'MARR (Minimum Attractive Rate of Return)',
+    solutionSteps: [
+      'Projects with IRR ≥ MARR (or PW ≥ 0 at MARR) are acceptable.',
+    ],
+  },
+  {
+    topicId: 'EE',
+    prompt: 'What Engineering Economy cost represents money already spent that cannot be recovered and should be ignored in future decisions?',
+    acceptedAnswers: ['sunk cost', 'sunk costs', 'sunk'],
+    displayAnswer: 'Sunk Cost',
+    solutionSteps: [
+      'Only prospective (incremental) future cash flows affect replacement and investment choices.',
+    ],
+  },
+  {
+    topicId: 'EE',
+    prompt: 'What method computes the uniform annual equivalent of owning and operating an asset over its economic service life (used in Defender vs. Challenger)?',
+    acceptedAnswers: ['euac', 'equivalent uniform annual cost', 'aw', 'annual worth'],
+    displayAnswer: 'EUAC (Equivalent Uniform Annual Cost)',
+    solutionSteps: [
+      'EUAC combines Capital Recovery (P − S)(A/P) + S·i with annual operating & maintenance costs.',
+    ],
+  },
+  {
+    topicId: 'EE',
+    prompt: 'What IRS tax depreciation system assumes zero salvage value and applies half-year convention recovery percentages?',
+    acceptedAnswers: ['macrs', 'modified accelerated cost recovery system'],
+    displayAnswer: 'MACRS (Modified Accelerated Cost Recovery System)',
+    solutionSteps: [
+      'MACRS classifies assets into 3, 5, 7, 10, 15, or 20-year property classes with zero salvage.',
+    ],
+  },
+
+  // ── OM — LQ (3 + Reliability/Sampling) ──
+  {
+    topicId: 'LQ',
+    prompt: 'In Acceptance Sampling, what acronym represents the maximum acceptable percent defective that is considered a good lot (associated with Producer’s Risk α)?',
+    acceptedAnswers: ['aql', 'acceptable quality level'],
+    displayAnswer: 'AQL (Acceptable Quality Level)',
+    solutionSteps: [
+      'Producer’s risk α = 1 − P_a(AQL) is the probability of rejecting a good lot.',
+    ],
+  },
+  {
+    topicId: 'LQ',
+    prompt: 'In System Reliability, what metric equals MTTF divided by (MTTF + MTTR) for a repairable component?',
+    acceptedAnswers: ['availability', 'inherent availability', 'a'],
+    displayAnswer: 'Inherent Availability (A)',
+    solutionSteps: [
+      'Higher reliability (MTTF) and faster repair (lower MTTR) both raise system availability.',
+    ],
+  },
   {
     topicId: 'LQ',
     prompt: 'In Total Productive Maintenance (TPM), what three factors are multiplied together to calculate Overall Equipment Effectiveness (OEE)?',
@@ -1375,6 +1431,38 @@ export const CONCEPTUAL_TF_BANK = [
     correctBoolean: false,
     solutionSteps: [
       'Standalone BCR ignores scale differences; always use incremental BCR (ΔB / ΔC) or highest NPV.',
+    ],
+  },
+  {
+    topicId: 'EE',
+    statement: 'In Engineering Economy, the capitalized cost of a perpetual uniform annual payment A at interest rate i is A / i.',
+    correctBoolean: true,
+    solutionSteps: [
+      'As n → ∞, (P/A, i, n) approaches 1 / i, so P = A / i.',
+    ],
+  },
+  {
+    topicId: 'EE',
+    statement: 'Under Double-Declining Balance (DDB) depreciation, the straight-line salvage value is subtracted from cost basis in the Year 1 depreciation calculation.',
+    correctBoolean: false,
+    solutionSteps: [
+      'DDB multiplies (2 / N) by beginning-of-year book value without subtracting salvage first, stopping only when BV reaches salvage.',
+    ],
+  },
+  {
+    topicId: 'EE',
+    statement: 'An asset’s original historical book value—not its current market trade-in value—is the proper first cost of a Defender in replacement analysis.',
+    correctBoolean: false,
+    solutionSteps: [
+      'Historical book value minus market value is a sunk cost; use current market trade-in value as the Defender investment.',
+    ],
+  },
+  {
+    topicId: 'LQ',
+    statement: 'Adding a component in parallel generally increases system reliability compared to placing components in series.',
+    correctBoolean: true,
+    solutionSteps: [
+      'Series R_s = ∏ R_i decreases with each added unit; Parallel R_p = 1 − ∏(1 − R_i) increases reliability via redundancy.',
     ],
   },
   {
@@ -2091,7 +2179,49 @@ export const CONCEPTUAL_MCQ_BANK = [
     ],
   },
 
+  // ── OM — EE ──
+  {
+    topicId: 'EE',
+    prompt: 'Which discrete compounding factor converts a uniform annual series A into a single present worth P at interest rate i over n periods?',
+    correctText: '(P/A, i, n)',
+    distractors: ['(A/P, i, n)', '(F/A, i, n)', '(P/F, i, n)'],
+    solutionSteps: [
+      'Standard Engineering Economy notation puts the desired quantity first: Find P given A → (P/A, i, n).',
+    ],
+  },
+  {
+    topicId: 'EE',
+    prompt: 'What is the effective annual interest rate for nominal annual rate r compounded continuously?',
+    correctText: 'eʳ − 1',
+    distractors: ['(1 + r)ⁿ − 1', 'r / (1 − r)', '1 − e⁻ʳ'],
+    solutionSteps: [
+      'Taking m → ∞ in (1 + r/m)ᵐ − 1 yields i_eff = eʳ − 1.',
+    ],
+  },
+  {
+    topicId: 'EE',
+    prompt: 'Which depreciation method allocates the largest depreciation deduction in Year 1 using declining fraction (N − t + 1) / [N(N + 1)/2]?',
+    correctText: "Sum-of-the-Years'-Digits (SYD)",
+    distractors: ['Straight-Line (SL)', 'Sinking Fund', 'Unit-of-Production'],
+    solutionSteps: [
+      'SYD uses a linearly declining fraction applied to (Cost − Salvage).',
+    ],
+  },
+
   // ── OM — LQ ──
+  {
+    topicId: 'LQ',
+    prompt: 'In Acceptance Sampling, what is Consumer’s Risk (β)?',
+    correctText: 'The probability of accepting a poor-quality lot at LTPD',
+    distractors: [
+      'The probability of rejecting a good lot at AQL',
+      'The average fraction defective after 100% screening',
+      'The minimum sample size required for zero defects',
+    ],
+    solutionSteps: [
+      'β = P_a(LTPD) is read directly from the OC curve at the Lot Tolerance Percent Defective.',
+    ],
+  },
   {
     topicId: 'LQ',
     prompt: 'Which SPC control chart monitors the proportion (fraction) defective in samples of varying size nᵢ?',

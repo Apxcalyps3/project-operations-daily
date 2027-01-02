@@ -5,6 +5,7 @@
  */
 
 import { FORMULA_BANK } from './formulaBank.js';
+import { CIE_CONCEPT_CARDS } from './cieTerminologyBank.js';
 
 export const FLASHCARD_SRS_STORAGE_KEY = 'pod_flashcards_srs_v1';
 
@@ -29,6 +30,7 @@ export function getFormulaSubtopic(entry = {}) {
   if (id.startsWith('opre-sim-')) return 'System Simulation';
   if (id.startsWith('opma-econ-') || id.startsWith('opma-acct-') || id.startsWith('cb-')) return 'Engineering Economy';
   if (id.startsWith('st-') || id.startsWith('fl-') || id.startsWith('ly-') || id.startsWith('fc-')) return 'Production & Facility';
+  if (id.startsWith('rel-')) return 'Reliability & Sampling';
   if (id.startsWith('lq-') || id.startsWith('ss-') || id.startsWith('tpm-')) return 'Quality & Six Sigma';
   if (id.startsWith('ergo-safety-') || id.startsWith('ergo-bosh-') || id.startsWith('ergo-noise-') || id.startsWith('ergo-wbgt') || id.startsWith('ergo-lumen-') || id.startsWith('ergo-inverse-square-') || id.startsWith('ergo-vibration-')) return 'Safety & BOSH';
   if (id.startsWith('ergo-mtm1-') || id.startsWith('ergo-standard-') || id.startsWith('ergo-time-study-') || id.startsWith('ergo-work-sampling-') || id.startsWith('ergo-wright-') || id.startsWith('ergo-man-machine')) return 'Work & Time Study';
@@ -59,174 +61,6 @@ export function getConceptSubtopic(card = {}) {
   return card.course === 'OPMA' ? 'Operations Management' : card.course === 'ERGO' ? 'Ergonomics & Safety' : 'Operations Research';
 }
 
-const CONCEPT_CARDS = [
-  {
-    id: 'concept-shadow-price',
-    course: 'OPRE',
-    kind: 'CONCEPT',
-    front: 'Shadow Price (Dual Variable yᵢ)',
-    back: 'Marginal change in optimal Z per 1-unit increase in constraint RHS bᵢ within its allowable range.',
-    note: 'A binding constraint can have a non-zero shadow price; non-binding slack constraints always have shadow price 0.',
-    solverRoute: '/solver/sensitivity',
-  },
-  {
-    id: 'concept-strong-duality',
-    course: 'OPRE',
-    kind: 'CONCEPT',
-    front: 'Strong Duality Theorem',
-    back: 'If a primal LP has a finite optimal solution x*, its dual also has a finite optimal solution y* with cᵀx* = bᵀy*.',
-    note: 'Complementary slackness pairs every primal slack with a dual variable.',
-    solverRoute: '/solver/lp',
-  },
-  {
-    id: 'concept-littles-law',
-    course: 'OPRE',
-    kind: 'CONCEPT',
-    front: "When does Little's Law (L = λW) apply?",
-    back: 'To any stable (steady-state) queueing system regardless of arrival distribution, service distribution, or number of servers.',
-    note: 'Always use the effective arrival rate λ_{eff} when balking or finite capacity K is present.',
-    solverRoute: '/solver/or-2/queueing',
-  },
-  {
-    id: 'concept-markov-memoryless',
-    course: 'OPRE',
-    kind: 'CONCEPT',
-    front: 'Markov Property (Memorylessness)',
-    back: 'The conditional probability of future state X_{t+1} depends only on current state X_t, not the prior path.',
-    note: 'An ergodic chain (irreducible, aperiodic, positive recurrent) converges to a unique steady-state vector π.',
-    solverRoute: '/solver/or-2/markov-chains',
-  },
-  {
-    id: 'concept-type-i-ii',
-    course: 'OPRE',
-    kind: 'CONCEPT',
-    front: 'Type I Error (α) vs. Type II Error (β)',
-    back: 'α = P(Reject H₀ | H₀ true). β = P(Fail to reject H₀ | H₀ false). Power = 1 − β.',
-    note: 'Lowering α raises β for a fixed sample size n; increasing n reduces both.',
-    solverRoute: '/solver/or-2/statistical-analysis',
-  },
-  {
-    id: 'concept-bottleneck',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'Theory of Constraints — Process Bottleneck',
-    back: 'The resource with the lowest effective capacity (highest utilization) governing overall system throughput.',
-    note: 'Time lost at a bottleneck is lost for the entire system; buffer before it and subordinate non-bottlenecks.',
-    solverRoute: '/solver/om/scheduling-theory',
-  },
-  {
-    id: 'concept-cp-vs-cpk',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'Cₚ vs. Cₚₖ Process Capability',
-    back: 'Cₚ measures potential spread capability assuming a centered process; Cₚₖ penalizes off-center mean shift toward the nearest spec limit.',
-    note: 'Cₚₖ ≤ Cₚ always, with equality only when the process mean equals the target midpoint.',
-    solverRoute: '/solver/om/six-sigma',
-  },
-  {
-    id: 'concept-takt-time',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'Takt Time vs. Cycle Time',
-    back: 'Takt time = available net production time ÷ customer demand (pace required). Cycle time = actual time between consecutive units produced.',
-    note: 'A line meets demand when cycle time ≤ takt time.',
-    solverRoute: '/solver/om/lean-quality',
-  },
-  {
-    id: 'concept-niosh-li',
-    course: 'ERGO',
-    kind: 'CONCEPT',
-    front: 'NIOSH Lifting Index (LI) Risk Thresholds',
-    back: 'LI = Load / RWL. LI ≤ 1.0: minimal risk; 1.0 < LI ≤ 3.0: increased risk for some workers; LI > 3.0: high risk of low-back injury.',
-    note: 'Redesign geometry (H, V, D, A, FM, CM) to raise RWL before relying on administrative controls.',
-    solverRoute: '/solver/ergo/physical',
-  },
-  {
-    id: 'concept-fitts-law',
-    course: 'ERGO',
-    kind: 'CONCEPT',
-    front: "Fitts's Law — Speed-Accuracy Tradeoff",
-    back: 'Movement time scales linearly with the Index of Difficulty ID = log₂(2D/W), where D is target distance and W is target width.',
-    note: 'Larger or closer targets minimize movement time and selection error rates.',
-    solverRoute: '/solver/ergo/cognitive',
-  },
-  {
-    id: 'concept-hierarchy-controls',
-    course: 'ERGO',
-    kind: 'CONCEPT',
-    front: 'Hierarchy of Occupational Safety Controls',
-    back: 'Most to least effective: Elimination → Substitution → Engineering Controls → Administrative Controls → PPE.',
-    note: 'PPE is always the last line of defense when upstream controls cannot remove the hazard.',
-    solverRoute: '/solver/ergo/bosh-env',
-  },
-  {
-    id: 'concept-standard-time',
-    course: 'ERGO',
-    kind: 'CONCEPT',
-    front: 'Normal Time vs. Standard Time',
-    back: 'Normal Time = Observed Time × Performance Rating Factor. Standard Time = Normal Time × (1 + Allowance Factor) [or ÷ (1 − Allowance)].',
-    note: 'Allowances cover personal needs, fatigue, and unavoidable delays (PFD).',
-    solverRoute: '/solver/ergo/time-study',
-  },
-  // ── Additional CIE Conceptual Cards ──
-  {
-    id: 'concept-bullwhip-effect',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'Bullwhip Effect (Supply Chain)',
-    back: 'Amplification of demand order variability moving upstream from customers to retailers, distributors, and suppliers.',
-    note: 'Driven by demand forecasting updates, order batching, price fluctuations, and rationing; mitigated via POS data sharing & VMI.',
-  },
-  {
-    id: 'concept-abc-classification',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'ABC Inventory Classification (Pareto Rule)',
-    back: 'Class A: ~10–20% of items, ~70–80% of annual dollar volume (tightest control). Class B: moderate. Class C: ~50% of items, ~5–10% of value.',
-    note: 'Prioritizes cycle counting frequency, forecasting effort, and safety stock review.',
-  },
-  {
-    id: 'concept-sim-verification-validation',
-    course: 'OPRE',
-    kind: 'CONCEPT',
-    front: 'Verification vs. Validation (Simulation)',
-    back: 'Verification: "Are we building the model right?" (code/logic matches conceptual design). Validation: "Are we building the right model?" (outputs match real system).',
-    note: 'Both are required before using simulation results to guide capital or staffing decisions.',
-  },
-  {
-    id: 'concept-qfd-hoq',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'QFD / House of Quality',
-    back: 'Structured matrix translating customer needs ("WHATs" / Voice of Customer) into measurable engineering characteristics ("HOWs") with correlation roof.',
-    note: 'Ranks technical targets by customer importance weights and competitive benchmarks.',
-  },
-  {
-    id: 'concept-value-engineering',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'Value Engineering (V = F / C)',
-    back: 'Improves product/process value by maximizing required Function (F) relative to total Cost (C) without sacrificing quality or reliability.',
-    note: 'Applied during design and pre-production; eliminates unnecessary cost while preserving customer-valued functions.',
-  },
-  {
-    id: 'concept-mrp-erp-mes',
-    course: 'OPMA',
-    kind: 'CONCEPT',
-    front: 'MRP vs. ERP vs. MES',
-    back: 'MRP plans dependent-demand material orders from MPS & BOM. ERP integrates enterprise-wide finance, HR, procurement & planning. MES tracks real-time shop-floor execution.',
-    note: 'ERP sits at business planning layer; MES bridges ERP plans to physical machines and operators.',
-  },
-  {
-    id: 'concept-engineering-ethics',
-    course: 'ERGO',
-    kind: 'CONCEPT',
-    front: 'Engineering Ethics — Fundamental Canon',
-    back: 'Industrial Engineers must hold paramount the safety, health, and welfare of the public, disclose conflicts of interest, and act only within areas of competence.',
-    note: 'Safety and ethical obligations override schedule pressure, cost cutting, or undocumented shortcuts.',
-  },
-];
-
 export function buildFlashcardDeck() {
   const formulaCards = FORMULA_BANK.map((entry) => ({
     id: `formula-${entry.id}`,
@@ -238,7 +72,7 @@ export function buildFlashcardDeck() {
     note: entry.note || '',
     solverRoute: entry.solverRoute || null,
   }));
-  const conceptCards = CONCEPT_CARDS.map((card) => ({
+  const conceptCards = CIE_CONCEPT_CARDS.map((card) => ({
     ...card,
     subtopic: getConceptSubtopic(card),
   }));

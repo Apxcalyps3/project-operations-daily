@@ -1154,3 +1154,22 @@ export const BoshEnvVizIcon = ({ className = 'w-full h-full' }) => (
     <text x="100" y="42" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="18">dB / WBGT</text>
   </svg>
 );
+
+// OPMA Solver & Daily Challenge — System Reliability & Acceptance Sampling (unique block diagram + OC curve)
+export const ReliabilitySamplingIcon = ({ className = 'w-full h-full' }) => (
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" className={`settings-number-icon ${className}`}>
+    {/* Input bus */}
+    <line x1="20" y1="84" x2="48" y2="84" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    {/* Parallel split */}
+    <path d="M48 84 V52 H70 M48 84 V116 H70" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="70" y="38" width="44" height="28" rx="4" stroke="currentColor" strokeWidth="4.5" fill="currentColor" fillOpacity="0.16" />
+    <rect x="70" y="102" width="44" height="28" rx="4" stroke="currentColor" strokeWidth="4.5" fill="currentColor" fillOpacity="0.16" />
+    {/* Rejoin into series block */}
+    <path d="M114 52 H132 V84 M114 116 H132 V84 M132 84 H146" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="146" y="70" width="34" height="28" rx="4" stroke="currentColor" strokeWidth="4.5" fill="currentColor" fillOpacity="0.24" />
+    {/* Bottom OC-curve mini trace */}
+    <path d="M28 168 H172" stroke="currentColor" strokeWidth="3.5" strokeOpacity="0.5" />
+    <path d="M28 144 C70 144, 86 148, 108 160 C128 166, 150 168, 172 168" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+    <text x="100" y="186" textAnchor="middle" fill="currentColor" fontFamily="Orbitron, monospace" fontWeight="800" fontSize="15">R(t) · OC</text>
+  </svg>
+);

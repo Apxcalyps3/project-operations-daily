@@ -7,7 +7,7 @@
 export const ORDERED_SOLVER_TYPES = [
   'LP', 'IP', 'SA', 'TP', 'AS', 'SR', 'NF', 'PS',
   'DP', 'QT', 'MC', 'IC', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT',
-  'ST', 'FL', 'LY', 'FC', 'CB', 'EE', 'LQ', 'SS',
+  'ST', 'FL', 'LY', 'FC', 'CB', 'EE', 'LQ', 'REL', 'SS',
   'PE', 'CE', 'MS', 'TS', 'BE',
 ];
 
@@ -39,6 +39,7 @@ export const SOLVER_ROUTE_MAP = {
   CB: '/solver/om/cost-benefit',
   EE: '/solver/om/engineering-economy',
   LQ: '/solver/om/lean-quality',
+  REL: '/solver/om/reliability-sampling',
   SS: '/solver/om/six-sigma',
   PE: '/solver/ergo/physical',
   CE: '/solver/ergo/cognitive',
@@ -76,6 +77,7 @@ export const SOLVER_LABEL_MAP = {
   CB: 'COST–BENEFIT ANALYSIS',
   EE: 'ENGINEERING ECONOMY',
   LQ: 'LEAN, MAINTENANCE & QUALITY',
+  REL: 'RELIABILITY & ACCEPTANCE SAMPLING',
   SS: 'SIX SIGMA & DOE',
   PE: 'PHYSICAL ERGONOMICS',
   CE: 'COGNITIVE ERGONOMICS',
@@ -87,7 +89,7 @@ export const SOLVER_LABEL_MAP = {
 export const OR1_SOLVER_TYPES = new Set(['LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS']);
 export const OR2_SOLVER_TYPES = new Set(['DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT']);
 export const OPRE_SOLVER_TYPES = new Set([...OR1_SOLVER_TYPES, ...OR2_SOLVER_TYPES]);
-export const OM_SOLVER_TYPES = new Set(['ST', 'FL', 'LY', 'FC', 'CB', 'EE', 'LQ', 'SS']);
+export const OM_SOLVER_TYPES = new Set(['ST', 'FL', 'LY', 'FC', 'CB', 'EE', 'LQ', 'REL', 'SS']);
 export const OPMA_SOLVER_TYPES = OM_SOLVER_TYPES;
 export const ERGO_SOLVER_TYPES = new Set(['PE', 'CE', 'MS', 'TS', 'BE']);
 

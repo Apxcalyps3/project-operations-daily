@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   QUIZ_COURSES,
   QUIZ_TEST_TYPES,
@@ -6,6 +6,11 @@ import {
   QUIZ_TOPICS,
   getTopicsByCourse,
 } from '../../services/quiz/quizTopicsRegistry';
+import {
+  computeQuizDiagnostics,
+  buildMissedItemsQuiz,
+  getWeakestTopicIds,
+} from '../../services/quiz/quizDiagnosticsService';
 
 const ITEM_PRESETS = [5, 10, 20, 50, 100, 200];
 const TIMER_PRESETS = [
@@ -17,7 +22,7 @@ const TIMER_PRESETS = [
   { label: '12h', hours: 12, minutes: 0 },
 ];
 
-const QuizSetupPanel = ({ onGenerate }) => {
+const QuizSetupPanel = ({ onGenerate, onStartCustomQuiz }) => {
   const [quizName, setQuizName] = useState('');
   const [selectedTopics, setSelectedTopics] = useState(() => ['LP', 'IP', 'QT', 'IC', 'ST']);
   const [testType, setTestType] = useState('MIXED');
@@ -28,7 +33,17 @@ const QuizSetupPanel = ({ onGenerate }) => {
   const [timerMinutes, setTimerMinutes] = useState(30);
   const [showStopwatch, setShowStopwatch] = useState(false);
   const [hideTimer, setHideTimer] = useState(false);
+  const [allowReferenceTables, setAllowReferenceTables] = useState(false);
+  const [showReadiness, setShowReadiness] = useState(false);
+  const [readinessCourse, setReadinessCourse] = useState('ALL');
   const [errorMsg, setErrorMsg] = useState('');
+
+  const diagnostics = useMemo(() => computeQuizDiagnostics(), []);
+  const weakestIds = useMemo(() => getWeakestTopicIds(diagnostics, 5), [diagnostics]);
+  const readinessRows = useMemo(() => {
+    if (readinessCourse === 'ALL') return diagnostics.topics;
+    return diagnostics.topics.filter((t) => t.course === readinessCourse);
+  }, [diagnostics.topics, readinessCourse]);
 
   const toggleTopic = (id) => {
     setErrorMsg('');
@@ -99,6 +114,7 @@ const QuizSetupPanel = ({ onGenerate }) => {
         itemCount: clamped,
         showStopwatch: timerMode === 'UNTIMED' ? showStopwatch : false,
         hideTimer: timerMode === 'COUNTDOWN' ? hideTimer : false,
+        allowReferenceTables,
         timerMode,
         timeLimitSeconds: totalSeconds,
       });
@@ -117,6 +133,28 @@ const QuizSetupPanel = ({ onGenerate }) => {
     setTimerMode('COUNTDOWN');
     setTimerHours(3);
     setTimerMinutes(0);
+  };
+
+  const handleRetryMissed = () => {
+    if (diagnostics.missedItems.length === 0) return;
+    try {
+      const retryQuiz = buildMissedItemsQuiz(diagnostics.missedItems, { allowReferenceTables });
+      if (typeof onStartCustomQuiz === 'function') onStartCustomQuiz(retryQuiz);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Unable to build Retry Missed Items drill.');
+    }
+  };
+
+  const handleDrillWeakest = () => {
+    if (weakestIds.length === 0) return;
+    setErrorMsg('');
+    setQuizName(`Weakest ${weakestIds.length} Topics Drill`);
+    setSelectedTopics(weakestIds);
+    setTestType('MIXED');
+    setContentFocus('MIXED');
+    setItemCount(Math.max(10, Math.min(50, weakestIds.length * 5)));
+    setTimerMode('UNTIMED');
+    setShowStopwatch(true);
   };
 
   return (
@@ -138,21 +176,131 @@ const QuizSetupPanel = ({ onGenerate }) => {
               <div style={{ fontSize: '0.84rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--neon)' }}>
                 QUIZ NAME (OPTIONAL)
               </div>
-              <button
-                type="button"
-                onClick={applyCieMockPreset}
-                className="pill-btn"
-                style={{
-                  fontSize: '0.72rem',
-                  padding: '5px 12px',
-                  fontWeight: 800,
-                  backgroundColor: 'var(--neon)',
-                  color: 'var(--on-neon)',
-                }}
-              >
-                CIE 150-ITEM MOCK PRESET (3H)
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={applyCieMockPreset}
+                  className="pill-btn"
+                  style={{
+                    fontSize: '0.72rem',
+                    padding: '5px 12px',
+                    fontWeight: 800,
+                    backgroundColor: 'var(--neon)',
+                    color: 'var(--on-neon)',
+                  }}
+                >
+                  CIE 150-ITEM MOCK PRESET (3H)
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRetryMissed}
+                  disabled={diagnostics.missedItems.length === 0}
+                  className="pill-btn"
+                  title={
+                    diagnostics.missedItems.length === 0
+                      ? 'No missed items in Quiz History yet'
+                      : `Launch drill with ${Math.min(30, diagnostics.missedItems.length)} missed items`
+                  }
+                  style={{
+                    fontSize: '0.72rem',
+                    padding: '5px 12px',
+                    fontWeight: 800,
+                    opacity: diagnostics.missedItems.length === 0 ? 0.48 : 1,
+                    cursor: diagnostics.missedItems.length === 0 ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  RETRY MISSED ITEMS ({diagnostics.missedItems.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDrillWeakest}
+                  disabled={weakestIds.length === 0}
+                  className="pill-btn"
+                  title={
+                    weakestIds.length === 0
+                      ? 'Complete a quiz to unlock weakest-topic drills'
+                      : `Select lowest ${weakestIds.length} accuracy topic(s)`
+                  }
+                  style={{
+                    fontSize: '0.72rem',
+                    padding: '5px 12px',
+                    fontWeight: 800,
+                    opacity: weakestIds.length === 0 ? 0.48 : 1,
+                    cursor: weakestIds.length === 0 ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  DRILL WEAKEST {weakestIds.length > 0 ? weakestIds.length : 5} TOPICS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowReadiness((v) => !v)}
+                  className="pill-btn"
+                  style={{ fontSize: '0.72rem', padding: '5px 12px', fontWeight: 700 }}
+                >
+                  {showReadiness ? 'HIDE READINESS ▲' : 'CIE READINESS ▼'}
+                </button>
+              </div>
             </div>
+
+            {showReadiness && (
+              <div className="readiness-panel" role="region" aria-label="CIE Readiness Breakdown">
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                  <div style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--neon)', letterSpacing: '0.08em' }}>
+                    CIE READINESS BREAKDOWN — {diagnostics.totalAttempts} ATTEMPTS · {diagnostics.overallAccuracyPct}% OVERALL
+                  </div>
+                  <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                    {['ALL', 'OPRE', 'OPMA', 'ERGO'].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setReadinessCourse(c)}
+                        className="pill-btn"
+                        style={{
+                          fontSize: '0.66rem',
+                          padding: '3px 8px',
+                          background: readinessCourse === c ? 'var(--neon)' : 'transparent',
+                          color: readinessCourse === c ? 'var(--on-neon)' : 'var(--text-main)',
+                        }}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {readinessRows.length === 0 ? (
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', padding: '8px 0' }}>
+                    No quiz attempts recorded for this filter yet. Complete a quiz to populate per-topic accuracy and pacing stats.
+                  </div>
+                ) : (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table className="exam-ref-table">
+                      <thead>
+                        <tr>
+                          <th>Topic</th>
+                          <th>Course</th>
+                          <th>Accuracy</th>
+                          <th>Avg Time</th>
+                          <th>Items</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {readinessRows.map((row) => (
+                          <tr key={row.topicId}>
+                            <td style={{ textAlign: 'left', fontWeight: 700 }}>{row.label}</td>
+                            <td>{row.course}</td>
+                            <td style={{ fontWeight: 800, color: row.accuracyPct >= 75 ? 'var(--neon)' : row.accuracyPct >= 50 ? '#f59e0b' : '#ef4444' }}>
+                              {row.accuracyPct}%
+                            </td>
+                            <td>{row.avgSecondsPerItem !== null ? `${row.avgSecondsPerItem}s/item` : '—'}</td>
+                            <td>{row.correct}/{row.attempts}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
             <input
               type="text"
               maxLength={80}
@@ -492,6 +640,29 @@ const QuizSetupPanel = ({ onGenerate }) => {
                 </div>
               </div>
             )}
+            <label
+              style={{
+                display: 'inline-flex',
+                alignSelf: 'flex-start',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                color: 'var(--text-main)',
+                cursor: 'pointer',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                border: '1px solid var(--border-panel, #333333)',
+                backgroundColor: 'var(--surface-highlight)',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={allowReferenceTables}
+                onChange={(e) => setAllowReferenceTables(e.target.checked)}
+              />
+              ALLOW REFERENCE TABLES (Open-table mode: Z, t, χ², F, SPC &amp; TVM only — formulas stay locked)
+            </label>
           </section>
 
           {errorMsg && (

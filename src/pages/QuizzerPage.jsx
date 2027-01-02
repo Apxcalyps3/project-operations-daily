@@ -22,6 +22,26 @@ const QuizzerPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleStartCustomQuiz = (customQuiz) => {
+    if (!customQuiz) return;
+    setQuiz(customQuiz);
+    saveActiveQuiz(customQuiz);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleFlag = useCallback((itemId) => {
+    setQuiz((prev) => {
+      if (!prev || prev.status !== 'ONGOING') return prev;
+      const current = Array.isArray(prev.flaggedItemIds) ? prev.flaggedItemIds : [];
+      const next = current.includes(itemId)
+        ? current.filter((id) => id !== itemId)
+        : [...current, itemId];
+      const updated = { ...prev, flaggedItemIds: next };
+      saveActiveQuiz(updated);
+      return updated;
+    });
+  }, []);
+
   const handleAnswerChange = (itemId, value) => {
     setQuiz((prev) => {
       if (!prev || prev.status !== 'ONGOING') return prev;
@@ -110,11 +130,12 @@ const QuizzerPage = () => {
       <Navbar backTo="/" label="RETURN TO MAIN SYSTEM" />
 
       {!quiz ? (
-        <QuizSetupPanel onGenerate={handleGenerate} />
+        <QuizSetupPanel onGenerate={handleGenerate} onStartCustomQuiz={handleStartCustomQuiz} />
       ) : quiz.status === 'ONGOING' ? (
         <QuizRunnerView
           quiz={quiz}
           onAnswerChange={handleAnswerChange}
+          onToggleFlag={handleToggleFlag}
           onMarkDone={handleMarkDone}
           onRename={handleRenameQuiz}
           onAbandon={handleAbandonOrNew}

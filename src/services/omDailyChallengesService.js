@@ -38,6 +38,7 @@ import {
   solveCapabilitySPC,
 } from './om/leanQualityEngine.js';
 import { runEngineeringEconomy } from './om/engineeringEconomyEngine.js';
+import { runReliabilitySampling } from './om/reliabilitySamplingEngine.js';
 
 export const OM_CHALLENGE_KEYS = {
   OM_ST: 'op_challenge_om_st_solved',
@@ -47,6 +48,7 @@ export const OM_CHALLENGE_KEYS = {
   OM_CB: 'op_challenge_om_cb_solved',
   OM_EE: 'op_challenge_om_ee_solved',
   OM_LQ: 'op_challenge_om_lq_solved',
+  OM_REL: 'op_challenge_om_rel_solved',
 };
 
 function getDateHash(dateStr) {
@@ -676,6 +678,72 @@ export function getDailyOMEModel(dateStr) {
   };
 }
 
+/* ── Track 8: OM_REL (System Reliability & Acceptance Sampling) ── */
+export function getDailyOMRELModel(dateStr) {
+  const hash = getDateHash(dateStr);
+  const variant = hash % 3;
+  const shift = hash % 5;
+
+  if (variant === 0) {
+    const r1 = Number((0.90 + shift * 0.015).toFixed(3));
+    const r2 = Number((0.88 + ((hash >> 2) % 5) * 0.015).toFixed(3));
+    const input = { topology: 'PARALLEL', reliabilities: [r1, r2] };
+    const res = runReliabilitySampling('SYSTEM_RELIABILITY', input);
+    const ans = Number((1 - (1 - r1) * (1 - r2)).toFixed(4));
+    return {
+      type: 'OM_REL',
+      solverCode: 'REL',
+      solverRoute: '/solver/om/reliability-sampling',
+      subType: 'REL_PARALLEL',
+      title: 'DAILY RELIABILITY — PARALLEL REDUNDANCY',
+      prompt: `FIND PARALLEL SYSTEM RELIABILITY R_p FOR R₁ = ${r1}, R₂ = ${r2}`,
+      inputLabel: 'R_p:',
+      solverModel: { mode: 'SYSTEM_RELIABILITY', input },
+      correctValue: ans,
+      explanation: `${res.summary} R_p = 1 − (1 − ${r1})(1 − ${r2}) = ${ans}.`,
+    };
+  }
+
+  if (variant === 1) {
+    const lambda = 0.002 + (shift % 4) * 0.001;
+    const mttr = 5 + (hash % 4) * 5;
+    const mttf = 1 / lambda;
+    const avail = Number((mttf / (mttf + mttr)).toFixed(4));
+    const input = { lambda, time: 100, mttr, targetR: 0.9 };
+    return {
+      type: 'OM_REL',
+      solverCode: 'REL',
+      solverRoute: '/solver/om/reliability-sampling',
+      subType: 'REL_AVAILABILITY',
+      title: 'DAILY RELIABILITY — INHERENT AVAILABILITY',
+      prompt: `FIND AVAILABILITY A FOR λ = ${lambda}/hr AND MTTR = ${mttr} hr`,
+      inputLabel: 'A (decimal):',
+      solverModel: { mode: 'EXPONENTIAL_AVAILABILITY', input },
+      correctValue: avail,
+      explanation: `MTTF = 1/λ = ${mttf.toFixed(1)} hr; A = MTTF / (MTTF + MTTR) = ${avail}.`,
+    };
+  }
+
+  const n = 40 + shift * 10;
+  const c = 1 + (hash % 2);
+  const aqlPct = 1.5;
+  const input = { lotSize: 1000, sampleSize: n, acceptNum: c, aqlPct, ltpdPct: 7.0, method: 'BINOMIAL' };
+  const res = runReliabilitySampling('ACCEPTANCE_SAMPLING', input);
+  const pa = Number(res.metrics?.[0]?.value ?? 0);
+  return {
+    type: 'OM_REL',
+    solverCode: 'REL',
+    solverRoute: '/solver/om/reliability-sampling',
+    subType: 'REL_ACCEPTANCE',
+    title: 'DAILY QUALITY — ACCEPTANCE SAMPLING P_a(AQL)',
+    prompt: `FIND P_a AT AQL = ${aqlPct}% FOR SINGLE PLAN (N=1000, n=${n}, c=${c})`,
+    inputLabel: 'P_a:',
+    solverModel: { mode: 'ACCEPTANCE_SAMPLING', input },
+    correctValue: Number(pa.toFixed(4)),
+    explanation: res.summary,
+  };
+}
+
 export function getOMChallengeModelForDate(track, dateStr) {
   switch (String(track).toUpperCase()) {
     case 'OM_ST':
@@ -692,6 +760,8 @@ export function getOMChallengeModelForDate(track, dateStr) {
       return getDailyOMEModel(dateStr);
     case 'OM_LQ':
       return getDailyOMLQModel(dateStr);
+    case 'OM_REL':
+      return getDailyOMRELModel(dateStr);
     default:
       return null;
   }
@@ -871,12 +941,12 @@ function matchesOMChallenge(normTrack, candidate, model) {
 }
 
 export function matchesOMModelForDateAndTrack(normTrack, candidateModel, dateKey) {
-  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ'];
+  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ', 'OM_REL'];
   return tracks.some((t) => matchesOMChallenge(normTrack, candidateModel, getOMChallengeModelForDate(t, dateKey)));
 }
 
 export function checkMatchesOMCurrentDailyProblem(normTrack, candidateModel, todayKey) {
-  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ'];
+  const tracks = ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ', 'OM_REL'];
   for (const t of tracks) {
     const model = getOMChallengeModelForDate(t, todayKey);
     if (matchesOMChallenge(normTrack, candidateModel, model)) {

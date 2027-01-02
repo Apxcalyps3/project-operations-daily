@@ -124,7 +124,7 @@ const TAB_CONTENT = {
     cards: [
       {
         title: '6 CORE HUBS',
-        text: 'Jump between SOLVER (31 engines), DAILY CHALLENGE (20 tracks), QUIZZER (30 topics), HISTORY, VISUALS (25 diagrams), and FLASHCARDS (140 cards) from Home.',
+        text: 'Jump between SOLVER (32 engines), DAILY CHALLENGE (21 tracks), QUIZZER (31 topics), HISTORY, VISUALS (25 diagrams), and FLASHCARDS (220 cards) from Home.',
       },
       {
         title: 'UNIFIED COURSE CHIPS',
@@ -216,7 +216,7 @@ const TAB_CONTENT = {
   challenges: {
     cards: [
       {
-        title: '20 DAILY TRACKS',
+        title: '21 DAILY TRACKS',
         text: 'Solve deterministically seeded daily problems across 8 OPRE, 7 OPMA, and 5 ERGO tracks—new problems go live at local midnight.',
       },
       {

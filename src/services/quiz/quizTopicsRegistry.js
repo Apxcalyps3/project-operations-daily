@@ -283,6 +283,15 @@ export const QUIZ_TOPICS = [
     supportsVisual: false,
   },
   {
+    id: 'EE',
+    label: 'Engineering Economy',
+    shortLabel: 'EE',
+    course: 'OPMA',
+    solverRoute: '/solver/om/engineering-economy',
+    visualModule: null,
+    supportsVisual: false,
+  },
+  {
     id: 'LQ',
     label: 'Lean, TPM & Quality',
     shortLabel: 'LQ',

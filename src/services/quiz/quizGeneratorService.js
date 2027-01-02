@@ -64,7 +64,9 @@ import { solveCenterOfGravity } from '../om/facilityLocationEngine.js';
 import { solvePairwiseExchange } from '../om/facilityLayoutEngine.js';
 import { solveTimeSeriesForecast } from '../om/forecastingEngine.js';
 import { solveSingleProjectCBA } from '../om/costBenefitEngine.js';
+import { runEngineeringEconomy, generateRandomEEProblem } from '../om/engineeringEconomyEngine.js';
 import { solveOEETEEP } from '../om/leanQualityEngine.js';
+import { runReliabilitySampling } from '../om/reliabilitySamplingEngine.js';
 import { generateRandomSixSigmaProblem, solveHypothesisAnova } from '../om/sixSigmaEngine.js';
 import {
   generateRandomPhysicalErgoProblem,
@@ -935,7 +937,101 @@ function buildComputationalProblem(topicId) {
       };
     }
 
+    case 'EE': {
+      const sub = pickRandom(['TVM_FP', 'TVM_IEFF', 'DEP_SL', 'BREAKEVEN']);
+      if (sub === 'TVM_FP') {
+        const P = pickRandom([5000, 8000, 10000, 12000, 15000, 20000]);
+        const ratePct = pickRandom([5, 6, 8, 10, 12]);
+        const n = pickRandom([3, 4, 5, 6, 8, 10]);
+        const i = ratePct / 100;
+        const F = P * (1 + i) ** n;
+        const model = generateRandomEEProblem('TVM');
+        return {
+          model: { ...model, principal: P, ratePct, n },
+          questionLabel: 'Future Worth F',
+          prompt: `An investment of $${P.toLocaleString()} earns ${ratePct}% effective annual interest compounded annually for ${n} years. What is its Future Worth (F)?`,
+          canonicalNumeric: Number(F.toFixed(2)),
+          unit: '',
+          decimals: 2,
+          solutionSteps: [
+            `F = P(1 + i)^n = ${P} × (1 + ${i})^${n}`,
+            `F = ${P} × ${((1 + i) ** n).toFixed(5)} = ${F.toFixed(2)}.`,
+          ],
+        };
+      }
+      if (sub === 'TVM_IEFF') {
+        const rPct = pickRandom([6, 8, 10, 12, 16, 18]);
+        const m = pickRandom([2, 4, 12]);
+        const r = rPct / 100;
+        const iEffPct = ((1 + r / m) ** m - 1) * 100;
+        return {
+          model: { mode: 'TVM', input: { principal: 10000, ratePct: rPct, n: 1, compoundingPerYear: m } },
+          questionLabel: 'Effective Annual Rate (%)',
+          prompt: `Find the effective annual interest rate (%) for a nominal rate of ${rPct}% per year compounded ${m === 2 ? 'semi-annually (m=2)' : m === 4 ? 'quarterly (m=4)' : 'monthly (m=12)'}.`,
+          canonicalNumeric: Number(iEffPct.toFixed(3)),
+          unit: '%',
+          decimals: 3,
+          solutionSteps: [
+            `i_eff = (1 + r/m)^m − 1 = (1 + ${r}/${m})^${m} − 1`,
+            `i_eff = ${(iEffPct / 100).toFixed(6)} = ${iEffPct.toFixed(3)}%.`,
+          ],
+        };
+      }
+      if (sub === 'DEP_SL') {
+        const cost = pickRandom([50000, 80000, 100000, 120000, 150000]);
+        const salvage = pickRandom([5000, 10000, 15000, 20000]);
+        const life = pickRandom([5, 8, 10]);
+        const dep = (cost - salvage) / life;
+        runEngineeringEconomy('DEPRECIATION', { cost, salvage, life, method: 'SL' });
+        return {
+          model: { mode: 'DEPRECIATION', input: { cost, salvage, life, method: 'SL' } },
+          questionLabel: 'Annual Depreciation ($)',
+          prompt: `A machine costs $${cost.toLocaleString()}, has a salvage value of $${salvage.toLocaleString()}, and a useful life of ${life} years. Compute the annual Straight-Line depreciation expense.`,
+          canonicalNumeric: Number(dep.toFixed(2)),
+          unit: '',
+          decimals: 2,
+          solutionSteps: [
+            `D_SL = (Cost − Salvage) / N = (${cost} − ${salvage}) / ${life} = ${dep.toFixed(2)}.`,
+          ],
+        };
+      }
+      const fc = pickRandom([30000, 40000, 60000, 80000]);
+      const vc = pickRandom([15, 20, 25, 30]);
+      const p = vc + pickRandom([15, 20, 25]);
+      const bep = fc / (p - vc);
+      return {
+        model: { mode: 'BREAKEVEN', input: { fixedCost: fc, pricePerUnit: p, varCostPerUnit: vc } },
+        questionLabel: 'Break-Even Quantity (units)',
+        prompt: `A plant has Fixed Cost FC = $${fc.toLocaleString()}, selling price P = $${p}/unit, and variable cost v = $${vc}/unit. Compute the break-even quantity (units).`,
+        canonicalNumeric: Number(bep.toFixed(2)),
+        unit: 'units',
+        decimals: 2,
+        solutionSteps: [
+          `Q_BE = FC / (P − v) = ${fc} / (${p} − ${vc}) = ${bep.toFixed(2)} units.`,
+        ],
+      };
+    }
+
     case 'LQ': {
+      if (Math.random() < 0.28) {
+        const r1 = pickRandom([0.85, 0.9, 0.92, 0.95]);
+        const r2 = pickRandom([0.88, 0.9, 0.94, 0.96]);
+        const useParallel = Math.random() < 0.5;
+        const out = runReliabilitySampling('SYSTEM_RELIABILITY', {
+          topology: useParallel ? 'PARALLEL' : 'SERIES',
+          reliabilities: [r1, r2],
+        });
+        const val = useParallel ? 1 - (1 - r1) * (1 - r2) : r1 * r2;
+        return {
+          model: { topology: useParallel ? 'PARALLEL' : 'SERIES', reliabilities: [r1, r2] },
+          questionLabel: 'System Reliability',
+          prompt: `Compute the ${useParallel ? 'parallel (active redundant)' : 'series'} system reliability for two independent components with R₁ = ${r1} and R₂ = ${r2}.`,
+          canonicalNumeric: Number(val.toFixed(4)),
+          unit: '',
+          decimals: 4,
+          solutionSteps: [out.summary],
+        };
+      }
       const model = generateRandomLeanQualityProblem('OEE_TEEP');
       const res = solveOEETEEP(model);
       const val = Number(res?.oeePct);
@@ -1573,6 +1669,7 @@ export function generateQuiz({
   itemCount = 10,
   showStopwatch = false,
   hideTimer = false,
+  allowReferenceTables = false,
   timerMode = 'UNTIMED',
   timeLimitSeconds = 0,
   name = '',
@@ -1825,6 +1922,7 @@ export function generateQuiz({
     alarmEnabled: true,
     alarmQueue: [],
     timestamps: [],
+    flaggedItemIds: [],
     config: {
       topicIds: [...validTopicIds],
       testType,
@@ -1832,6 +1930,7 @@ export function generateQuiz({
       itemCount: clampedCount,
       showStopwatch: normalizedTimerMode === 'UNTIMED' ? Boolean(showStopwatch) : false,
       hideTimer: normalizedTimerMode === 'COUNTDOWN' ? Boolean(hideTimer) : false,
+      allowReferenceTables: Boolean(allowReferenceTables),
       timerMode: normalizedTimerMode,
       timeLimitSeconds: clampedTimeLimit,
     },
