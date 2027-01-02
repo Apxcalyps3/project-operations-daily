@@ -8274,6 +8274,23 @@ input::placeholder {
   }
 }
 
+@media (max-width: 480px) {
+  .top-right-actions {
+    background: var(--bg-primary, #000000) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  [data-theme='light'] .top-right-actions {
+    background: var(--bg-primary, #f4f7f5) !important;
+    box-shadow: 0 2px 8px rgba(6, 78, 59, 0.12);
+  }
+  .page-shell {
+    padding-top: max(62px, calc(54px + env(safe-area-inset-top))) !important;
+  }
+}
+
 @media (max-width: 340px) {
   .top-right-actions {
     flex-wrap: wrap !important;
@@ -8557,6 +8574,31 @@ input::placeholder {
   .top-return-arrow-btn,
   .perspective-grid-bg {
     display: none !important;
+  }
+  .formula-sheet-backdrop {
+    position: static !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  .formula-sheet-modal {
+    border: none !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+    max-height: none !important;
+    width: 100% !important;
+  }
+  .formula-sheet-list {
+    overflow: visible !important;
+    max-height: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .formula-sheet-item {
+    border: 1px solid #333 !important;
+    background: #fff !important;
+    color: #111 !important;
+    break-inside: avoid;
   }
   .exam-ref-table th,
   .exam-ref-table td {

@@ -29,6 +29,127 @@ const TABLE_TABS = [
 
 const renderSafeTopic = (str) => renderMathFormulaToHtml(str);
 
+const escapeCsvCell = (value) => {
+  const s = String(value ?? '').replace(/\{([^}]*)\}/g, '($1)');
+  if (/[",\n\r]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+};
+
+const getActiveLookupTables = (activeTable, tvmRate) => {
+  switch (activeTable) {
+    case 'Z':
+      return {
+        slug: 'z',
+        title: 'Standard Normal (Z) Lookup Tables',
+        tables: [
+          { caption: 'STANDARD NORMAL CRITICAL VALUES (Z)', table: Z_CRITICAL_TABLE },
+          { caption: 'CUMULATIVE NORMAL REFERENCE Φ(z) = P(Z ≤ z)', table: Z_CUMULATIVE_TABLE },
+        ],
+      };
+    case 'T':
+      return {
+        slug: 't',
+        title: "Student's t Critical Values",
+        tables: [
+          { caption: "STUDENT'S t CRITICAL VALUES (TWO-TAILED α; HALVE α FOR ONE-TAILED)", table: T_TABLE },
+        ],
+      };
+    case 'CHI2':
+      return {
+        slug: 'chi2',
+        title: 'Chi-Square (χ²) Critical Values',
+        tables: [
+          { caption: 'CHI-SQUARE (χ²) UPPER-TAIL CRITICAL VALUES', table: CHI2_TABLE },
+        ],
+      };
+    case 'F':
+      return {
+        slug: 'f-005',
+        title: 'F-Distribution Critical Values (α = 0.05)',
+        tables: [
+          { caption: 'F-DISTRIBUTION CRITICAL VALUES (α = 0.05)', table: F_TABLE_005 },
+        ],
+      };
+    case 'SPC':
+      return {
+        slug: 'spc-constants',
+        title: 'SPC Control Chart Constants',
+        tables: [
+          { caption: 'SPC CONTROL CHART CONSTANTS (X̄–R, X̄–s, σ̂ = R̄ / d₂)', table: SPC_CONSTANTS_TABLE },
+        ],
+      };
+    case 'TVM':
+      return {
+        slug: `tvm-${tvmRate}pct`,
+        title: `Discrete Compounding Factors (i = ${tvmRate}%)`,
+        tables: [
+          { caption: `DISCRETE COMPOUNDING FACTORS — i = ${tvmRate}%`, table: getTvmFactorTable(tvmRate) },
+        ],
+      };
+    default:
+      return {
+        slug: 'z',
+        title: 'Standard Normal (Z) Lookup Tables',
+        tables: [
+          { caption: 'STANDARD NORMAL CRITICAL VALUES (Z)', table: Z_CRITICAL_TABLE },
+          { caption: 'CUMULATIVE NORMAL REFERENCE Φ(z) = P(Z ≤ z)', table: Z_CUMULATIVE_TABLE },
+        ],
+      };
+  }
+};
+
+const buildLookupTablesHtmlDocument = (title, tableEntries) => {
+  const sectionsHtml = tableEntries
+    .map(
+      ({ caption, table }) => `
+    <section class="tbl-section">
+      <h2>${renderSafeTopic(caption)}</h2>
+      <table>
+        <thead>
+          <tr>${table.headers.map((h) => `<th>${renderMathFormulaToHtml(h)}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          ${table.rows
+            .map(
+              (row) => `<tr>${row.map((cell) => `<td>${renderSafeTopic(cell)}</td>`).join('')}</tr>`
+            )
+            .join('\n          ')}
+        </tbody>
+      </table>
+    </section>`
+    )
+    .join('\n');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Operations Daily — ${renderSafeTopic(title).replace(/<[^>]+>/g, '')}</title>
+<style>
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 22px; color: #111; background: #fff; line-height: 1.4; }
+  h1 { font-size: 1.2rem; margin: 0 0 4px; letter-spacing: 0.05em; color: #111; }
+  .meta { font-size: 0.78rem; color: #333; margin-bottom: 16px; }
+  .tbl-section { margin: 18px 0; break-inside: avoid; }
+  h2 { font-size: 0.88rem; margin: 0 0 8px; padding-bottom: 3px; border-bottom: 2px solid #111; color: #111; letter-spacing: 0.06em; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #fff; color: #111; }
+  th, td { border: 1px solid #333; padding: 5px 8px; text-align: center; background: #fff; color: #111; }
+  th { font-weight: 800; background: #f3f4f6; }
+  tbody tr:nth-child(even) td { background: #fafafa; }
+  ${MATH_FORMULA_EXPORT_CSS}
+  @media print { body { margin: 10mm; } th { background: #efefef !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+  <h1>OPERATIONS DAILY — ${renderSafeTopic(title)}</h1>
+  <div class="meta">POD.VER.7.0.0 · Exported ${new Date().toISOString().slice(0, 10)}</div>
+  ${sectionsHtml}
+</body>
+</html>`;
+};
+
 const LookupTableView = ({ table, query, caption }) => {
   const q = String(query || '').trim().toLowerCase();
   const rows = q
@@ -219,6 +340,88 @@ const FormulaSheetButton = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleDownloadTableCsv = () => {
+    const { slug, tables } = getActiveLookupTables(activeTable, tvmRate);
+    const csvBlocks = tables.map(({ caption, table }) => {
+      const headerLine = table.headers.map(escapeCsvCell).join(',');
+      const rowLines = table.rows.map((row) => row.map(escapeCsvCell).join(','));
+      return [escapeCsvCell(caption), headerLine, ...rowLines].join('\n');
+    });
+    const csv = `\uFEFF${csvBlocks.join('\n\n')}\n`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `operations-daily-${slug}-table.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadAllTablesHtml = () => {
+    const allEntries = [
+      ...getActiveLookupTables('Z', tvmRate).tables,
+      ...getActiveLookupTables('T', tvmRate).tables,
+      ...getActiveLookupTables('CHI2', tvmRate).tables,
+      ...getActiveLookupTables('F', tvmRate).tables,
+      ...getActiveLookupTables('SPC', tvmRate).tables,
+      ...getActiveLookupTables('TVM', tvmRate).tables,
+    ];
+    const html = buildLookupTablesHtmlDocument('ALL EXAM LOOKUP TABLES', allEntries);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'operations-daily-lookup-tables.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePrintActiveTable = () => {
+    const { title, tables } = getActiveLookupTables(activeTable, tvmRate);
+    const html = buildLookupTablesHtmlDocument(title, tables);
+    try {
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!doc || !iframe.contentWindow) {
+        iframe.remove();
+        window.print();
+        return;
+      }
+      doc.open();
+      doc.write(html);
+      doc.close();
+      const cleanup = () => {
+        window.setTimeout(() => {
+          iframe.remove();
+        }, 500);
+      };
+      iframe.contentWindow.focus();
+      iframe.contentWindow.addEventListener('afterprint', cleanup, { once: true });
+      window.setTimeout(() => {
+        try {
+          iframe.contentWindow.print();
+        } catch {
+          window.print();
+        }
+        window.setTimeout(() => iframe.remove(), 4000);
+      }, 60);
+    } catch {
+      window.print();
+    }
+  };
+
   return (
     <>
       <button
@@ -288,22 +491,24 @@ const FormulaSheetButton = () => {
                   style={{ display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}
                   className="formula-sheet-no-print"
                 >
-                  {effectiveTab === 'FORMULAS' && (
-                    <button
-                      type="button"
-                      className="pill-btn"
-                      onClick={handleDownloadHtml}
-                      aria-label="Download Formula Cheat Sheet as HTML"
-                      style={{ fontSize: '0.7rem', padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
-                    >
-                      <DownloadIcon /> DOWNLOAD
-                    </button>
-                  )}
                   <button
                     type="button"
                     className="pill-btn"
-                    onClick={() => window.print()}
-                    aria-label="Print current sheet"
+                    onClick={effectiveTab === 'TABLES' ? handleDownloadTableCsv : handleDownloadHtml}
+                    aria-label={
+                      effectiveTab === 'TABLES'
+                        ? 'Download active lookup table as CSV'
+                        : 'Download Formula Cheat Sheet as HTML'
+                    }
+                    style={{ fontSize: '0.7rem', padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    <DownloadIcon /> DOWNLOAD
+                  </button>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={effectiveTab === 'TABLES' ? handlePrintActiveTable : () => window.print()}
+                    aria-label={effectiveTab === 'TABLES' ? 'Print active lookup table' : 'Print current sheet'}
                     style={{ fontSize: '0.7rem', padding: '4px 10px' }}
                   >
                     PRINT
@@ -431,19 +636,30 @@ const FormulaSheetButton = () => {
                           );
                         })}
                       </div>
-                      {activeTable === 'TVM' && (
-                        <select
-                          value={tvmRate}
-                          onChange={(e) => setTvmRate(Number(e.target.value))}
-                          aria-label="Select TVM interest rate"
-                          className="pill-select"
-                          style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                        {activeTable === 'TVM' && (
+                          <select
+                            value={tvmRate}
+                            onChange={(e) => setTvmRate(Number(e.target.value))}
+                            aria-label="Select TVM interest rate"
+                            className="pill-select"
+                            style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
+                          >
+                            {TVM_RATES.map((r) => (
+                              <option key={r} value={r}>i = {r}%</option>
+                            ))}
+                          </select>
+                        )}
+                        <button
+                          type="button"
+                          className="pill-btn"
+                          onClick={handleDownloadAllTablesHtml}
+                          aria-label="Download all lookup tables as HTML"
+                          style={{ fontSize: '0.7rem', padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}
                         >
-                          {TVM_RATES.map((r) => (
-                            <option key={r} value={r}>i = {r}%</option>
-                          ))}
-                        </select>
-                      )}
+                          <DownloadIcon /> ALL TABLES (.HTML)
+                        </button>
+                      </div>
                     </div>
                     <input
                       ref={searchRef}

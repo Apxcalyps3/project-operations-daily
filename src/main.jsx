@@ -7,6 +7,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Analytics } from '@vercel/analytics/react';
 import App from './App.jsx';
+import { initPwaUpdates } from './services/pwaUpdateService';
 import './assets/styles/global.css';
 
 // Flat Mode (#38): restore reduced motion/glow preference before first paint
@@ -39,15 +40,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>,
 );
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    try {
-      sessionStorage.removeItem('pod_preload_reloaded');
-    } catch {
-      // ignore storage errors
-    }
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Non-fatal: app remains functional without service worker
-    });
-  });
-}
+initPwaUpdates();

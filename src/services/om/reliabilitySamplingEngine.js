@@ -80,7 +80,7 @@ export function solveSystemReliability(input = {}) {
     systemR = components.reduce((acc, r) => acc * r, 1);
     steps.push({
       title: '1. Series Reliability Model',
-      formula: 'R_s = R_1 \\cdot R_2 \\cdots R_n',
+      formula: 'R_s = R_1 · R_2 ··· R_n',
       detail: `Multiply all ${components.length} component reliabilities: ${components.map((r) => r.toFixed(4)).join(' × ')} = ${systemR.toFixed(6)}.`,
     });
     steps.push({
@@ -104,7 +104,7 @@ export function solveSystemReliability(input = {}) {
     systemR = 1 - failProd;
     steps.push({
       title: '1. Parallel Unreliability',
-      formula: 'F_p = (1 - R_1)(1 - R_2) \\cdots (1 - R_n)',
+      formula: 'F_p = (1 - R_1)(1 - R_2) ··· (1 - R_n)',
       detail: `Multiply individual failure probabilities: ${components.map((r) => (1 - r).toFixed(4)).join(' × ')} = ${failProd.toFixed(6)}.`,
     });
     steps.push({
@@ -135,12 +135,12 @@ export function solveSystemReliability(input = {}) {
     systemR = stageVals.reduce((acc, s) => acc * s.rStage, 1);
     steps.push({
       title: '1. Reduce Each Parallel Stage',
-      formula: 'R_{stage} = 1 - \\prod (1 - R_{ij})',
+      formula: 'R_{stage} = 1 - ∏ (1 - R_{ij})',
       detail: stageVals.map((s) => `Stage ${s.idx}: 1 − ∏(1 − R) = ${s.rStage.toFixed(6)}`).join(' | '),
     });
     steps.push({
       title: '2. Combine Stages in Series',
-      formula: 'R_{sys} = \\prod R_{stage}',
+      formula: 'R_{sys} = ∏ R_{stage}',
       detail: `R_sys = ${stageVals.map((s) => s.rStage.toFixed(5)).join(' × ')} = ${systemR.toFixed(6)}.`,
     });
     metrics = [
@@ -175,12 +175,12 @@ export function solveSystemReliability(input = {}) {
     systemR = Math.min(1, systemR);
     steps.push({
       title: `1. ${k}-out-of-${n} Redundancy Formula`,
-      formula: 'R_{k/n} = \\sum_{i=k}^{n} C(n, i) R^{i} (1 - R)^{n - i}',
+      formula: 'R_{k/n} = ∑_{i=k}^{n} C(n, i) R^{i} (1 - R)^{n - i}',
       detail: `Sum binomial terms for i = ${k} to ${n} with identical component reliability R = ${r.toFixed(4)}.`,
     });
     steps.push({
       title: '2. Cumulative System Reliability',
-      formula: 'R_{sys} = P(X \\ge k)',
+      formula: 'R_{sys} = P(X ≥ k)',
       detail: `R_${k}/${n} = ${systemR.toFixed(6)} (${(systemR * 100).toFixed(4)}%).`,
     });
     metrics = [
@@ -210,12 +210,12 @@ export function solveSystemReliability(input = {}) {
     systemR = Math.min(1, systemR);
     steps.push({
       title: '1. Cold Standby Redundancy (Poisson Sum)',
-      formula: 'R_{sb}(t) = e^{-\\lambda t} \\sum_{j=0}^{m} \\frac{(\\lambda t)^{j}}{j!}',
+      formula: 'R_{sb}(t) = e^{-λt} ∑_{j=0}^{m} \\frac{(λt)^{j}}{j!}',
       detail: `λt = ${lambda} × ${t} = ${lt.toFixed(4)} with m = ${backups} standby backup(s).`,
     });
     steps.push({
       title: '2. MTTF with Standby Backups',
-      formula: 'MTTF_{sb} = \\frac{m + 1}{\\lambda}',
+      formula: 'MTTF_{sb} = \\frac{m + 1}{λ}',
       detail: `MTTF = (${backups} + 1) / ${lambda} = ${((backups + 1) / lambda).toFixed(2)} time units.`,
     });
     metrics = [
@@ -265,12 +265,12 @@ export function solveExponentialAvailability(input = {}) {
   const steps = [
     {
       title: '1. Exponential Reliability Function',
-      formula: 'R(t) = e^{-\\lambda t}',
+      formula: 'R(t) = e^{-λt}',
       detail: `R(${t}) = e^(−${lambda} × ${t}) = e^(−${(lambda * t).toFixed(4)}) = ${rAtT.toFixed(6)} (${(rAtT * 100).toFixed(4)}%).`,
     },
     {
       title: '2. MTTF & MTBF',
-      formula: 'MTTF = \\frac{1}{\\lambda}, \\quad MTBF = MTTF + MTTR',
+      formula: 'MTTF = \\frac{1}{λ},   MTBF = MTTF + MTTR',
       detail: `MTTF = 1 / ${lambda} = ${mttf.toFixed(2)}. With MTTR = ${mttr}, MTBF = ${mtbf.toFixed(2)}.`,
     },
     {
@@ -280,7 +280,7 @@ export function solveExponentialAvailability(input = {}) {
     },
     {
       title: `4. Mission Time for R = ${(targetR * 100).toFixed(1)}%`,
-      formula: 't^{*} = -\\frac{\\ln(R_{target})}{\\lambda}',
+      formula: 't^{*} = -\\frac{ln(R_{target})}{λ}',
       detail: `t* = −ln(${targetR}) / ${lambda} = ${designLife.toFixed(2)} time units.`,
     },
   ];
@@ -361,23 +361,23 @@ export function solveAcceptanceSampling(input = {}) {
       title: `1. OC Curve Acceptance Probability (${method})`,
       formula:
         method === 'POISSON'
-          ? 'P_a(p) = \\sum_{d=0}^{c} \\frac{(np)^{d} e^{-np}}{d!}'
-          : 'P_a(p) = \\sum_{d=0}^{c} C(n, d) p^{d} (1 - p)^{n - d}',
+          ? 'P_a(p) = ∑_{d=0}^{c} \\frac{(np)^{d} e^{-np}}{d!}'
+          : 'P_a(p) = ∑_{d=0}^{c} C(n, d) p^{d} (1 - p)^{n - d}',
       detail: `Single-sampling plan: N = ${N}, n = ${n}, c = ${c}.`,
     },
     {
       title: "2. Producer's Risk (α at AQL)",
-      formula: '\\alpha = 1 - P_a(AQL)',
+      formula: 'α = 1 - P_a(AQL)',
       detail: `At AQL = ${aqlPct}%: P_a = ${paAql.toFixed(6)}, so α = ${alpha.toFixed(6)} (${(alpha * 100).toFixed(3)}%).`,
     },
     {
       title: "3. Consumer's Risk (β at LTPD)",
-      formula: '\\beta = P_a(LTPD)',
+      formula: 'β = P_a(LTPD)',
       detail: `At LTPD = ${ltpdPct}%: P_a = β = ${beta.toFixed(6)} (${(beta * 100).toFixed(3)}%).`,
     },
     {
       title: '4. AOQ, AOQL & ATI',
-      formula: 'AOQ(p) = \\frac{P_a(p) \\cdot p (N - n)}{N}, \\quad ATI(p) = n + (1 - P_a(p))(N - n)',
+      formula: 'AOQ(p) = \\frac{P_a(p) · p (N - n)}{N},   ATI(p) = n + (1 - P_a(p))(N - n)',
       detail: `AOQ(AQL) = ${(aoqAql * 100).toFixed(4)}% | AOQL = ${(aoql * 100).toFixed(4)}% (at p ≈ ${(aoqlP * 100).toFixed(2)}%) | ATI(AQL) = ${atiAql.toFixed(1)} units.`,
     },
   ];
