@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 
 const VIEWPORTS = [
-  { id: 'phone', label: 'Phone (390×844)', width: 390, height: 844 },
-  { id: 'tablet', label: 'Tablet (768×1024)', width: 768, height: 1024 },
-  { id: 'desktop', label: 'Desktop (1280×800)', width: 1280, height: 800 },
+  { id: 'phone', label: 'Phone', width: 390, height: 844 },
+  { id: 'tablet', label: 'Tablet', width: 768, height: 1024 },
+  { id: 'desktop', label: 'Desktop', width: 1280, height: 800 },
 ];
 
 const QUICK_ROUTES = [
@@ -28,13 +28,42 @@ const QaPreviewPage = () => {
   }, []);
 
   const [viewportId, setViewportId] = useState('desktop');
+  const [rotated, setRotated] = useState(false);
   const [routeHash, setRouteHash] = useState('/');
+  const frameWrapRef = useRef(null);
+  const [containerWidth, setContainerWidth] = useState(() =>
+    typeof window !== 'undefined' ? Math.max(320, window.innerWidth - 36) : 1280
+  );
+
+  useEffect(() => {
+    const el = frameWrapRef.current;
+    if (!el) return undefined;
+    const updateWidth = () => {
+      const next = el.clientWidth;
+      if (next > 0) setContainerWidth(next - 8);
+    };
+    updateWidth();
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateWidth);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
 
   if (isEmbedded) {
     return <Navigate to="/" replace />;
   }
 
   const vp = VIEWPORTS.find((v) => v.id === viewportId) || VIEWPORTS[2];
+  const isLandscape = rotated && viewportId !== 'desktop';
+  const effW = isLandscape ? vp.height : vp.width;
+  const effH = isLandscape ? vp.width : vp.height;
+  const scale =
+    containerWidth > 0 && effW + 4 > containerWidth
+      ? Math.max(0.35, containerWidth / (effW + 4))
+      : 1;
   const baseUrl = `${window.location.origin}${window.location.pathname}`;
   const iframeSrc = `${baseUrl}#${routeHash}`;
 
@@ -72,13 +101,18 @@ const QaPreviewPage = () => {
           </span>
           {VIEWPORTS.map((item) => {
             const active = item.id === viewportId;
+            const labelW = active && isLandscape ? item.height : item.width;
+            const labelH = active && isLandscape ? item.width : item.height;
             return (
               <button
                 key={item.id}
                 type="button"
                 className="pill-btn"
                 aria-pressed={active}
-                onClick={() => setViewportId(item.id)}
+                onClick={() => {
+                  setViewportId(item.id);
+                  if (item.id === 'desktop') setRotated(false);
+                }}
                 style={{
                   fontSize: '0.72rem',
                   padding: '4px 10px',
@@ -86,10 +120,43 @@ const QaPreviewPage = () => {
                   color: active ? 'var(--on-neon)' : 'var(--text-main)',
                 }}
               >
-                {item.label}
+                {item.label} ({labelW}×{labelH})
               </button>
             );
           })}
+          <button
+            type="button"
+            className="pill-btn"
+            disabled={viewportId === 'desktop'}
+            aria-pressed={isLandscape}
+            aria-label="Rotate preview orientation between portrait and landscape"
+            onClick={() => setRotated((r) => !r)}
+            style={{
+              fontSize: '0.72rem',
+              padding: '4px 10px',
+              opacity: viewportId === 'desktop' ? 0.45 : 1,
+              cursor: viewportId === 'desktop' ? 'not-allowed' : 'pointer',
+              background: isLandscape ? 'var(--neon)' : 'transparent',
+              color: isLandscape ? 'var(--on-neon)' : 'var(--text-main)',
+            }}
+          >
+            ROTATE ↻
+          </button>
+          {scale < 0.999 && (
+            <span
+              style={{
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                padding: '2px 8px',
+                borderRadius: '999px',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-dim)',
+              }}
+            >
+              SCALE: {Math.round(scale * 100)}%
+            </span>
+          )}
         </div>
 
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: 'var(--text-dim)' }}>
@@ -111,36 +178,41 @@ const QaPreviewPage = () => {
       </div>
 
       <div
+        ref={frameWrapRef}
         style={{
           width: '100%',
-          overflowX: 'auto',
+          display: 'flex',
+          justifyContent: 'center',
+          overflow: 'hidden',
           paddingBottom: '12px',
           boxSizing: 'border-box',
         }}
       >
         <div
           style={{
-            minWidth: '100%',
-            width: 'max-content',
+            width: `${Math.ceil((effW + 4) * scale)}px`,
+            height: `${Math.ceil((effH + 4) * scale)}px`,
             display: 'flex',
             justifyContent: 'center',
-            padding: '0 4px',
-            boxSizing: 'border-box',
+            alignItems: 'flex-start',
+            flexShrink: 0,
           }}
         >
           <iframe
             key={iframeSrc}
             src={iframeSrc}
-            title={`Operations Daily QA Preview — ${vp.label} — ${routeHash}`}
+            title={`Operations Daily QA Preview — ${vp.label} (${effW}×${effH}) — ${routeHash}`}
             style={{
-              width: `${vp.width}px`,
-              height: `${vp.height}px`,
+              width: `${effW}px`,
+              height: `${effH}px`,
               maxWidth: 'none',
               border: '2px solid var(--neon)',
               borderRadius: '8px',
               background: 'var(--bg-primary)',
               flexShrink: 0,
               boxSizing: 'border-box',
+              transform: `scale(${scale})`,
+              transformOrigin: 'top center',
               boxShadow: '0 8px 28px rgba(0,0,0,0.35)',
             }}
           />
