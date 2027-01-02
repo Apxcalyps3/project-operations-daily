@@ -9,6 +9,7 @@ const STATIC_ITEMS = [
   ['HOME', '/'],
   ['SOLVERS HUB', '/solver'],
   ['VISUALS HUB', '/visuals'],
+  ['FLASHCARDS', '/flashcards'],
   ['DAILY CHALLENGES', '/challenge'],
   ['CHALLENGE STATS', '/challenge/stats'],
   ['CHALLENGE LEADERBOARD', '/challenge/leaderboard'],

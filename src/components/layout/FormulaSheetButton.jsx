@@ -1,0 +1,285 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import MathText from '../common/MathText';
+import { DownloadIcon, FormulaIcon } from '../common/PodIcons';
+import { FORMULA_BANK } from '../../services/formulaBank';
+import { normalizeFormulaCourse } from '../../services/flashcardEngine';
+import { ACTIVE_QUIZ_EVENT, hasOngoingQuiz } from '../../services/quiz/quizSessionStore';
+
+const COURSE_TABS = ['ALL', 'OPRE', 'OPMA', 'ERGO'];
+
+const escapeHtml = (str) =>
+  String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const FormulaSheetButton = () => {
+  const [open, setOpen] = useState(false);
+  const [quizOngoing, setQuizOngoing] = useState(() => hasOngoingQuiz());
+  const [course, setCourse] = useState('ALL');
+  const [query, setQuery] = useState('');
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    const sync = () => {
+      const active = hasOngoingQuiz();
+      setQuizOngoing(active);
+      if (active) setOpen(false);
+    };
+    sync();
+    window.addEventListener(ACTIVE_QUIZ_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(ACTIVE_QUIZ_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    searchRef.current?.focus();
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  const normalizedFormulas = useMemo(
+    () =>
+      FORMULA_BANK.map((item) => ({
+        ...item,
+        courseKey: normalizeFormulaCourse(item.course),
+      })),
+    []
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return normalizedFormulas.filter((item) => {
+      if (course !== 'ALL' && item.courseKey !== course) return false;
+      if (!q) return true;
+      return `${item.topic} ${item.formula} ${item.note || ''} ${item.courseKey}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [course, normalizedFormulas, query]);
+
+  const handleDownloadHtml = () => {
+    const groups = ['OPRE', 'OPMA', 'ERGO']
+      .map((key) => ({ key, items: filtered.filter((it) => it.courseKey === key) }))
+      .filter((g) => g.items.length > 0);
+    const label = course === 'ALL' ? 'all' : course.toLowerCase();
+    const sectionsHtml = groups
+      .map(
+        (g) => `
+      <section class="group">
+        <h2>${escapeHtml(g.key)}</h2>
+        <div class="grid">
+          ${g.items
+            .map(
+              (it) => `
+          <article class="card">
+            <div class="topic">${escapeHtml(it.topic)}</div>
+            <div class="expr">${escapeHtml(it.formula)}</div>
+            ${it.note ? `<div class="note">${escapeHtml(it.note)}</div>` : ''}
+          </article>`
+            )
+            .join('')}
+        </div>
+      </section>`
+      )
+      .join('\n');
+
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Operations Daily — Formula Cheat Sheet (${escapeHtml(course)})</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 24px; color: #111; background: #fff; line-height: 1.45; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; letter-spacing: 0.06em; }
+  .meta { font-size: 0.8rem; color: #4b5563; margin-bottom: 18px; }
+  h2 { font-size: 0.95rem; border-bottom: 2px solid #043628; padding-bottom: 4px; margin: 20px 0 10px; color: #043628; letter-spacing: 0.08em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
+  .card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; break-inside: avoid; }
+  .topic { font-weight: 700; font-size: 0.84rem; margin-bottom: 4px; }
+  .expr { font-weight: 700; font-size: 0.94rem; color: #065f46; text-transform: none; overflow-wrap: anywhere; }
+  .note { font-size: 0.76rem; color: #475569; margin-top: 5px; }
+  @media print { body { margin: 10mm; } .grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+  <h1>OPERATIONS DAILY — FORMULA CHEAT SHEET (${escapeHtml(course)})</h1>
+  <div class="meta">POD.VER.7.0.0 · ${filtered.length} formulas · Exported ${escapeHtml(new Date().toISOString().slice(0, 10))}</div>
+  ${sectionsHtml || '<p>No matching formulas.</p>'}
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `operations-daily-formula-sheet-${label}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className="top-help-btn"
+        onClick={() => {
+          if (!quizOngoing) setOpen(true);
+        }}
+        disabled={quizOngoing}
+        aria-disabled={quizOngoing}
+        aria-label={
+          quizOngoing
+            ? 'Formula Cheat Sheet locked during active Quizzer session'
+            : 'Open Formula Cheat Sheet'
+        }
+        title={
+          quizOngoing
+            ? 'Formula Cheat Sheet is locked during an active Quizzer session'
+            : 'Formula Cheat Sheet'
+        }
+        style={quizOngoing ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+      >
+        <FormulaIcon className="top-help-svg" />
+      </button>
+
+      {open &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Formula Cheat Sheet"
+            className="formula-sheet-backdrop"
+            onClick={() => setOpen(false)}
+          >
+            <div
+              className="retro-window formula-sheet-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                className="retro-window-header"
+                style={{ justifyContent: 'space-between', gap: '12px' }}
+              >
+                <div className="window-title">FORMULA CHEAT SHEET — POD.VER.7.0.0</div>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }} className="formula-sheet-no-print">
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={handleDownloadHtml}
+                    aria-label="Download Formula Cheat Sheet as HTML"
+                    style={{ fontSize: '0.7rem', padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    <DownloadIcon /> DOWNLOAD
+                  </button>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={() => window.print()}
+                    aria-label="Print Formula Cheat Sheet"
+                    style={{ fontSize: '0.7rem', padding: '4px 10px' }}
+                  >
+                    PRINT
+                  </button>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close Formula Cheat Sheet"
+                    style={{ fontSize: '0.74rem', padding: '4px 10px' }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+
+              <div className="formula-sheet-controls formula-sheet-no-print">
+                <div className="visual-filter-bar" role="tablist" aria-label="Formula course filter">
+                  {COURSE_TABS.map((tab) => {
+                    const active = course === tab;
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setCourse(tab)}
+                        className={`visual-filter-chip ${active ? 'is-active' : ''}`}
+                        style={
+                          active
+                            ? { background: 'var(--neon)', color: 'var(--on-neon)' }
+                            : undefined
+                        }
+                      >
+                        {tab}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search formula, topic, or note..."
+                  aria-label="Search formulas"
+                  className="pill-input"
+                  style={{ width: '100%', fontSize: '0.82rem', padding: '7px 12px' }}
+                />
+
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', letterSpacing: '0.08em' }}>
+                  SHOWING {filtered.length} OF {normalizedFormulas.length} FORMULAS
+                </div>
+              </div>
+
+              <div className="formula-sheet-list">
+                {filtered.length === 0 ? (
+                  <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-dim)' }}>
+                    NO MATCHING FORMULAS
+                  </div>
+                ) : (
+                  filtered.map((item) => (
+                    <article key={item.id} className="formula-sheet-item">
+                      <div className="formula-sheet-item-head">
+                        <span className="formula-sheet-topic">
+                          <MathText text={item.topic} />
+                        </span>
+                        <span className="formula-sheet-course">{item.courseKey}</span>
+                      </div>
+                      <div className="formula-sheet-expr">
+                        <MathText text={item.formula} />
+                      </div>
+                      {item.note && (
+                        <div className="formula-sheet-note">
+                          <MathText text={item.note} />
+                        </div>
+                      )}
+                    </article>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
+  );
+};
+
+export default FormulaSheetButton;

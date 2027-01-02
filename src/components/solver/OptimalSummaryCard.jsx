@@ -1,4 +1,4 @@
-import { DownloadIcon } from '../common/PodIcons';
+import { ArrowRightIcon, DownloadIcon } from '../common/PodIcons';
 import React from 'react';
 import { FractionValue } from './SimplexTableau';
 import { displayVariable } from '../../services/mathFormatting';
@@ -105,11 +105,11 @@ const OptimalSummaryCard = ({
             {idx < vectorNames.length - 1 ? <span>,</span> : null}
           </React.Fragment>
         ))}
-        <span>)=(&nbsp;</span>
+        <span>) = (</span>
         {vectorValues.map((val, idx) => (
           <React.Fragment key={idx}>
             <FractionValue value={val} />
-            {idx < vectorValues.length - 1 ? <span>,&nbsp;</span> : null}
+            {idx < vectorValues.length - 1 ? <span>, </span> : null}
           </React.Fragment>
         ))}
         <span>)</span>
@@ -170,7 +170,8 @@ const OptimalSummaryCard = ({
             }}
           >
             Continuous LP Bound: Z<sub>LP</sub> ={' '}
-            <FractionValue value={continuousZ} /> ➔ Optimal Integer: Z<sub>IP</sub> ={' '}
+            <FractionValue value={continuousZ} />{' '}
+            <ArrowRightIcon style={{ margin: '0 4px' }} /> Optimal Integer: Z<sub>IP</sub> ={' '}
             <FractionValue value={optimalZ} />
             {winningBranch && (
               <span style={{ marginLeft: '10px', color: 'var(--text-main)' }}>

@@ -8,6 +8,7 @@ import TopSettingsButton from './components/layout/TopSettingsButton';
 import TopAchievementsButton from './components/layout/TopAchievementsButton';
 import NotificationBell from './components/layout/NotificationBell';
 import TutorialButton from './components/layout/TutorialButton';
+import FormulaSheetButton from './components/layout/FormulaSheetButton';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
 import ActiveQuizBanner from './components/quiz/ActiveQuizBanner';
 import SolverLockedModal from './components/quiz/SolverLockedModal';
@@ -60,6 +61,7 @@ const VisualHubPage = lazy(() => import('./pages/visual/VisualHubPage'));
 const VisualWorkspacePage = lazy(() => import('./pages/visual/VisualWorkspacePage'));
 const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 const ShareLandingPage = lazy(() => import('./pages/ShareLandingPage'));
+const FlashcardsPage = lazy(() => import('./pages/FlashcardsPage'));
 
 const RouteLoadingFallback = () => (
   <div
@@ -128,9 +130,10 @@ const SolverRouteLockGuard = () => {
       normalizedPath
     );
   const isVisualDetailRoute = /^\/visuals?\/.+/.test(normalizedPath);
+  const isFlashcardsRoute = normalizedPath === '/flashcards' || normalizedPath.startsWith('/flashcards/');
 
   if (!ongoingQuiz) return null;
-  if (isSolverDetailRoute) {
+  if (isSolverDetailRoute || isFlashcardsRoute) {
     return <SolverLockedModal open blocking mode="solver" ongoingQuiz={ongoingQuiz} />;
   }
   if (isVisualDetailRoute) {
@@ -150,6 +153,7 @@ function App() {
         <AuthProvider>
           <Router>
             <div className="top-right-actions">
+              <FormulaSheetButton />
               <TutorialButton />
               <TopAchievementsButton />
               <NotificationBell />
@@ -242,6 +246,7 @@ function App() {
                     <Route path="/visual" element={<Navigate to="/visuals" replace />} />
                     <Route path="/visual/:module" element={<VisualLegacyRedirect />} />
                     <Route path="/achievements" element={<AchievementsPage />} />
+                    <Route path="/flashcards" element={<FlashcardsPage />} />
                     <Route path="/share/inline/:encoded" element={<ShareLandingPage inline />} />
                     <Route path="/share/:code" element={<ShareLandingPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />

@@ -152,13 +152,22 @@ const CalendarSection = ({
           {title}
         </div>
 
-        {trackStreak && (trackStreak.longestStreak > 0 || trackStreak.solvedToday) && (
-          <div className={`calendar-streak-badge ${trackStreak.solvedToday ? 'is-done' : trackStreak.currentStreak > 0 ? 'is-at-risk' : 'is-inactive'}`}>
-            <span>STREAK: {trackStreak.currentStreak}D</span>
-            <span>·</span>
-            <span>BEST: {trackStreak.longestStreak}D</span>
-          </div>
-        )}
+        <div
+          style={{
+            minHeight: '22px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {trackStreak && (trackStreak.longestStreak > 0 || trackStreak.solvedToday) ? (
+            <div className={`calendar-streak-badge ${trackStreak.solvedToday ? 'is-done' : trackStreak.currentStreak > 0 ? 'is-at-risk' : 'is-inactive'}`}>
+              <span>STREAK: {trackStreak.currentStreak}D</span>
+              <span>·</span>
+              <span>BEST: {trackStreak.longestStreak}D</span>
+            </div>
+          ) : null}
+        </div>
 
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <select
@@ -281,7 +290,7 @@ const CalendarSection = ({
 
           if (locked) {
             cellBorder = '1px dashed var(--border-subtle)';
-            cellColor = 'var(--text-muted)';
+            cellColor = 'var(--text-dim)';
             cellBg = 'transparent';
           } else if (today) {
             cellBorder = '2px solid var(--neon)';
@@ -333,7 +342,7 @@ const CalendarSection = ({
                 fontFamily: 'inherit',
                 fontWeight: isSolved || today ? 800 : 500,
                 cursor: locked ? 'not-allowed' : 'pointer',
-                opacity: locked ? 0.28 : 1,
+                opacity: locked ? 0.58 : 1,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',

@@ -1,4 +1,4 @@
-import { EditIcon } from '../common/PodIcons';
+import { BellIcon, BellOffIcon, DownloadIcon, EditIcon } from '../common/PodIcons';
 import React, { useState, useEffect, useRef } from 'react';
 import MathText from '../common/MathText';
 import { formatDuration } from '../../services/quiz/quizSessionStore';
@@ -304,7 +304,15 @@ const QuizRunnerView = ({
                   color: alarmEnabled ? 'var(--neon)' : 'var(--text-dim)',
                 }}
               >
-                {alarmEnabled ? '🔔 ALARM ON' : '🔕 ALARM OFF'}
+                {alarmEnabled ? (
+                  <>
+                    <BellIcon /> ALARM ON
+                  </>
+                ) : (
+                  <>
+                    <BellOffIcon /> ALARM OFF
+                  </>
+                )}
               </button>
               <label
                 style={{
@@ -356,7 +364,7 @@ const QuizRunnerView = ({
                 style={{ padding: '6px 10px', fontSize: '0.72rem', fontWeight: 700 }}
                 title="Export blank quiz sheet (no answers revealed)"
               >
-                ⬇ EXPORT .TXT
+                <DownloadIcon /> EXPORT .TXT
               </button>
               <button
                 type="button"
@@ -365,7 +373,7 @@ const QuizRunnerView = ({
                 style={{ padding: '6px 10px', fontSize: '0.72rem', fontWeight: 700 }}
                 title="Export blank quiz JSON (no answers revealed)"
               >
-                ⬇ JSON
+                <DownloadIcon /> JSON
               </button>
             </div>
           </div>
@@ -373,7 +381,9 @@ const QuizRunnerView = ({
           {/* Live Alarm Toast */}
           {alarmToast && (
             <div className="quiz-alarm-toast" role="status">
-              <span>🔔 ALARM: {alarmToast.label} ({alarmToast.at})</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <BellIcon /> ALARM: {alarmToast.label} ({alarmToast.at})
+              </span>
               <button type="button" className="pill-btn" onClick={() => setAlarmToast(null)} style={{ padding: '4px 10px', fontSize: '0.72rem' }}>
                 DISMISS
               </button>
@@ -566,7 +576,7 @@ const QuizRunnerView = ({
                               color: alm.triggered ? 'var(--neon)' : 'var(--text-main)',
                             }}
                           >
-                            {alm.triggered ? '✓' : '🔔'} {formatDuration(alm.triggerRemainingSeconds)} left · {alm.label}
+                            {alm.triggered ? '✓' : <BellIcon />} {formatDuration(alm.triggerRemainingSeconds)} left · {alm.label}
                             <button
                               type="button"
                               onClick={() => handleRemoveAlarm(alm.id)}

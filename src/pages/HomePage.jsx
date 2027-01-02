@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Window from '../components/layout/Window';
+import { FlashcardsIcon } from '../components/common/PodIcons';
 import { useChallengeStreaks } from '../hooks/useChallengeStreaks';
 import { hasOngoingQuiz, ACTIVE_QUIZ_EVENT } from '../services/quiz/quizSessionStore';
 
@@ -121,6 +122,13 @@ const HomePage = () => {
           iconSrc={iconVisual}
           onClick={() => navigate('/visuals')}
           altText="Visuals — Interactive Diagrams & Simulations"
+          badge={quizLockedBadge}
+        />
+        <Window
+          title="FLASHCARDS"
+          svgIcon={<FlashcardsIcon style={{ width: '74%', height: '74%' }} />}
+          onClick={() => navigate('/flashcards')}
+          altText="Flashcards — Spaced Repetition Review"
           badge={quizLockedBadge}
         />
       </div>

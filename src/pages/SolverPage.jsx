@@ -368,6 +368,26 @@ const SolverPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [ongoingQuiz, setOngoingQuiz] = useState(() => getActiveOngoingQuiz());
   const [lockedPromptTitle, setLockedPromptTitle] = useState('');
+  const [pinnedIds, setPinnedIds] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pod_pinned_solvers') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const togglePin = (id) => {
+    setPinnedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem('pod_pinned_solvers', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const sync = () => {
@@ -437,25 +457,83 @@ const SolverPage = () => {
         resultSummary={resultSummary}
       />
 
+      {!ongoingQuiz && (
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '12px' }}>
+          <button
+            type="button"
+            className="pill-btn"
+            style={{ fontSize: '0.72rem', padding: '5px 12px' }}
+            onClick={() => navigate('/solver/or-2/statistical-analysis')}
+          >
+            TRY A SAMPLE PROBLEM (STAT)
+          </button>
+          <button
+            type="button"
+            className="pill-btn"
+            style={{ fontSize: '0.72rem', padding: '5px 12px' }}
+            onClick={() => navigate('/solver/lp')}
+          >
+            TRY LINEAR PROGRAMMING
+          </button>
+        </div>
+      )}
+
       {visibleSolvers.length > 0 ? (
         <div className="visual-hub-grid">
-          {visibleSolvers.map(({ id, title, iconSrc, Icon, route, altText }) => (
-            <Window
-              key={id}
-              title={title}
-              iconSrc={iconSrc}
-              svgIcon={Icon ? <Icon /> : undefined}
-              locked={Boolean(ongoingQuiz)}
-              onClick={() => {
-                if (ongoingQuiz) {
-                  setLockedPromptTitle(title);
-                } else {
-                  navigate(route);
-                }
-              }}
-              altText={altText}
-            />
-          ))}
+          {[...visibleSolvers]
+            .sort((a, b) => Number(pinnedIds.includes(b.id)) - Number(pinnedIds.includes(a.id)))
+            .map(({ id, title, iconSrc, Icon, route, altText }) => {
+              const pinned = pinnedIds.includes(id);
+              return (
+                <div key={id} style={{ position: 'relative', display: 'flex', justifyContent: 'center', width: '100%' }}>
+                  <Window
+                    title={title}
+                    iconSrc={iconSrc}
+                    svgIcon={Icon ? <Icon /> : undefined}
+                    locked={Boolean(ongoingQuiz)}
+                    onClick={() => {
+                      if (ongoingQuiz) {
+                        setLockedPromptTitle(title);
+                      } else {
+                        navigate(route);
+                      }
+                    }}
+                    altText={altText}
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePin(id);
+                    }}
+                    aria-label={pinned ? `Unpin ${title}` : `Pin ${title} to top`}
+                    aria-pressed={pinned}
+                    title={pinned ? 'Unpin favorite solver' : 'Pin solver to top'}
+                    style={{
+                      position: 'absolute',
+                      top: '6px',
+                      right: '8px',
+                      zIndex: 4,
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '50%',
+                      border: `1px solid ${pinned ? 'var(--neon)' : 'var(--border-subtle)'}`,
+                      background: pinned ? 'var(--neon)' : 'var(--bg-panel)',
+                      color: pinned ? 'var(--on-neon)' : 'var(--text-dim)',
+                      fontSize: '0.75rem',
+                      lineHeight: 1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    {pinned ? '★' : '☆'}
+                  </button>
+                </div>
+              );
+            })}
         </div>
       ) : (
         <HubSearchEmptyState

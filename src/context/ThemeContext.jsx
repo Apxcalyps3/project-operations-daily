@@ -11,10 +11,10 @@ const VALID_HUB_COLS = new Set(['auto', '2', '3', '4', '5']);
 
 function readStoredHubCols() {
   try {
-    const raw = localStorage.getItem('op_hub_cols') || 'auto';
-    return VALID_HUB_COLS.has(raw) ? raw : 'auto';
+    const raw = localStorage.getItem('op_hub_cols') || '3';
+    return VALID_HUB_COLS.has(raw) ? raw : '3';
   } catch {
-    return 'auto';
+    return '3';
   }
 }
 

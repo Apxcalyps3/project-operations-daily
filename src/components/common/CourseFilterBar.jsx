@@ -109,6 +109,23 @@ const CourseFilterBar = ({
           </button>
         );
       })}
+      {value && value !== 'ALL' && options.some((opt) => opt.id === 'ALL') && (
+        <button
+          type="button"
+          onClick={() => onChange('ALL')}
+          title="Course filter is synced across hubs — click to reset to ALL"
+          aria-label="Reset synced course filter to ALL"
+          className="visual-filter-chip"
+          style={{
+            fontSize: '0.68rem',
+            padding: '4px 9px',
+            borderStyle: 'dashed',
+            opacity: 0.9,
+          }}
+        >
+          SYNCED · RESET
+        </button>
+      )}
     </div>
   );
 };

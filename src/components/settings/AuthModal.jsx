@@ -613,7 +613,7 @@ const AuthModal = ({ onClose }) => {
             </div>
 
             <div className="reminder-helper-text">
-              Only your public alias and daily challenge stats are visible. Your email address is never shared. Leave blank to use your Google display name.
+              Only your public alias and daily challenge stats are visible. Your email address is never shared. Leave blank to use your POD Display Username above.
             </div>
 
             {leaderboardStatus && (
