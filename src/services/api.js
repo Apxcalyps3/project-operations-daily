@@ -70,13 +70,13 @@ export function clearUserLocalCaches() {
 const VALID_SOLVE_TYPES = new Set([
   'LP', 'IP', 'SA', 'SENSITIVITY', 'TP', 'AS', 'SR', 'NF', 'PS',
   'DP', 'QT', 'MC', 'IC', 'DA', 'DT', 'GT', 'GP', 'NLP', 'AHP', 'STAT',
-  'ST', 'FL', 'LY', 'FC', 'CB', 'LQ', 'SS',
+  'ST', 'FL', 'LY', 'FC', 'CB', 'EE', 'LQ', 'REL', 'SS',
   'PE', 'CE', 'MS', 'TS', 'BE',
 ]);
 const VALID_CHALLENGE_TYPES = new Set([
   'LP', 'IP', 'SA', 'SP',
   'OR2_DP', 'OR2_ST', 'OR2_DG', 'OR2_NL',
-  'OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ',
+  'OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ', 'OM_REL',
   'ERGO_PE', 'ERGO_CE', 'ERGO_MS', 'ERGO_TS', 'ERGO_BE',
 ]);
 

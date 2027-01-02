@@ -37,6 +37,7 @@ import {
   ForecastingIcon,
   CostBenefitIcon,
   EngineeringEconomyIcon,
+  ReliabilitySamplingIcon,
   LeanQualityIcon,
   SixSigmaIcon,
   PhysicalErgoIcon,
@@ -295,6 +296,15 @@ const SOLVER_MODULES = [
     route: '/solver/om/lean-quality',
     altText: 'Lean, Total Productive Maintenance & Quality Solver',
     keywords: ['LQ', 'Lean', 'TPM', 'Maintenance', 'Quality', 'Cp', 'Cpk', 'Pp', 'Ppk', 'Process Capability', 'SPC', 'Xbar', 'X-bar', 'R-Chart', 'I-MR', 'p-Chart', 'c-Chart', 'u-Chart', 'Weibull', 'Reliability', 'MTBF', 'SMED', 'OEE', 'TEEP', 'Takt'],
+  },
+  {
+    id: 'rel',
+    course: 'OPMA',
+    title: 'RELIABILITY & ACCEPTANCE SAMPLING',
+    Icon: ReliabilitySamplingIcon,
+    route: '/solver/om/reliability-sampling',
+    altText: 'System Reliability, Availability & Acceptance Sampling Solver',
+    keywords: ['REL', 'Reliability', 'Series', 'Parallel', 'k-out-of-n', 'Standby', 'MTTF', 'MTBF', 'MTTR', 'Availability', 'Acceptance Sampling', 'OC Curve', 'AQL', 'LTPD', 'Producer Risk', 'Consumer Risk', 'AOQ', 'AOQL', 'ATI'],
   },
   {
     id: 'ss',

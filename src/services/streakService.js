@@ -7,7 +7,7 @@ function formatLocalDayKey(date = new Date()) {
 
 export const COURSE_TRACKS = {
   OPRE: ['LP', 'IP', 'SA', 'SP', 'OR2_DP', 'OR2_ST', 'OR2_DG', 'OR2_NL'],
-  OPMA: ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ'],
+  OPMA: ['OM_ST', 'OM_FL', 'OM_LY', 'OM_FC', 'OM_CB', 'OM_EE', 'OM_LQ', 'OM_REL'],
   ERGO: ['ERGO_PE', 'ERGO_CE', 'ERGO_MS', 'ERGO_TS', 'ERGO_BE'],
 };
 

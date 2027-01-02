@@ -18,7 +18,7 @@ import CountdownTimer from '../components/challenge/CountdownTimer';
 import StreakBanner from '../components/challenge/StreakBanner';
 import ChallengeStatsView from '../components/challenge/ChallengeStatsView';
 import ChallengeLeaderboardView from '../components/challenge/ChallengeLeaderboardView';
-import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, EngineeringEconomyIcon, LeanQualityIcon, PhysicalErgoIcon, CognitiveErgoIcon, MotionStudyIcon, TimeStudyIcon, BoshEnvIcon } from '../components/common/RetroIcons';
+import { DPIcon, QTIcon, ICIcon, NLPIcon, STIcon, FLIcon, LYIcon, ForecastingIcon, CostBenefitIcon, EngineeringEconomyIcon, LeanQualityIcon, ReliabilitySamplingIcon, PhysicalErgoIcon, CognitiveErgoIcon, MotionStudyIcon, TimeStudyIcon, BoshEnvIcon } from '../components/common/RetroIcons';
 import MathText from '../components/common/MathText';
 import { formatVariable } from '../services/mathFormatting';
 import { useChallengeStreaks } from '../hooks/useChallengeStreaks';
@@ -173,6 +173,14 @@ const CHALLENGE_TRACKS = [
     Icon: LeanQualityIcon,
     altText: 'Daily Lean, Total Productive Maintenance & Quality Challenge',
     keywords: ['Lean', 'TPM', 'Maintenance', 'Quality', 'SPC', 'Cp', 'Cpk', 'OEE', 'SMED', 'Weibull', 'OPMA'],
+  },
+  {
+    track: 'OM_REL',
+    course: 'OPMA',
+    title: 'DAILY RELIABILITY & SAMPLING',
+    Icon: ReliabilitySamplingIcon,
+    altText: 'Daily System Reliability & Acceptance Sampling Challenge',
+    keywords: ['Reliability', 'Series', 'Parallel', 'Standby', 'MTBF', 'Availability', 'Acceptance Sampling', 'OC Curve', 'AQL', 'LTPD', 'AOQL', 'OPMA'],
   },
   {
     track: 'ERGO_PE',

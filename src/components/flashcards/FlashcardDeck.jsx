@@ -16,6 +16,11 @@ import {
   shuffleCards,
   sortDueFirst,
 } from '../../services/flashcardEngine';
+import {
+  computeQuizDiagnostics,
+  getWeakSubtopicsForFlashcards,
+} from '../../services/quiz/quizDiagnosticsService';
+import { downloadCramSheetHtml, printCramSheet } from '../../utils/cramSheetExport';
 
 const FLASHCARD_FRONT_MODE_KEY = 'pod_flashcards_front_mode';
 
@@ -47,6 +52,8 @@ const FlashcardDeck = () => {
   const [slideDir, setSlideDir] = useState(''); // 'next' | 'prev' | 'shuffle' | ''
   const [slideSeq, setSlideSeq] = useState(0);
   const [rateFlash, setRateFlash] = useState(''); // 'again' | 'good' | 'easy' | ''
+  const [cramOpen, setCramOpen] = useState(false);
+  const [cramScope, setCramScope] = useState('DUE'); // 'DUE' | 'FILTER' | 'WEAK'
   const rateTimerRef = useRef(null);
 
   useEffect(() => () => {
@@ -84,6 +91,24 @@ const FlashcardDeck = () => {
     () => getDeckStats(filteredCards, srsState),
     [filteredCards, srsState]
   );
+
+  const cramCards = useMemo(() => {
+    if (cramScope === 'FILTER') return filteredCards;
+    if (cramScope === 'WEAK') {
+      const diag = computeQuizDiagnostics();
+      const weakSubs = getWeakSubtopicsForFlashcards(diag);
+      if (weakSubs.length === 0) return [];
+      return baseDeck.filter((c) => weakSubs.includes(c.subtopic));
+    }
+    return filteredCards.filter((c) => isCardDue(c.id, srsState));
+  }, [cramScope, filteredCards, baseDeck, srsState]);
+
+  const cramTitle =
+    cramScope === 'FILTER'
+      ? `Filtered Cram Sheet (${course}${effectiveSubtopic !== 'ALL' ? ` · ${effectiveSubtopic}` : ''})`
+      : cramScope === 'WEAK'
+        ? 'Weak-Topic CIE Cram Sheet'
+        : 'DUE-Only CIE Cram Sheet';
 
   const safeIndex = deck.length > 0 ? Math.min(index, deck.length - 1) : 0;
   const current = deck[safeIndex] || null;
@@ -340,6 +365,25 @@ const FlashcardDeck = () => {
           </button>
           <button
             type="button"
+            className={`pill-btn ${cramOpen ? 'active' : ''}`}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              blurActive();
+              setCramOpen((v) => !v);
+            }}
+            aria-expanded={cramOpen}
+            aria-label="Open printable cram sheet export options"
+            style={{
+              fontSize: '0.7rem',
+              padding: '4px 10px',
+              background: cramOpen ? 'var(--neon)' : 'transparent',
+              color: cramOpen ? 'var(--on-neon)' : 'var(--text-main)',
+            }}
+          >
+            CRAM SHEET
+          </button>
+          <button
+            type="button"
             className="pill-btn"
             onClick={handleReset}
             aria-label="Reset flashcard spaced-repetition progress"
@@ -349,6 +393,88 @@ const FlashcardDeck = () => {
           </button>
         </div>
       </div>
+
+      {cramOpen && (
+        <div className="cram-sheet-popover" role="region" aria-label="Cram Sheet Export">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+              {[
+                { id: 'DUE', label: 'DUE ONLY' },
+                { id: 'FILTER', label: 'CURRENT FILTER' },
+                { id: 'WEAK', label: 'WEAK TOPICS' },
+              ].map((opt) => {
+                const active = cramScope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCramScope(opt.id)}
+                    className="pill-btn"
+                    style={{
+                      fontSize: '0.68rem',
+                      padding: '4px 10px',
+                      background: active ? 'var(--neon)' : 'transparent',
+                      color: active ? 'var(--on-neon)' : 'var(--text-main)',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-dim)', fontWeight: 700 }}>
+                {cramCards.length} CARD{cramCards.length === 1 ? '' : 'S'}
+              </span>
+              <button
+                type="button"
+                className="pill-btn"
+                disabled={cramCards.length === 0}
+                onClick={() =>
+                  printCramSheet({
+                    cards: cramCards,
+                    scope: cramScope,
+                    title: cramTitle,
+                    subtitle: 'Ink-friendly black-on-white print layout',
+                  })
+                }
+                style={{ fontSize: '0.7rem', padding: '4px 10px', opacity: cramCards.length === 0 ? 0.5 : 1 }}
+              >
+                PRINT
+              </button>
+              <button
+                type="button"
+                className="pill-btn"
+                disabled={cramCards.length === 0}
+                onClick={() =>
+                  downloadCramSheetHtml({
+                    cards: cramCards,
+                    scope: cramScope,
+                    title: cramTitle,
+                    subtitle: 'Ink-friendly offline HTML cram sheet',
+                  })
+                }
+                style={{
+                  fontSize: '0.7rem',
+                  padding: '4px 10px',
+                  background: cramCards.length > 0 ? 'var(--neon)' : 'transparent',
+                  color: cramCards.length > 0 ? 'var(--on-neon)' : 'var(--text-dim)',
+                  opacity: cramCards.length === 0 ? 0.5 : 1,
+                }}
+              >
+                DOWNLOAD .HTML
+              </button>
+            </div>
+          </div>
+          {cramCards.length === 0 && (
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-dim)', marginTop: '6px' }}>
+              {cramScope === 'WEAK'
+                ? 'Complete at least one Quizzer session to unlock weak-topic cram sheets.'
+                : 'No cards match this selection.'}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="flashcard-stats-bar" aria-live="polite">
         <div className="flashcard-stats">

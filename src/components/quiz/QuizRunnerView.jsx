@@ -23,6 +23,7 @@ const ALARM_QUICK_PRESETS = [
 const QuizRunnerView = ({
   quiz,
   onAnswerChange,
+  onToggleFlag,
   onMarkDone,
   onRename,
   onAbandon,
@@ -46,6 +47,8 @@ const QuizRunnerView = ({
   const [alarmToast, setAlarmToast] = useState(null);
   const [alarmVolume, setAlarmVolumeState] = useState(() => getAlarmVolume());
   const [showQueueTools, setShowQueueTools] = useState(true);
+  const [showNavigator, setShowNavigator] = useState(true);
+  const [currentItemId, setCurrentItemId] = useState(() => quiz.items?.[0]?.id || null);
   const [newAlarmMin, setNewAlarmMin] = useState(15);
   const [newAlarmLabel, setNewAlarmLabel] = useState('');
   const [tsNote, setTsNote] = useState('');
@@ -73,10 +76,30 @@ const QuizRunnerView = ({
 
   const items = quiz.items || [];
   const answers = quiz.userAnswers || {};
+  const flaggedSet = new Set(Array.isArray(quiz.flaggedItemIds) ? quiz.flaggedItemIds : []);
+  const flaggedCount = flaggedSet.size;
   const unansweredItems = items.filter((it) => String(answers[it.id] ?? '').trim().length === 0);
   const answeredCount = items.length - unansweredItems.length;
   const unansweredCount = unansweredItems.length;
   const answerPct = items.length > 0 ? Math.round((answeredCount / items.length) * 100) : 0;
+  const targetPaceMin = 1.2;
+  const actualPaceMin = answeredCount > 0 ? elapsed / 60 / answeredCount : null;
+  const paceStatus =
+    actualPaceMin === null
+      ? 'WAITING'
+      : actualPaceMin <= targetPaceMin * 0.9
+        ? 'AHEAD'
+        : actualPaceMin <= targetPaceMin * 1.1
+          ? 'ON PACE'
+          : 'BEHIND';
+  const paceColor =
+    paceStatus === 'AHEAD'
+      ? 'var(--neon)'
+      : paceStatus === 'ON PACE'
+        ? '#f59e0b'
+        : paceStatus === 'BEHIND'
+          ? '#ef4444'
+          : 'var(--text-dim)';
   const remaining = isCountdown ? Math.max(0, timeLimitSeconds - elapsed) : null;
   const timePct = isCountdown ? Math.max(0, Math.min(100, (remaining / timeLimitSeconds) * 100)) : 100;
 
@@ -143,6 +166,7 @@ const QuizRunnerView = ({
   };
 
   const scrollToItem = (itemId) => {
+    setCurrentItemId(itemId);
     const el = document.getElementById(itemId);
     if (el && typeof el.scrollIntoView === 'function') {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -633,12 +657,73 @@ const QuizRunnerView = ({
         </div>
       </div>
 
+      {/* Live Pace Indicator & Question Navigator Grid (1–150+) */}
+      <div className="retro-window quiz-window quiz-no-print">
+        <div className="retro-window-header" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span className="window-title">
+              PACE &amp; NAVIGATOR ({answeredCount}/{items.length} DONE · {flaggedCount} FLAGGED)
+            </span>
+            <span
+              className="quiz-pace-pill"
+              style={{ borderColor: paceColor, color: paceColor }}
+            >
+              PACE: {actualPaceMin !== null ? `${actualPaceMin.toFixed(2)}m` : '—'} / {targetPaceMin.toFixed(1)}m TARGET · {paceStatus}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="pill-btn"
+            onClick={() => setShowNavigator((v) => !v)}
+            style={{ fontSize: '0.68rem', padding: '3px 9px' }}
+          >
+            {showNavigator ? 'HIDE GRID ▲' : 'SHOW GRID ▼'}
+          </button>
+        </div>
+        {showNavigator && (
+          <div className="retro-window-body" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="quiz-nav-legend">
+              <span><i className="quiz-nav-dot is-current" /> Current</span>
+              <span><i className="quiz-nav-dot is-answered" /> Answered ({answeredCount})</span>
+              <span><i className="quiz-nav-dot is-flagged" /> Flagged ({flaggedCount})</span>
+              <span><i className="quiz-nav-dot" /> Unanswered ({unansweredCount})</span>
+            </div>
+            <div className="quiz-nav-grid" role="navigation" aria-label="Question navigator">
+              {items.map((it) => {
+                const isAns = String(answers[it.id] ?? '').trim().length > 0;
+                const isFlag = flaggedSet.has(it.id);
+                const isCur = currentItemId === it.id;
+                const cls = `quiz-nav-cell${isAns ? ' is-answered' : ''}${isFlag ? ' is-flagged' : ''}${isCur ? ' is-current' : ''}`;
+                return (
+                  <button
+                    key={it.id}
+                    type="button"
+                    className={cls}
+                    onClick={() => scrollToItem(it.id)}
+                    aria-label={`Jump to item ${it.index}${isFlag ? ' (flagged)' : ''}${isAns ? ' (answered)' : ''}`}
+                    title={`Item ${it.index}: ${it.topicLabel}${isFlag ? ' • Flagged' : ''}${isAns ? ' • Answered' : ''}`}
+                  >
+                    {it.index}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Quiz Items */}
       {items.map((item) => {
         const val = answers[item.id] ?? '';
         const hasAnswer = String(val).trim().length > 0;
+        const isFlagged = flaggedSet.has(item.id);
         return (
-          <div key={item.id} id={item.id} className="retro-window quiz-window">
+          <div
+            key={item.id}
+            id={item.id}
+            onClick={() => setCurrentItemId(item.id)}
+            className="retro-window quiz-window"
+          >
             <div className="retro-window-header" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <div className="window-dots">
@@ -650,9 +735,22 @@ const QuizRunnerView = ({
                   ITEM {item.index} · {formatCourseLabel(item.course)} · {item.topicLabel.toUpperCase()}
                 </span>
               </div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', color: hasAnswer ? 'var(--neon)' : 'var(--text-dim)' }}>
-                {hasAnswer ? '✓ ANSWERED' : item.itemType.replace('_', ' ')}
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (typeof onToggleFlag === 'function') onToggleFlag(item.id);
+                  }}
+                  aria-pressed={isFlagged}
+                  className={`quiz-flag-btn${isFlagged ? ' is-flagged' : ''}`}
+                >
+                  {isFlagged ? '⚑ FLAGGED' : '⚐ FLAG'}
+                </button>
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', color: hasAnswer ? 'var(--neon)' : 'var(--text-dim)' }}>
+                  {hasAnswer ? '✓ ANSWERED' : item.itemType.replace('_', ' ')}
+                </span>
+              </div>
             </div>
 
             <div className="retro-window-body" style={{ padding: 'clamp(14px, 2vw, 22px)', display: 'flex', flexDirection: 'column', gap: '16px' }}>

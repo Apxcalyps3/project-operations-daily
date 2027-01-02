@@ -5,25 +5,100 @@ import { MATH_FORMULA_EXPORT_CSS, renderMathFormulaToHtml } from '../../utils/ma
 import { DownloadIcon, FormulaIcon } from '../common/PodIcons';
 import { FORMULA_BANK } from '../../services/formulaBank';
 import { getFormulaSubtopic, normalizeFormulaCourse } from '../../services/flashcardEngine';
-import { ACTIVE_QUIZ_EVENT, hasOngoingQuiz } from '../../services/quiz/quizSessionStore';
+import { ACTIVE_QUIZ_EVENT, getActiveOngoingQuiz } from '../../services/quiz/quizSessionStore';
+import {
+  Z_CRITICAL_TABLE,
+  Z_CUMULATIVE_TABLE,
+  T_TABLE,
+  CHI2_TABLE,
+  F_TABLE_005,
+  SPC_CONSTANTS_TABLE,
+  TVM_RATES,
+  getTvmFactorTable,
+} from '../../services/examReferenceTables';
 
 const COURSE_TABS = ['ALL', 'OPRE', 'OPMA', 'ERGO'];
+const TABLE_TABS = [
+  { id: 'Z', label: 'Z-TABLE' },
+  { id: 'T', label: 't-TABLE' },
+  { id: 'CHI2', label: 'χ²-TABLE' },
+  { id: 'F', label: 'F-TABLE (α=.05)' },
+  { id: 'SPC', label: 'SPC CONSTANTS' },
+  { id: 'TVM', label: 'TVM FACTORS' },
+];
 
 const renderSafeTopic = (str) => renderMathFormulaToHtml(str);
 
+const LookupTableView = ({ table, query, caption }) => {
+  const q = String(query || '').trim().toLowerCase();
+  const rows = q
+    ? table.rows.filter((r) => r.some((cell) => String(cell).toLowerCase().includes(q)))
+    : table.rows;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      {caption && (
+        <div style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--neon)' }}>
+          {caption}
+        </div>
+      )}
+      <div style={{ overflowX: 'auto' }}>
+        <table className="exam-ref-table">
+          <thead>
+            <tr>
+              {table.headers.map((h) => (
+                <th key={h}><MathFormula text={h} /></th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={table.headers.length} style={{ textAlign: 'center', color: 'var(--text-dim)' }}>
+                  No matching rows
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, rIdx) => (
+                <tr key={rIdx}>
+                  {row.map((cell, cIdx) => (
+                    <td key={cIdx}>{cell}</td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
 const FormulaSheetButton = () => {
   const [open, setOpen] = useState(false);
-  const [quizOngoing, setQuizOngoing] = useState(() => hasOngoingQuiz());
+  const [ongoingQuiz, setOngoingQuiz] = useState(() => getActiveOngoingQuiz());
+  const [modalTab, setModalTab] = useState('FORMULAS'); // 'FORMULAS' | 'TABLES'
+  const [activeTable, setActiveTable] = useState('Z');
+  const [tvmRate, setTvmRate] = useState(10);
+  const [tableQuery, setTableQuery] = useState('');
   const [course, setCourse] = useState('ALL');
   const [subtopic, setSubtopic] = useState('ALL');
   const [query, setQuery] = useState('');
   const searchRef = useRef(null);
 
+  const quizOngoing = Boolean(ongoingQuiz);
+  const allowTablesOnly = Boolean(quizOngoing && ongoingQuiz?.config?.allowReferenceTables);
+  const isLocked = quizOngoing && !allowTablesOnly;
+  const effectiveTab = allowTablesOnly ? 'TABLES' : modalTab;
+
   useEffect(() => {
     const sync = () => {
-      const active = hasOngoingQuiz();
-      setQuizOngoing(active);
-      if (active) setOpen(false);
+      const q = getActiveOngoingQuiz();
+      setOngoingQuiz(q);
+      if (q && !q.config?.allowReferenceTables) {
+        setOpen(false);
+      } else if (q && q.config?.allowReferenceTables) {
+        setModalTab('TABLES');
+      }
     };
     sync();
     window.addEventListener(ACTIVE_QUIZ_EVENT, sync);
@@ -150,21 +225,27 @@ const FormulaSheetButton = () => {
         type="button"
         className="top-help-btn"
         onClick={() => {
-          if (!quizOngoing) setOpen(true);
+          if (isLocked) return;
+          if (allowTablesOnly) setModalTab('TABLES');
+          setOpen(true);
         }}
-        disabled={quizOngoing}
-        aria-disabled={quizOngoing}
+        disabled={isLocked}
+        aria-disabled={isLocked}
         aria-label={
-          quizOngoing
+          isLocked
             ? 'Formula Cheat Sheet locked during active Quizzer session'
-            : 'Open Formula Cheat Sheet'
+            : allowTablesOnly
+              ? 'Open Exam Reference Tables (open-table quiz mode)'
+              : 'Open Formula Cheat Sheet & Reference Tables'
         }
         title={
-          quizOngoing
+          isLocked
             ? 'Formula Cheat Sheet is locked during an active Quizzer session'
-            : 'Formula Cheat Sheet'
+            : allowTablesOnly
+              ? 'Lookup Tables enabled (Formulas remain locked)'
+              : 'Formula Cheat Sheet & Reference Tables'
         }
-        style={quizOngoing ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+        style={isLocked ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
       >
         <FormulaIcon className="top-help-svg" />
       </button>
@@ -174,7 +255,7 @@ const FormulaSheetButton = () => {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Formula Cheat Sheet"
+            aria-label={allowTablesOnly ? 'Exam Reference Lookup Tables' : 'Formula Cheat Sheet & Reference Tables'}
             className="formula-sheet-backdrop"
             onClick={() => setOpen(false)}
           >
@@ -196,27 +277,33 @@ const FormulaSheetButton = () => {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <span className="formula-sheet-title-full">FORMULA CHEAT SHEET — POD.VER.7.0.0</span>
-                  <span className="formula-sheet-title-short">FORMULA SHEET</span>
+                  <span className="formula-sheet-title-full">
+                    {allowTablesOnly ? 'EXAM LOOKUP TABLES (FORMULAS LOCKED)' : 'FORMULA CHEAT SHEET — POD.VER.7.0.0'}
+                  </span>
+                  <span className="formula-sheet-title-short">
+                    {allowTablesOnly ? 'LOOKUP TABLES' : 'FORMULA SHEET'}
+                  </span>
                 </div>
                 <div
                   style={{ display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}
                   className="formula-sheet-no-print"
                 >
-                  <button
-                    type="button"
-                    className="pill-btn"
-                    onClick={handleDownloadHtml}
-                    aria-label="Download Formula Cheat Sheet as HTML"
-                    style={{ fontSize: '0.7rem', padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
-                  >
-                    <DownloadIcon /> DOWNLOAD
-                  </button>
+                  {effectiveTab === 'FORMULAS' && (
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      onClick={handleDownloadHtml}
+                      aria-label="Download Formula Cheat Sheet as HTML"
+                      style={{ fontSize: '0.7rem', padding: '4px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                    >
+                      <DownloadIcon /> DOWNLOAD
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="pill-btn"
                     onClick={() => window.print()}
-                    aria-label="Print Formula Cheat Sheet"
+                    aria-label="Print current sheet"
                     style={{ fontSize: '0.7rem', padding: '4px 10px' }}
                   >
                     PRINT
@@ -235,87 +322,223 @@ const FormulaSheetButton = () => {
 
               <div className="formula-sheet-controls formula-sheet-no-print">
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div className="visual-filter-bar" role="tablist" aria-label="Formula course filter">
-                    {COURSE_TABS.map((tab) => {
-                      const active = course === tab;
-                      return (
-                        <button
-                          key={tab}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => {
-                            setCourse(tab);
-                            setSubtopic('ALL');
-                          }}
-                          className={`visual-filter-chip ${active ? 'is-active' : ''}`}
-                          style={
-                            active
-                              ? { background: 'var(--neon)', color: 'var(--on-neon)' }
-                              : undefined
-                          }
-                        >
-                          {tab}
-                        </button>
-                      );
-                    })}
+                  <div className="visual-filter-bar" role="tablist" aria-label="Sheet mode">
+                    {!allowTablesOnly && (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={effectiveTab === 'FORMULAS'}
+                        onClick={() => setModalTab('FORMULAS')}
+                        className={`visual-filter-chip ${effectiveTab === 'FORMULAS' ? 'is-active' : ''}`}
+                        style={effectiveTab === 'FORMULAS' ? { background: 'var(--neon)', color: 'var(--on-neon)' } : undefined}
+                      >
+                        FORMULAS ({normalizedFormulas.length})
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={effectiveTab === 'TABLES'}
+                      onClick={() => setModalTab('TABLES')}
+                      className={`visual-filter-chip ${effectiveTab === 'TABLES' ? 'is-active' : ''}`}
+                      style={effectiveTab === 'TABLES' ? { background: 'var(--neon)', color: 'var(--on-neon)' } : undefined}
+                    >
+                      LOOKUP TABLES
+                    </button>
                   </div>
-                  <select
-                    value={subtopic}
-                    onChange={(e) => setSubtopic(e.target.value)}
-                    aria-label="Filter formulas by subtopic"
-                    className="pill-select"
-                    style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
-                  >
-                    <option value="ALL">ALL TOPICS</option>
-                    {availableSubtopics.map((topic) => (
-                      <option key={topic} value={topic}>{topic.toUpperCase()}</option>
-                    ))}
-                  </select>
+                  {allowTablesOnly && (
+                    <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#f59e0b', letterSpacing: '0.06em' }}>
+                      OPEN-TABLE QUIZ MODE · FORMULAS HIDDEN
+                    </span>
+                  )}
                 </div>
 
-                <input
-                  ref={searchRef}
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search formula, topic, or note..."
-                  aria-label="Search formulas"
-                  className="pill-input"
-                  style={{ width: '100%', fontSize: '0.82rem', padding: '7px 12px' }}
-                />
+                {effectiveTab === 'FORMULAS' ? (
+                  <>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div className="visual-filter-bar" role="tablist" aria-label="Formula course filter">
+                        {COURSE_TABS.map((tab) => {
+                          const active = course === tab;
+                          return (
+                            <button
+                              key={tab}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => {
+                                setCourse(tab);
+                                setSubtopic('ALL');
+                              }}
+                              className={`visual-filter-chip ${active ? 'is-active' : ''}`}
+                              style={
+                                active
+                                  ? { background: 'var(--neon)', color: 'var(--on-neon)' }
+                                  : undefined
+                              }
+                            >
+                              {tab}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <select
+                        value={subtopic}
+                        onChange={(e) => setSubtopic(e.target.value)}
+                        aria-label="Filter formulas by subtopic"
+                        className="pill-select"
+                        style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
+                      >
+                        <option value="ALL">ALL TOPICS</option>
+                        {availableSubtopics.map((topic) => (
+                          <option key={topic} value={topic}>{topic.toUpperCase()}</option>
+                        ))}
+                      </select>
+                    </div>
 
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', letterSpacing: '0.08em' }}>
-                  SHOWING {filtered.length} OF {normalizedFormulas.length} FORMULAS
-                </div>
-              </div>
+                    <input
+                      ref={searchRef}
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Search formula, topic, or note..."
+                      aria-label="Search formulas"
+                      className="pill-input"
+                      style={{ width: '100%', fontSize: '0.82rem', padding: '7px 12px' }}
+                    />
 
-              <div className="formula-sheet-list">
-                {filtered.length === 0 ? (
-                  <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-dim)' }}>
-                    NO MATCHING FORMULAS
-                  </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', letterSpacing: '0.08em' }}>
+                      SHOWING {filtered.length} OF {normalizedFormulas.length} FORMULAS
+                    </div>
+                  </>
                 ) : (
-                  filtered.map((item) => (
-                    <article key={item.id} className="formula-sheet-item">
-                      <div className="formula-sheet-item-head">
-                        <span className="formula-sheet-topic">
-                          <MathFormula text={item.topic} />
-                        </span>
-                        <span className="formula-sheet-course">{item.courseKey}</span>
+                  <>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div className="visual-filter-bar" role="tablist" aria-label="Lookup table selector">
+                        {TABLE_TABS.map((t) => {
+                          const active = activeTable === t.id;
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => setActiveTable(t.id)}
+                              className={`visual-filter-chip ${active ? 'is-active' : ''}`}
+                              style={active ? { background: 'var(--neon)', color: 'var(--on-neon)' } : undefined}
+                            >
+                              {t.label}
+                            </button>
+                          );
+                        })}
                       </div>
-                      <div className="formula-sheet-expr">
-                        <MathFormula text={item.formula} />
-                      </div>
-                      {item.note && (
-                        <div className="formula-sheet-note">
-                          <MathFormula text={item.note} />
-                        </div>
+                      {activeTable === 'TVM' && (
+                        <select
+                          value={tvmRate}
+                          onChange={(e) => setTvmRate(Number(e.target.value))}
+                          aria-label="Select TVM interest rate"
+                          className="pill-select"
+                          style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
+                        >
+                          {TVM_RATES.map((r) => (
+                            <option key={r} value={r}>i = {r}%</option>
+                          ))}
+                        </select>
                       )}
-                    </article>
-                  ))
+                    </div>
+                    <input
+                      ref={searchRef}
+                      type="search"
+                      value={tableQuery}
+                      onChange={(e) => setTableQuery(e.target.value)}
+                      placeholder="Filter rows (e.g., 95%, df=10, n=5)..."
+                      aria-label="Filter lookup table rows"
+                      className="pill-input"
+                      style={{ width: '100%', fontSize: '0.82rem', padding: '7px 12px' }}
+                    />
+                  </>
                 )}
               </div>
+
+              {effectiveTab === 'FORMULAS' ? (
+                <div className="formula-sheet-list">
+                  {filtered.length === 0 ? (
+                    <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-dim)' }}>
+                      NO MATCHING FORMULAS
+                    </div>
+                  ) : (
+                    filtered.map((item) => (
+                      <article key={item.id} className="formula-sheet-item">
+                        <div className="formula-sheet-item-head">
+                          <span className="formula-sheet-topic">
+                            <MathFormula text={item.topic} />
+                          </span>
+                          <span className="formula-sheet-course">{item.courseKey}</span>
+                        </div>
+                        <div className="formula-sheet-expr">
+                          <MathFormula text={item.formula} />
+                        </div>
+                        {item.note && (
+                          <div className="formula-sheet-note">
+                            <MathFormula text={item.note} />
+                          </div>
+                        )}
+                      </article>
+                    ))
+                  )}
+                </div>
+              ) : (
+                <div className="formula-sheet-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {activeTable === 'Z' && (
+                    <>
+                      <LookupTableView
+                        table={Z_CRITICAL_TABLE}
+                        query={tableQuery}
+                        caption="STANDARD NORMAL CRITICAL VALUES (Z)"
+                      />
+                      <LookupTableView
+                        table={Z_CUMULATIVE_TABLE}
+                        query={tableQuery}
+                        caption="CUMULATIVE NORMAL REFERENCE Φ(z) = P(Z ≤ z)"
+                      />
+                    </>
+                  )}
+                  {activeTable === 'T' && (
+                    <LookupTableView
+                      table={T_TABLE}
+                      query={tableQuery}
+                      caption="STUDENT'S t CRITICAL VALUES (TWO-TAILED α; HALVE α FOR ONE-TAILED)"
+                    />
+                  )}
+                  {activeTable === 'CHI2' && (
+                    <LookupTableView
+                      table={CHI2_TABLE}
+                      query={tableQuery}
+                      caption="CHI-SQUARE (χ²) UPPER-TAIL CRITICAL VALUES"
+                    />
+                  )}
+                  {activeTable === 'F' && (
+                    <LookupTableView
+                      table={F_TABLE_005}
+                      query={tableQuery}
+                      caption="F-DISTRIBUTION CRITICAL VALUES (α = 0.05)"
+                    />
+                  )}
+                  {activeTable === 'SPC' && (
+                    <LookupTableView
+                      table={SPC_CONSTANTS_TABLE}
+                      query={tableQuery}
+                      caption="SPC CONTROL CHART CONSTANTS (X̄–R, X̄–s, σ̂ = R̄ / d₂)"
+                    />
+                  )}
+                  {activeTable === 'TVM' && (
+                    <LookupTableView
+                      table={getTvmFactorTable(tvmRate)}
+                      query={tableQuery}
+                      caption={`DISCRETE COMPOUNDING FACTORS — i = ${tvmRate}%`}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           </div>,
           document.body
