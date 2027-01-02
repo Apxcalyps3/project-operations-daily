@@ -2,7 +2,7 @@ name: CI (Lint & Build)
 
 on:
   push:
-    branches: ['main', 'Main']
+    branches: ['main']
   workflow_dispatch:
 
 permissions:
