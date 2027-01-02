@@ -14,6 +14,13 @@ import { validateMathSyntax } from './src/utils/mathFormulaParser.js';
 import { buildFlashcardDeck } from './src/services/flashcardEngine.js';
 import { generateRandomNLPProblem } from './src/services/or2ProblemGenerators.js';
 import { getDailyOR2NLModel } from './src/services/or2DailyChallengesService.js';
+import {
+  combinatoricsCalc,
+  bayesTheoremCalc,
+  probabilityDistribution,
+  generateRandomStatProblem,
+} from './src/services/or2/statisticalAnalysisEngine.js';
+import { linearInterpolate } from './src/services/examReferenceTables.js';
 
 const approxEq = (actual, expected, tol = 1e-3, msg = '') => {
   assert.ok(
@@ -187,4 +194,75 @@ for (let d = 1; d <= 10; d++) {
   assert.ok(Number.isFinite(numVal), `Non-finite daily challenge correctValue on ${dateStr}: ${ch.correctValue}`);
 }
 
-console.log('verify_v7.mjs: ALL NLP, FORMULA, FLASHCARD, GENERATOR & DAILY CHALLENGE ASSERTIONS PASSED');
+// 12. Combinatorics & Fundamental Counting
+const perm = combinatoricsCalc({ rule: 'PERMUTATION', n: 10, r: 3 });
+assert.equal(perm.result, 720, '10P3 must equal 720');
+const comb = combinatoricsCalc({ rule: 'COMBINATION', n: 10, r: 3 });
+assert.equal(comb.result, 120, '10C3 must equal 120');
+const fcp = combinatoricsCalc({ rule: 'FUNDAMENTAL_COUNTING', stages: [4, 3, 2] });
+assert.equal(fcp.result, 24, '4×3×2 must equal 24');
+assert.throws(() => combinatoricsCalc({ rule: 'COMBINATION', n: 3, r: 5 }), /0 ≤ r ≤ n/);
+
+// 13. Conditional Probability & Bayes' Theorem
+const cond = bayesTheoremCalc({ subMode: 'CONDITIONAL', pA: 0.2, pB: 0.5, pAandB: 0.1 });
+approxEq(cond.pAGivenB, 0.2, 1e-6, 'P(A|B)');
+assert.equal(cond.isIndependent, true, 'Independent events check');
+
+const bayes = bayesTheoremCalc({
+  subMode: 'BAYES_TABLE',
+  hypotheses: [
+    { name: 'Supplier A', prior: 0.5, likelihood: 0.02 },
+    { name: 'Supplier B', prior: 0.3, likelihood: 0.04 },
+    { name: 'Supplier C', prior: 0.2, likelihood: 0.05 },
+  ],
+});
+approxEq(bayes.totalProb, 0.032, 1e-6, 'Bayes total P(B)');
+approxEq(bayes.rows[1].posterior, 0.375, 1e-6, 'Bayes P(B|D)');
+assert.equal(bayes.mostLikely.name, 'Supplier B');
+assert.throws(() => bayesTheoremCalc({ subMode: 'BAYES_TABLE', hypotheses: [{ name: 'A', prior: 0.5, likelihood: 0.1 }, { name: 'B', prior: 0.2, likelihood: 0.1 }] }), /sum to 1/);
+
+// 14. Core 5 Distributions + Interval Probability
+const distChecks = [
+  probabilityDistribution({ distribution: 'binomial', trials: 10, probability: 0.4, x: 3, x2: 5 }),
+  probabilityDistribution({ distribution: 'poisson', rate: 3, x: 2, x2: 4 }),
+  probabilityDistribution({ distribution: 'hypergeometric', popSize: 20, popSuccess: 5, trials: 4, x: 1, x2: 2 }),
+  probabilityDistribution({ distribution: 'normal', mean: 100, sd: 15, x: 85, x2: 115 }),
+  probabilityDistribution({ distribution: 'exponential', rate: 0.5, x: 1, x2: 3 }),
+];
+for (const dRes of distChecks) {
+  assert.ok(Number.isFinite(dRes.cdf) && dRes.cdf >= 0 && dRes.cdf <= 1, `${dRes.distribution} CDF out of [0,1]`);
+  assert.ok(Number.isFinite(dRes.intervalProb) && dRes.intervalProb >= 0 && dRes.intervalProb <= 1, `${dRes.distribution} intervalProb out of [0,1]`);
+  assert.ok(Number.isFinite(dRes.mean) && Number.isFinite(dRes.variance), `${dRes.distribution} moments non-finite`);
+}
+approxEq(distChecks[3].intervalProb, 0.682689, 1e-4, 'Normal ±1σ interval');
+approxEq(distChecks[2].mean, 1, 1e-6, 'Hypergeometric E[X]');
+
+// 15. Linear Interpolation Helper
+const li = linearInterpolate(10, 2.228, 12, 2.179, 11);
+assert.ok(!li.error, `linearInterpolate error: ${li.error}`);
+approxEq(li.y, 2.2035, 1e-6, 'linearInterpolate midpoint');
+assert.equal(li.isExtrapolation, false);
+const liExt = linearInterpolate(10, 2.228, 12, 2.179, 14);
+assert.equal(liExt.isExtrapolation, true, 'Extrapolation flag failed');
+assert.ok(linearInterpolate(5, 1, 5, 2, 5).error, 'Zero-width interval guard failed');
+
+// 16. New STAT Formulas & Concept Flashcards + Generators
+const newStatIds = [
+  'formula-stat-combinatorics-npr-ncr',
+  'formula-stat-bayes-theorem',
+  'formula-stat-conditional-independence',
+  'formula-stat-hypergeometric-moments',
+  'formula-stat-linear-interpolation',
+  'concept-stat-perm-vs-comb',
+  'concept-stat-bayes-updating',
+  'concept-stat-hypergeometric-vs-binomial',
+  'concept-stat-poisson-exponential-duality',
+  'concept-stat-linear-interpolation',
+];
+for (const id of newStatIds) {
+  assert.ok(deckIds.has(id), `Missing STAT flashcard: ${id}`);
+}
+assert.ok(combinatoricsCalc(generateRandomStatProblem('COMBINATORICS')).resultString, 'Random COMBINATORICS failed');
+assert.ok(bayesTheoremCalc(generateRandomStatProblem('BAYES')).totalProb > 0, 'Random BAYES failed');
+
+console.log('verify_v7.mjs: ALL NLP, STAT PROBABILITY, COMBINATORICS, BAYES, INTERPOLATION, FORMULA & FLASHCARD ASSERTIONS PASSED');

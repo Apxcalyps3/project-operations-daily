@@ -106,6 +106,46 @@ export const FORMULA_BANK = [
     note: 'Exponential interarrival times are memoryless; Z standardizes any normal variable.',
     solverRoute: '/solver/or-2/statistical-analysis',
   },
+  {
+    id: 'stat-combinatorics-npr-ncr',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Permutations & Combinations (nPr, nCr)',
+    formula: 'nPr = \\frac{n!}{(n − r)!}  ;  nCr = \\frac{n!}{r!(n − r)!}',
+    note: 'Use nPr for ordered job/workstation assignment and nCr for unordered lot acceptance sampling.',
+    solverRoute: '/solver/or-2/statistical-analysis',
+  },
+  {
+    id: 'stat-bayes-theorem',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: "Bayes' Theorem & Law of Total Probability",
+    formula: 'P(A_i | B) = \\frac{P(A_i) · P(B | A_i)}{∑ P(A_j) · P(B | A_j)}',
+    note: 'Updates prior supplier/machine/demand probabilities after observing inspection or survey evidence B.',
+    solverRoute: '/solver/or-2/statistical-analysis',
+  },
+  {
+    id: 'stat-conditional-independence',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Conditional Probability & Independence',
+    formula: 'P(A | B) = \\frac{P(A ∩ B)}{P(B)}  ;  Independent iff P(A ∩ B) = P(A) · P(B)',
+    note: 'Measures how an operational condition B alters the probability of event A.',
+    solverRoute: '/solver/or-2/statistical-analysis',
+  },
+  {
+    id: 'stat-hypergeometric-moments',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Hypergeometric Sampling Without Replacement',
+    formula: 'P(X = k) = \\frac{C(K, k) · C(N − K, n − k)}{C(N, n)}  ;  μ = n\\frac{K}{N}',
+    note: 'Exact defect-count distribution when drawing n units from a finite lot of size N with K defects.',
+    solverRoute: '/solver/or-2/statistical-analysis',
+  },
+  {
+    id: 'stat-linear-interpolation',
+    course: 'OPRE · OPERATIONS RESEARCH',
+    topic: 'Linear Table Interpolation',
+    formula: 'y = y_1 + \\frac{x − x_1}{x_2 − x_1} (y_2 − y_1)',
+    note: 'Interpolates intermediate critical values between adjacent rows of t, χ², F, or TVM factor tables.',
+    solverRoute: '/solver/or-2/statistical-analysis',
+  },
 
   // ── Optimization & LP (OPRE) ──
   {

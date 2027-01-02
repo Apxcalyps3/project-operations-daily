@@ -147,3 +147,38 @@ export function getTvmFactorTable(ratePct = 10) {
     rows,
   };
 }
+
+export function linearInterpolate(x1, y1, x2, y2, x) {
+  const X1 = Number(x1);
+  const Y1 = Number(y1);
+  const X2 = Number(x2);
+  const Y2 = Number(y2);
+  const X = Number(x);
+  if (![X1, Y1, X2, Y2, X].every(Number.isFinite)) {
+    return { error: 'Enter finite numeric values for x₁, y₁, x₂, y₂, and x.' };
+  }
+  const dx = X2 - X1;
+  if (Math.abs(dx) < 1e-12) {
+    return { error: 'x₁ and x₂ must be distinct (cannot divide by zero).' };
+  }
+  const dy = Y2 - Y1;
+  const t = (X - X1) / dx;
+  const y = Y1 + t * dy;
+  const lo = Math.min(X1, X2);
+  const hi = Math.max(X1, X2);
+  const isExtrapolation = X < lo - 1e-12 || X > hi + 1e-12;
+  const fmtVal = (v) => Number(v.toFixed(6)).toString();
+  return {
+    x1: X1,
+    y1: Y1,
+    x2: X2,
+    y2: Y2,
+    x: X,
+    dx,
+    dy,
+    t,
+    y,
+    isExtrapolation,
+    stepText: `y = ${fmtVal(Y1)} + ((${fmtVal(X)} − ${fmtVal(X1)}) / (${fmtVal(X2)} − ${fmtVal(X1)})) × (${fmtVal(Y2)} − ${fmtVal(Y1)}) = ${fmtVal(y)}`,
+  };
+}

@@ -51,6 +51,8 @@ import {
 import { generateRandomAhpProblem, solveAhp, formatReciprocalDisplay } from '../or2/ahpEngine.js';
 import {
   descriptiveStats,
+  combinatoricsCalc,
+  bayesTheoremCalc,
   probabilityDistribution,
   hypothesisTest,
   correlationRegression,
@@ -501,7 +503,69 @@ function buildComputationalProblem(topicId) {
     }
 
     case 'STAT': {
-      const sub = Math.floor(Math.random() * 7);
+      const sub = Math.floor(Math.random() * 10);
+      if (sub === 7) {
+        const isPerm = Math.random() < 0.5;
+        const n = 7 + Math.floor(Math.random() * 5);
+        const r = 2 + Math.floor(Math.random() * 2);
+        const res = combinatoricsCalc({ rule: isPerm ? 'PERMUTATION' : 'COMBINATION', n, r });
+        return {
+          model: { mode: 'COMBINATORICS', input: { rule: isPerm ? 'PERMUTATION' : 'COMBINATION', n, r } },
+          questionLabel: isPerm ? `Permutations ${n}P${r}` : `Combinations ${n}C${r}`,
+          prompt: isPerm
+            ? `In how many ordered ways can ${r} priority jobs be assigned to ${n} distinct workstation slots (${n}P${r})?`
+            : `In how many unordered ways can a QA inspector select ${r} units from a production lot of ${n} units (${n}C${r})?`,
+          canonicalNumeric: res.result,
+          unit: 'ways',
+          decimals: 0,
+          solutionSteps: [
+            isPerm ? `nPr = n! / (n − r)! = ${n}! / ${n - r}!` : `nCr = n! / [r!(n − r)!] = ${n}! / (${r}! · ${n - r}!)`,
+            `Result = ${res.resultString} ways.`,
+          ],
+        };
+      }
+      if (sub === 8) {
+        const p1 = 0.6;
+        const p2 = 0.4;
+        const d1 = 0.02 + Math.floor(Math.random() * 3) * 0.01;
+        const d2 = 0.05 + Math.floor(Math.random() * 4) * 0.01;
+        const hypotheses = [
+          { name: 'Supplier A', prior: p1, likelihood: d1 },
+          { name: 'Supplier B', prior: p2, likelihood: d2 },
+        ];
+        const res = bayesTheoremCalc({ subMode: 'BAYES_TABLE', hypotheses });
+        const postB = res.rows[1].posterior;
+        return {
+          model: { mode: 'BAYES', input: { subMode: 'BAYES_TABLE', hypotheses } },
+          questionLabel: 'Posterior P(Supplier B | Defective)',
+          prompt: `Supplier A supplies ${p1 * 100}% of lots (${(d1 * 100).toFixed(0)}% defective) and Supplier B supplies ${p2 * 100}% (${(d2 * 100).toFixed(0)}% defective). A sampled unit is defective. Find the posterior probability P(Supplier B | Defective).`,
+          canonicalNumeric: postB,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [
+            `Total P(Defective) = (${p1} × ${d1.toFixed(2)}) + (${p2} × ${d2.toFixed(2)}) = ${fmtNum(res.totalProb, 6)}.`,
+            `P(B | D) = (${p2} × ${d2.toFixed(2)}) / ${fmtNum(res.totalProb, 6)} = ${fmtNum(postB, 4)}.`,
+          ],
+        };
+      }
+      if (sub === 9) {
+        const N = 20;
+        const K = 4 + Math.floor(Math.random() * 3);
+        const n = 5;
+        const k = 1 + Math.floor(Math.random() * 2);
+        const r = probabilityDistribution({ distribution: 'hypergeometric', popSize: N, popSuccess: K, trials: n, x: k });
+        return {
+          model: { mode: 'DISTRIBUTION', input: { distribution: 'hypergeometric', popSize: N, popSuccess: K, trials: n, x: k } },
+          questionLabel: `Hypergeometric PMF P(X = ${k})`,
+          prompt: `A finite lot of N = ${N} units contains K = ${K} defectives. If n = ${n} units are sampled without replacement, compute P(X = ${k}) defectives.`,
+          canonicalNumeric: r.pdf,
+          unit: '',
+          decimals: 4,
+          solutionSteps: [
+            `P(X = ${k}) = C(${K}, ${k}) · C(${N - K}, ${n - k}) / C(${N}, ${n}) = ${fmtNum(r.pdf, 4)}.`,
+          ],
+        };
+      }
       if (sub === 0) {
         const data = Array.from({ length: 7 }, () => Math.floor(Math.random() * 20) + 10);
         const r = descriptiveStats(data);
