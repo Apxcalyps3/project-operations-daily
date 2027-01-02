@@ -1,11 +1,16 @@
 /**
- * Nonlinear & Parabolic Programming Engine (OR II)
- * Supports:
- * 1. PARABOLIC_1D: f(x) = a x^2 + b x + c over optional bounds [L, U]
- * 2. PARABOLIC_2D_KKT: f(x1, x2) = a x1^2 + b x2^2 + c x1 x2 + d x1 + e x2 + k
- *    with optional linear inequality constraints g_i(x1, x2) <= r_i and x1, x2 >= 0
- * 3. LAGRANGE: Quadratic / Parabolic f(x1, x2) subject to linear equality p x1 + q x2 = r
- * 4. GOLDEN_SECTION: 1D Golden-Section Search on c3 x^3 + c2 x^2 + c1 x + c0 over [a, b]
+ * Nonlinear & Parabolic Programming Engine (OR II — Taha / Hillier & Lieberman)
+ * Supports 3 modes / 7 pure-OR methods:
+ * 1D Line Search:
+ *   - GOLDEN_SECTION: 1D Golden-Section Search on c3 x^3 + c2 x^2 + c1 x + c0 over [a, b]
+ *   - NEWTON_1D: Newton's Method for 1D optimization (x_{k+1} = x_k - f'(x_k)/f''(x_k))
+ *   - PARABOLIC_1D: f(x) = a x^2 + b x + c over optional bounds [L, U]
+ * Multivariable Unconstrained:
+ *   - UNCONSTRAINED_HESSIAN: Stationary points (∇f = 0) & Hessian determinant test
+ *   - STEEPEST_DESCENT: Steepest Ascent/Descent with exact quadratic line search
+ * Constrained Optimization:
+ *   - PARABOLIC_2D_KKT: f(x1, x2) quadratic with linear inequality constraints (KKT)
+ *   - LAGRANGE: Quadratic f(x1, x2) subject to linear equality p x1 + q x2 = r
  */
 
 import { Fraction, toFraction } from '../fractionUtils.js';
@@ -410,8 +415,10 @@ export function solveParabolic2DKKT({
       stepIndex: 3,
       type: 'KKT_ENUMERATION',
       title: 'Karush-Kuhn-Tucker (KKT) Active-Set Candidates',
-      description: 'EVALUATE STATIONARY POINTS, PRIMAL FEASIBILITY, AND DUAL MULTIPLIERS (λ ≥ 0)',
+      description: 'EVALUATE STATIONARY POINTS, PRIMAL FEASIBILITY, DUAL MULTIPLIERS (λ ≥ 0), AND COMPLEMENTARY SLACKNESS',
       kktCandidates,
+      slacknessSummary:
+        'KKT Conditions: (1) Stationarity ∇f(x*) = ∑ λᵢ∇gᵢ(x*), (2) Primal Feasibility gᵢ(x*) ≤ rᵢ, (3) Dual Feasibility λᵢ ≥ 0, (4) Complementary Slackness λᵢ(gᵢ(x*) − rᵢ) = 0.',
     },
     {
       stepIndex: 4,
@@ -515,12 +522,16 @@ export function solveLagrangeQuadratic({
     nature,
   };
 
+  const eq1 = `∂L/∂x₁ = ${A.mul(2).toDisplayString()}x₁ + (${C.toDisplayString()})x₂ − (${P.toDisplayString()})λ + (${D.toDisplayString()}) = 0`;
+  const eq2 = `∂L/∂x₂ = (${C.toDisplayString()})x₁ + ${B.mul(2).toDisplayString()}x₂ − (${Q.toDisplayString()})λ + (${E.toDisplayString()}) = 0`;
+  const eq3 = `∂L/∂λ = −(${P.toDisplayString()}x₁ + ${Q.toDisplayString()}x₂ − ${R.toDisplayString()}) = 0`;
+
   const steps = [
     {
       stepIndex: 1,
       type: 'GIVEN',
       title: 'Lagrangian Function L(x₁, x₂, λ)',
-      description: `L = f(x₁,x₂) - λ(${P.toDisplayString()}x₁ + ${Q.toDisplayString()}x₂ - ${R.toDisplayString()})`,
+      description: `L = f(x₁,x₂) − λ(${P.toDisplayString()}x₁ + ${Q.toDisplayString()}x₂ − ${R.toDisplayString()})`,
       method: 'LAGRANGE',
       isMax,
       coeffs: { a: A.toDisplayString(), b: B.toDisplayString(), c: C.toDisplayString(), d: D.toDisplayString(), e: E.toDisplayString(), k: K.toDisplayString() },
@@ -531,6 +542,9 @@ export function solveLagrangeQuadratic({
       type: 'LAGRANGE_KKT',
       title: 'First-Order Stationary System & Bordered Hessian',
       description: `∇L = 0 SOLVED EXACTLY · |H̄| = ${borderedDet.toDisplayString()} (${nature})`,
+      eq1,
+      eq2,
+      eq3,
       ...summary,
     },
     {
@@ -577,6 +591,14 @@ export function solveGoldenSection({
   const iterations = [];
   for (let iter = 1; iter <= maxIter; iter++) {
     const intervalLen = b - a;
+    const isConverged = intervalLen <= tol;
+    const keepRight = isMax ? f2 > f1 : f2 < f1;
+    const decision = isConverged
+      ? 'CONVERGED (b − a ≤ ε)'
+      : isMax
+        ? (keepRight ? 'f(x₂) > f(x₁) → [x₁, b]' : 'f(x₁) ≥ f(x₂) → [a, x₂]')
+        : (keepRight ? 'f(x₂) < f(x₁) → [x₁, b]' : 'f(x₁) ≤ f(x₂) → [a, x₂]');
+
     iterations.push({
       iter,
       a: round(a, 5),
@@ -586,11 +608,11 @@ export function solveGoldenSection({
       f1: round(f1, 5),
       f2: round(f2, 5),
       width: round(intervalLen, 5),
+      decision,
     });
 
-    if (intervalLen <= tol) break;
+    if (isConverged) break;
 
-    const keepRight = isMax ? f2 > f1 : f2 < f1;
     if (keepRight) {
       a = x1;
       x1 = x2;
@@ -644,6 +666,458 @@ export function solveGoldenSection({
       type: 'FINAL_ANSWER',
       title: 'Final Numerical Optimum',
       description: `x* ≈ ${summary.optimalX} · f(x*) ≈ ${summary.optimalZ}`,
+      ...summary,
+    },
+  ];
+
+  return { ...summary, steps };
+}
+
+/**
+ * 5. Newton's Method for 1D Optimization (Taha / Hillier & Lieberman)
+ * f(x) = c4 x^4 + c3 x^3 + c2 x^2 + c1 x + c0
+ * x_{k+1} = x_k - f'(x_k) / f''(x_k)
+ */
+export function solveNewton1D({
+  coeffs = [0, 0, -1, 6, 2], // [c4, c3, c2, c1, c0]
+  x0 = 1,
+  isMax = true,
+  tolerance = 0.0001,
+  maxIterations = 25,
+}) {
+  const [c4, c3, c2, c1, c0] = [0, 1, 2, 3, 4].map((i) => Number(coeffs?.[i] ?? 0));
+  if (![c4, c3, c2, c1, c0].every(Number.isFinite)) {
+    return { error: 'All polynomial coefficients must be valid finite numbers.' };
+  }
+  let x = Number(x0);
+  if (!Number.isFinite(x)) {
+    return { error: 'Initial point x₀ must be a valid finite number.' };
+  }
+  const tol = Math.max(1e-8, Number(tolerance) || 0.0001);
+  const maxIter = Math.min(40, Math.max(1, Math.floor(Number(maxIterations) || 25)));
+
+  const evalF = (v) => c4 * v ** 4 + c3 * v ** 3 + c2 * v ** 2 + c1 * v + c0;
+  const evalD1 = (v) => 4 * c4 * v ** 3 + 3 * c3 * v ** 2 + 2 * c2 * v + c1;
+  const evalD2 = (v) => 12 * c4 * v ** 2 + 6 * c3 * v + 2 * c2;
+
+  const formatPoly1D = () => {
+    const terms = [
+      [c4, 'x⁴'],
+      [c3, 'x³'],
+      [c2, 'x²'],
+      [c1, 'x'],
+      [c0, ''],
+    ];
+    let out = '';
+    for (const [val, sym] of terms) {
+      if (val === 0 && sym !== '') continue;
+      if (val === 0 && sym === '' && out !== '') continue;
+      const absVal = Math.abs(val);
+      const magStr = sym ? (absVal === 1 ? sym : `${absVal}${sym}`) : `${absVal}`;
+      if (out === '') out = val < 0 ? `−${magStr}` : magStr;
+      else out += val < 0 ? ` − ${magStr}` : ` + ${magStr}`;
+    }
+    return out || '0';
+  };
+
+  const iterations = [];
+  let xOpt = x;
+  let converged = false;
+
+  for (let iter = 1; iter <= maxIter; iter++) {
+    const fx = evalF(x);
+    const dfx = evalD1(x);
+    const d2fx = evalD2(x);
+
+    if (Math.abs(d2fx) < 1e-10) {
+      return {
+        error:
+          "Newton's method stalled: f''(x_k) ≈ 0 (inflection or linear region). Choose a different starting point x₀.",
+      };
+    }
+
+    const xNext = x - dfx / d2fx;
+    if (!Number.isFinite(xNext) || Math.abs(xNext) > 1e9) {
+      return {
+        error:
+          "Newton's method diverged from x₀. Choose a starting point closer to the stationary point.",
+      };
+    }
+
+    const stepDiff = Math.abs(xNext - x);
+    iterations.push({
+      iter,
+      x: round(x, 6),
+      fx: round(fx, 6),
+      dfx: round(dfx, 6),
+      d2fx: round(d2fx, 6),
+      xNext: round(xNext, 6),
+      stepDiff: round(stepDiff, 6),
+    });
+
+    if (Math.abs(dfx) <= tol || stepDiff <= tol) {
+      xOpt = Math.abs(evalD1(xNext)) < Math.abs(dfx) ? xNext : x;
+      converged = true;
+      break;
+    }
+
+    x = xNext;
+    xOpt = x;
+  }
+
+  const fOpt = evalF(xOpt);
+  const d2Opt = evalD2(xOpt);
+  let classification = "INCONCLUSIVE / INFLECTION (f''(x*) ≈ 0)";
+  let matchesGoal = false;
+  if (d2Opt < -1e-7) {
+    classification = "LOCAL MAXIMUM (f''(x*) < 0)";
+    matchesGoal = Boolean(isMax);
+  } else if (d2Opt > 1e-7) {
+    classification = "LOCAL MINIMUM (f''(x*) > 0)";
+    matchesGoal = !isMax;
+  }
+
+  const concavityNote = matchesGoal
+    ? `Second-order test confirms the converged point matches your ${isMax ? 'MAXIMIZE' : 'MINIMIZE'} objective.`
+    : d2Opt < -1e-7
+      ? "Note: Converged stationary point is a LOCAL MAXIMUM (f''(x*) < 0), which differs from your MINIMIZE request. Try another starting point x₀ or verify convexity."
+      : d2Opt > 1e-7
+        ? "Note: Converged stationary point is a LOCAL MINIMUM (f''(x*) > 0), which differs from your MAXIMIZE request. Try another starting point x₀ or verify concavity."
+        : "Note: Second derivative is near zero at x*; higher-order derivative inspection is required.";
+
+  const summary = {
+    method: 'NEWTON_1D',
+    isMax,
+    optimalX: round(xOpt, 6),
+    optimalZ: round(fOpt, 6),
+    secondDerivAtOpt: round(d2Opt, 6),
+    classification,
+    concavityNote,
+    matchesGoal,
+    converged,
+    iterationCount: iterations.length,
+    iterations,
+  };
+
+  const steps = [
+    {
+      stepIndex: 1,
+      type: 'GIVEN',
+      title: "Newton's Method (1D Optimization) Setup",
+      description: `${isMax ? 'MAXIMIZE' : 'MINIMIZE'} f(x) = ${formatPoly1D()} STARTING AT x₀ = ${round(Number(x0), 6)} (ε = ${tol})`,
+      method: 'NEWTON_1D',
+      isMax,
+      coeffs: [c4, c3, c2, c1, c0],
+      x0: Number(x0),
+      tolerance: tol,
+    },
+    {
+      stepIndex: 2,
+      type: 'NEWTON_ITERATIONS',
+      title: "Newton's Optimization Iterations (x_{k+1} = x_k − f'(x_k) / f''(x_k))",
+      description: converged
+        ? `CONVERGED IN ${iterations.length} ITERATION${iterations.length === 1 ? '' : 'S'} · ${classification}`
+        : `STOPPED AT MAX ITERATIONS (${iterations.length}) · ${classification}`,
+      iterations,
+      secondDerivAtOpt: summary.secondDerivAtOpt,
+      classification,
+      concavityNote,
+      matchesGoal,
+      optimalX: summary.optimalX,
+    },
+    {
+      stepIndex: 3,
+      type: 'FINAL_ANSWER',
+      title: "Final Newton's Method Optimum",
+      description: `x* ≈ ${summary.optimalX} · f(x*) ≈ ${summary.optimalZ} · ${classification}`,
+      ...summary,
+    },
+  ];
+
+  return { ...summary, steps };
+}
+
+/**
+ * 6. Multivariable Unconstrained Optimization (2D Stationary Points & Hessian Test)
+ * f(x1, x2) = a x1^2 + b x2^2 + c x1 x2 + d x1 + e x2 + k
+ */
+export function solveUnconstrained2D({
+  a = -1,
+  b = -2,
+  c = 1,
+  d = 6,
+  e = 8,
+  k = 0,
+  isMax = true,
+}) {
+  const A = toFraction(a);
+  const B = toFraction(b);
+  const C = toFraction(c);
+  const D = toFraction(d);
+  const E = toFraction(e);
+  const K = toFraction(k);
+
+  // Hessian H = [[2A, C], [C, 2B]]
+  const h11 = A.mul(2);
+  const h12 = C;
+  const h22 = B.mul(2);
+  const detH = h11.mul(h22).sub(C.mul(C));
+
+  if (detH.isZero()) {
+    return {
+      error:
+        'Singular Hessian (det(H) = 0): stationary system has no unique isolated point (degenerate ridge/valley). Adjust coefficients a, b, or c.',
+    };
+  }
+
+  // Solve: 2A x1 + C x2 = -D  ;  C x1 + 2B x2 = -E
+  const rhs1 = D.neg();
+  const rhs2 = E.neg();
+  const x1 = rhs1.mul(h22).sub(C.mul(rhs2)).div(detH);
+  const x2 = h11.mul(rhs2).sub(rhs1.mul(C)).div(detH);
+  const fx = A.mul(x1).mul(x1).add(B.mul(x2).mul(x2)).add(C.mul(x1).mul(x2)).add(D.mul(x1)).add(E.mul(x2)).add(K);
+
+  const d1Num = h11.toNumber();
+  const d2Num = detH.toNumber();
+
+  let curvature;
+  let classification;
+  let isSaddle = false;
+  let matchesGoal;
+
+  if (d2Num > 0 && d1Num > 0) {
+    curvature = 'STRICTLY CONVEX (H POSITIVE DEFINITE)';
+    classification = 'STRICTLY CONVEX — UNIQUE GLOBAL MINIMUM';
+    matchesGoal = !isMax;
+  } else if (d2Num > 0 && d1Num < 0) {
+    curvature = 'STRICTLY CONCAVE (H NEGATIVE DEFINITE)';
+    classification = 'STRICTLY CONCAVE — UNIQUE GLOBAL MAXIMUM';
+    matchesGoal = Boolean(isMax);
+  } else {
+    curvature = 'INDEFINITE (SADDLE)';
+    classification = 'INDEFINITE — SADDLE POINT (NEITHER MAX NOR MIN)';
+    isSaddle = true;
+    matchesGoal = false;
+  }
+
+  const gradEq1 = `∂f/∂x₁ = ${h11.toDisplayString()}x₁ + (${C.toDisplayString()})x₂ + (${D.toDisplayString()}) = 0`;
+  const gradEq2 = `∂f/∂x₂ = (${C.toDisplayString()})x₁ + ${h22.toDisplayString()}x₂ + (${E.toDisplayString()}) = 0`;
+
+  const summary = {
+    method: 'UNCONSTRAINED_HESSIAN',
+    isMax,
+    optimalX1: x1.toDisplayString(),
+    optimalX2: x2.toDisplayString(),
+    optimalZ: fx.toDisplayString(),
+    optimalX1Numeric: round(x1.toNumber(), 6),
+    optimalX2Numeric: round(x2.toNumber(), 6),
+    optimalZNumeric: round(fx.toNumber(), 6),
+    d1: h11.toDisplayString(),
+    detH: detH.toDisplayString(),
+    d1Numeric: round(d1Num, 4),
+    detHNumeric: round(d2Num, 4),
+    curvature,
+    classification,
+    isSaddle,
+    matchesGoal,
+  };
+
+  const steps = [
+    {
+      stepIndex: 1,
+      type: 'GIVEN',
+      title: '2D Unconstrained Objective Function',
+      description: `${isMax ? 'MAXIMIZE' : 'MINIMIZE'} f(x₁,x₂) = ${formatQuad2DObj(A.toNumber(), B.toNumber(), C.toNumber(), D.toNumber(), E.toNumber(), K.toNumber())}`,
+      method: 'UNCONSTRAINED_HESSIAN',
+      isMax,
+      coeffs: { a: A.toDisplayString(), b: B.toDisplayString(), c: C.toDisplayString(), d: D.toDisplayString(), e: E.toDisplayString(), k: K.toDisplayString() },
+    },
+    {
+      stepIndex: 2,
+      type: 'GRADIENT_STATIONARY',
+      title: 'First-Order Necessary Condition (∇f = 0)',
+      description: `STATIONARY POINT (x₁*, x₂*) = (${summary.optimalX1}, ${summary.optimalX2})`,
+      gradEq1,
+      gradEq2,
+      optimalX1: summary.optimalX1,
+      optimalX2: summary.optimalX2,
+      optimalZ: summary.optimalZ,
+    },
+    {
+      stepIndex: 3,
+      type: 'HESSIAN_CLASSIFICATION',
+      title: 'Hessian Matrix & Second-Order Determinant Test',
+      description: `D₁ = ${summary.d1}, D₂ = det(H) = ${summary.detH} · ${classification}`,
+      hessian: [
+        [h11.toDisplayString(), h12.toDisplayString()],
+        [h12.toDisplayString(), h22.toDisplayString()],
+      ],
+      d1: summary.d1,
+      detH: summary.detH,
+      curvature,
+      classification,
+      isSaddle,
+      matchesGoal,
+    },
+    {
+      stepIndex: 4,
+      type: 'FINAL_ANSWER',
+      title: 'Stationary Point Classification & Value',
+      description: `(x₁*, x₂*) = (${summary.optimalX1}, ${summary.optimalX2}) · f(x₁*, x₂*) = ${summary.optimalZ}`,
+      ...summary,
+    },
+  ];
+
+  return { ...summary, steps };
+}
+
+/**
+ * 7. Steepest Ascent / Descent with Exact Quadratic Line Search (Taha / Hillier & Lieberman)
+ * f(x1, x2) = a x1^2 + b x2^2 + c x1 x2 + d x1 + e x2 + k
+ */
+export function solveSteepestDescent({
+  a = -1,
+  b = -2,
+  c = 0,
+  d = 6,
+  e = 8,
+  k = 0,
+  x1Init = 0,
+  x2Init = 0,
+  isMax = true,
+  tolerance = 0.001,
+  maxIterations = 20,
+}) {
+  const A = Number(a);
+  const B = Number(b);
+  const C = Number(c);
+  const D = Number(d);
+  const E = Number(e);
+  const K = Number(k) || 0;
+  let x1 = Number(x1Init);
+  let x2 = Number(x2Init);
+  const tol = Math.max(1e-7, Number(tolerance) || 0.001);
+  const maxIter = Math.min(40, Math.max(1, Math.floor(Number(maxIterations) || 20)));
+
+  if (![A, B, C, D, E, K, x1, x2].every(Number.isFinite)) {
+    return { error: 'All objective coefficients and initial coordinates must be valid finite numbers.' };
+  }
+
+  const evalF = (u, v) => A * u * u + B * v * v + C * u * v + D * u + E * v + K;
+  const evalGrad = (u, v) => [2 * A * u + C * v + D, 2 * B * v + C * u + E];
+
+  const iterations = [];
+  let converged = false;
+
+  for (let iter = 1; iter <= maxIter; iter++) {
+    const fx = evalF(x1, x2);
+    const [g1, g2] = evalGrad(x1, x2);
+    const gradNorm = Math.hypot(g1, g2);
+
+    if (gradNorm <= tol) {
+      iterations.push({
+        iter,
+        x1: round(x1, 5),
+        x2: round(x2, 5),
+        fx: round(fx, 5),
+        g1: round(g1, 5),
+        g2: round(g2, 5),
+        gradNorm: round(gradNorm, 5),
+        stepSize: 0,
+        nextX1: round(x1, 5),
+        nextX2: round(x2, 5),
+      });
+      converged = true;
+      break;
+    }
+
+    const d1 = isMax ? g1 : -g1;
+    const d2 = isMax ? g2 : -g2;
+    const dHd = 2 * A * d1 * d1 + 2 * C * d1 * d2 + 2 * B * d2 * d2;
+
+    if ((isMax && dHd >= -1e-10) || (!isMax && dHd <= 1e-10)) {
+      return {
+        error:
+          'Unbounded along steepest direction: objective lacks required concavity/convexity along ∇f.',
+      };
+    }
+
+    const gDotD = g1 * d1 + g2 * d2;
+    const tStar = -gDotD / dHd;
+    const nextX1 = x1 + tStar * d1;
+    const nextX2 = x2 + tStar * d2;
+
+    iterations.push({
+      iter,
+      x1: round(x1, 5),
+      x2: round(x2, 5),
+      fx: round(fx, 5),
+      g1: round(g1, 5),
+      g2: round(g2, 5),
+      gradNorm: round(gradNorm, 5),
+      stepSize: round(tStar, 5),
+      nextX1: round(nextX1, 5),
+      nextX2: round(nextX2, 5),
+    });
+
+    x1 = nextX1;
+    x2 = nextX2;
+
+    const [ng1, ng2] = evalGrad(x1, x2);
+    if (Math.hypot(ng1, ng2) <= tol) {
+      converged = true;
+      break;
+    }
+  }
+
+  const optimalZ = evalF(x1, x2);
+  const [finalG1, finalG2] = evalGrad(x1, x2);
+  const finalGradNorm = Math.hypot(finalG1, finalG2);
+  const directionLabel = isMax ? 'STEEPEST ASCENT (+∇f)' : 'STEEPEST DESCENT (−∇f)';
+
+  const summary = {
+    method: 'STEEPEST_DESCENT',
+    isMax,
+    directionLabel,
+    optimalX1: round(x1, 5),
+    optimalX2: round(x2, 5),
+    optimalZ: round(optimalZ, 5),
+    finalGradNorm: round(finalGradNorm, 6),
+    converged,
+    iterationCount: iterations.length,
+    iterations,
+  };
+
+  const steps = [
+    {
+      stepIndex: 1,
+      type: 'GIVEN',
+      title: `${isMax ? 'Steepest Ascent' : 'Steepest Descent'} Setup`,
+      description: `${isMax ? 'MAXIMIZE' : 'MINIMIZE'} f(x₁,x₂) = ${formatQuad2DObj(A, B, C, D, E, K)} FROM (${round(Number(x1Init), 4)}, ${round(Number(x2Init), 4)})`,
+      method: 'STEEPEST_DESCENT',
+      isMax,
+      coeffs: { a: A, b: B, c: C, d: D, e: E, k: K },
+      x1Init: Number(x1Init),
+      x2Init: Number(x2Init),
+      tolerance: tol,
+    },
+    {
+      stepIndex: 2,
+      type: 'STEEPEST_ITERATIONS',
+      title: `${directionLabel} Iterations (Exact Quadratic Line Search)`,
+      description: converged
+        ? `CONVERGED IN ${iterations.length} ITERATION${iterations.length === 1 ? '' : 'S'} (‖∇f‖ = ${round(finalGradNorm, 6)} ≤ ${tol})`
+        : `STOPPED AT ${iterations.length} ITERATIONS (‖∇f‖ = ${round(finalGradNorm, 6)})`,
+      isMax,
+      directionLabel,
+      iterations,
+      finalGradNorm: summary.finalGradNorm,
+    },
+    {
+      stepIndex: 3,
+      type: 'FINAL_ANSWER',
+      title: `Final ${isMax ? 'Steepest Ascent' : 'Steepest Descent'} Optimum`,
+      description: `(x₁*, x₂*) ≈ (${summary.optimalX1}, ${summary.optimalX2}) · f* ≈ ${summary.optimalZ}`,
       ...summary,
     },
   ];

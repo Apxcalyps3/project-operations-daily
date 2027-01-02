@@ -142,7 +142,7 @@ const OR2ChallengeDisplay = ({ model }) => {
         </div>
       )}
 
-      {(model.subType === 'PARABOLIC_1D' || model.subType === 'PARABOLIC_2D_KKT' || model.subType === 'LAGRANGE') && (
+      {(model.subType === 'PARABOLIC_1D' || model.subType === 'PARABOLIC_2D_KKT' || model.subType === 'LAGRANGE' || model.subType === 'UNCONSTRAINED_HESSIAN' || model.subType === 'NEWTON_1D') && (
         <div className="solver-info-box">
           {model.subType === 'PARABOLIC_1D' && (() => {
             const fmtSigned = (val, suffix, first = false) => {
@@ -184,6 +184,44 @@ const OR2ChallengeDisplay = ({ model }) => {
               <div><strong>SUBJECT TO:</strong> {Number(sm.p) === 1 ? '' : sm.p}x₁ + {Number(sm.q) === 1 ? '' : sm.q}x₂ = {sm.r}</div>
             </>
           )}
+          {model.subType === 'UNCONSTRAINED_HESSIAN' && (() => {
+            const fmtSigned = (val, suffix, first = false) => {
+              const n = Number(val);
+              if (!Number.isFinite(n)) return `${first ? '' : ' + '}${val}${suffix}`;
+              const abs = Math.abs(n);
+              const prefix = first ? (n < 0 ? '−' : '') : n < 0 ? ' − ' : ' + ';
+              return `${prefix}${abs}${suffix}`;
+            };
+            const kNum = Number(sm.k || 0);
+            return (
+              <div>
+                <strong>MAXIMIZE (UNCONSTRAINED):</strong> f(x₁,x₂) = {fmtSigned(sm.a, 'x₁²', true)}{fmtSigned(sm.b, 'x₂²')}{fmtSigned(sm.d, 'x₁')}{fmtSigned(sm.e, 'x₂')}{kNum !== 0 ? fmtSigned(kNum, '') : ''}
+              </div>
+            );
+          })()}
+          {model.subType === 'NEWTON_1D' && (() => {
+            const [c4, c3, c2, c1, c0] = Array.isArray(sm.coeffs) ? sm.coeffs : [0, 0, -1, 6, 0];
+            const parts = [
+              [c4, 'x⁴'],
+              [c3, 'x³'],
+              [c2, 'x²'],
+              [c1, 'x'],
+              [c0, ''],
+            ].filter(([v, s]) => Number(v) !== 0 || s === '');
+            const expr = parts
+              .map(([v, s], idx) => {
+                const n = Number(v);
+                const abs = Math.abs(n);
+                const prefix = idx === 0 ? (n < 0 ? '−' : '') : n < 0 ? ' − ' : ' + ';
+                return `${prefix}${abs}${s}`;
+              })
+              .join('');
+            return (
+              <div>
+                <strong>NEWTON&apos;S METHOD (1D OPT):</strong> f(x) = {expr} · x₀ = {sm.x0}
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>

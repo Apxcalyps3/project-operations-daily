@@ -41,7 +41,13 @@ import { solveEOQ } from '../or2/inventoryEngine.js';
 import { solveDecisionAnalysis } from '../or2/decisionAnalysisEngine.js';
 import { solveGameTheory } from '../or2/gameTheoryEngine.js';
 import { solveGoalProgramming } from '../or2/goalProgrammingEngine.js';
-import { solveParabolic2DKKT } from '../or2/nonlinearProgrammingEngine.js';
+import {
+  solveParabolic2DKKT,
+  solveLagrangeQuadratic,
+  solveUnconstrained2D,
+  solveNewton1D,
+  solveGoldenSection,
+} from '../or2/nonlinearProgrammingEngine.js';
 import { generateRandomAhpProblem, solveAhp, formatReciprocalDisplay } from '../or2/ahpEngine.js';
 import {
   descriptiveStats,
@@ -719,6 +725,87 @@ function buildComputationalProblem(topicId) {
     }
 
     case 'NLP': {
+      const variants = ['PARABOLIC_2D_KKT', 'LAGRANGE', 'UNCONSTRAINED_HESSIAN', 'NEWTON_1D', 'GOLDEN_SECTION'];
+      const chosen = variants[Math.floor(Math.random() * variants.length)];
+
+      if (chosen === 'LAGRANGE') {
+        const model = generateRandomNLPProblem('LAGRANGE');
+        const res = solveLagrangeQuadratic(model);
+        const val = parseFloat(res?.optimalZ);
+        if (!Number.isFinite(val)) return null;
+        return {
+          model,
+          questionLabel: 'Optimal Constrained Value f*',
+          prompt: `Use Lagrange Multipliers to ${model.isMax ? 'maximize' : 'minimize'} f(x₁, x₂) = ${model.a}x₁² + ${model.b}x₂² + (${model.d})x₁ + (${model.e})x₂ + (${model.k}) subject to ${model.p}x₁ + ${model.q}x₂ = ${model.r}. What is f*?`,
+          canonicalNumeric: val,
+          unit: '',
+          decimals: 3,
+          solutionSteps: flattenSteps(res.steps, [
+            `Stationary point: (${res.optimalX1}, ${res.optimalX2}), λ* = ${res.lambda}.`,
+            `Optimal objective value f* = ${fmtNum(val, 3)}.`,
+          ]),
+        };
+      }
+
+      if (chosen === 'UNCONSTRAINED_HESSIAN') {
+        const model = generateRandomNLPProblem('UNCONSTRAINED_HESSIAN');
+        const res = solveUnconstrained2D(model);
+        const val = Number(res?.optimalZNumeric);
+        if (!Number.isFinite(val)) return null;
+        return {
+          model,
+          questionLabel: 'Stationary Point Value f(x₁*, x₂*)',
+          prompt: `Find the unconstrained stationary point (∇f = 0) of f(x₁, x₂) = ${model.a}x₁² + ${model.b}x₂² + (${model.c})x₁x₂ + (${model.d})x₁ + (${model.e})x₂ + (${model.k}). What is f(x₁*, x₂*)?`,
+          canonicalNumeric: val,
+          unit: '',
+          decimals: 3,
+          solutionSteps: flattenSteps(res.steps, [
+            `Hessian test: D₁ = ${res.d1}, det(H) = ${res.detH} → ${res.classification}.`,
+            `Stationary value f(x₁*, x₂*) = ${fmtNum(val, 3)}.`,
+          ]),
+        };
+      }
+
+      if (chosen === 'NEWTON_1D') {
+        const model = generateRandomNLPProblem('NEWTON_1D');
+        const res = solveNewton1D(model);
+        const val = Number(res?.optimalZ);
+        if (!Number.isFinite(val)) return null;
+        const [c4, c3, c2, c1, c0] = model.coeffs;
+        return {
+          model,
+          questionLabel: "Optimal Objective Value f(x*)",
+          prompt: `Apply Newton's Method for 1D optimization starting at x₀ = ${model.x0} to f(x) = ${c4}x⁴ + (${c3})x³ + (${c2})x² + (${c1})x + (${c0}). What is f(x*) at the converged stationary point?`,
+          canonicalNumeric: val,
+          unit: '',
+          decimals: 3,
+          solutionSteps: flattenSteps(res.steps, [
+            `Converged to x* ≈ ${fmtNum(res.optimalX, 4)} in ${res.iterationCount} iteration(s).`,
+            `${res.classification}; f(x*) ≈ ${fmtNum(val, 3)}.`,
+          ]),
+        };
+      }
+
+      if (chosen === 'GOLDEN_SECTION') {
+        const model = generateRandomNLPProblem('GOLDEN_SECTION');
+        const res = solveGoldenSection(model);
+        const val = Number(res?.optimalZ);
+        if (!Number.isFinite(val)) return null;
+        const [c3, c2, c1, c0] = model.coeffs;
+        return {
+          model,
+          questionLabel: 'Optimal Objective Value f(x*)',
+          prompt: `Use Golden Section Search on [${model.lowerBound}, ${model.upperBound}] to ${model.isMax ? 'maximize' : 'minimize'} f(x) = ${c3}x³ + (${c2})x² + (${c1})x + (${c0}). What is f(x*)?`,
+          canonicalNumeric: val,
+          unit: '',
+          decimals: 3,
+          solutionSteps: flattenSteps(res.steps, [
+            `Converged to x* ≈ ${fmtNum(res.optimalX, 4)} in ${res.iterationCount} iterations.`,
+            `Optimal objective value f(x*) ≈ ${fmtNum(val, 3)}.`,
+          ]),
+        };
+      }
+
       const model = generateRandomNLPProblem('PARABOLIC_2D_KKT');
       const res = solveParabolic2DKKT(model);
       const val = Number(res?.optimalZ);
