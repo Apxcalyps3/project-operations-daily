@@ -50,11 +50,29 @@ const CsvPasteButton = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const readClipboardDirect = async () => {
+    if (!navigator?.clipboard?.readText) return null;
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Clipboard read timed out')), 1200)
+    );
+    return Promise.race([navigator.clipboard.readText(), timeout]);
+  };
+
   const handleOpenAndTryClipboard = async () => {
     setHint('');
-    if (navigator?.clipboard?.readText) {
+    let permissionState = 'prompt';
+    try {
+      if (navigator?.permissions?.query) {
+        const status = await navigator.permissions.query({ name: 'clipboard-read' });
+        permissionState = status?.state || 'prompt';
+      }
+    } catch {
+      permissionState = 'unavailable';
+    }
+
+    if (permissionState === 'granted') {
       try {
-        const text = await navigator.clipboard.readText();
+        const text = await readClipboardDirect();
         if (text && text.trim()) {
           const rows = parseCsvMatrix(text);
           if (rows.length > 0) {
@@ -65,12 +83,31 @@ const CsvPasteButton = ({
         setDraft(text || '');
         setHint('Clipboard was empty — paste your CSV/TSV rows below.');
       } catch {
-        setHint('Clipboard permission denied or unavailable — paste manually below.');
+        setHint('Clipboard read failed — paste your CSV/TSV rows manually below (Ctrl+V).');
       }
     } else {
-      setHint('Paste your CSV/TSV rows below (Ctrl+V).');
+      setHint('Paste your CSV/TSV rows below (Ctrl+V), or click "TRY CLIPBOARD".');
     }
     setOpen(true);
+  };
+
+  const handleTryClipboardFromModal = async () => {
+    setHint('');
+    if (!navigator?.clipboard?.readText) {
+      setHint('Clipboard API unavailable in this browser — paste manually with Ctrl+V.');
+      return;
+    }
+    try {
+      const text = await readClipboardDirect();
+      if (text && text.trim()) {
+        setDraft(text);
+        setHint('Loaded from clipboard — review and click APPLY DATA.');
+      } else {
+        setHint('Clipboard is empty — paste manually with Ctrl+V.');
+      }
+    } catch {
+      setHint('Clipboard permission denied or unavailable — paste manually with Ctrl+V.');
+    }
   };
 
   const handleApplyDraft = () => {
@@ -154,18 +191,28 @@ const CsvPasteButton = ({
                   className="pill-input"
                   style={{ width: '100%', fontFamily: 'var(--font-mono)', fontSize: '0.82rem', padding: '10px', resize: 'vertical' }}
                 />
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                  <button type="button" className="pill-btn" onClick={() => setOpen(false)} style={{ padding: '6px 14px', fontSize: '0.76rem' }}>
-                    CANCEL
-                  </button>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                   <button
                     type="button"
-                    className="retro-btn retro-btn--primary"
-                    onClick={handleApplyDraft}
-                    style={{ padding: '6px 16px', fontSize: '0.76rem' }}
+                    className="pill-btn"
+                    onClick={handleTryClipboardFromModal}
+                    style={{ padding: '6px 12px', fontSize: '0.72rem' }}
                   >
-                    APPLY DATA
+                    TRY CLIPBOARD
                   </button>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button type="button" className="pill-btn" onClick={() => setOpen(false)} style={{ padding: '6px 14px', fontSize: '0.76rem' }}>
+                      CANCEL
+                    </button>
+                    <button
+                      type="button"
+                      className="retro-btn retro-btn--primary"
+                      onClick={handleApplyDraft}
+                      style={{ padding: '6px 16px', fontSize: '0.76rem' }}
+                    >
+                      APPLY DATA
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

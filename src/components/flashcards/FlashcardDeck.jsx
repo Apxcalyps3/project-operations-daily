@@ -5,6 +5,7 @@ import CourseFilterBar from '../common/CourseFilterBar';
 import {
   buildFlashcardDeck,
   filterCardsByCourse,
+  filterCardsByKind,
   filterCardsBySubtopic,
   getAvailableSubtopics,
   getDeckStats,
@@ -27,6 +28,7 @@ const FlashcardDeck = () => {
   const navigate = useNavigate();
   const baseDeck = useMemo(() => buildFlashcardDeck(), []);
   const [course, setCourse] = useState('ALL');
+  const [cardType, setCardType] = useState('ALL');
   const [subtopic, setSubtopic] = useState('ALL');
   const [dueFirst, setDueFirst] = useState(true);
   const [srsState, setSrsState] = useState(() => loadSrsState());
@@ -43,13 +45,20 @@ const FlashcardDeck = () => {
   }, []);
 
   const availableSubtopics = useMemo(
-    () => getAvailableSubtopics(baseDeck, course),
-    [baseDeck, course]
+    () => getAvailableSubtopics(filterCardsByKind(baseDeck, cardType), course),
+    [baseDeck, course, cardType]
   );
 
+  const effectiveSubtopic =
+    subtopic === 'ALL' || availableSubtopics.includes(subtopic) ? subtopic : 'ALL';
+
   const filteredCards = useMemo(
-    () => filterCardsBySubtopic(filterCardsByCourse(baseDeck, course), subtopic),
-    [baseDeck, course, subtopic]
+    () =>
+      filterCardsBySubtopic(
+        filterCardsByKind(filterCardsByCourse(baseDeck, course), cardType),
+        effectiveSubtopic
+      ),
+    [baseDeck, course, cardType, effectiveSubtopic]
   );
 
   const deck = useMemo(() => {
@@ -96,11 +105,32 @@ const FlashcardDeck = () => {
     setIndex((i) => (i + 1) % deck.length);
   }, [deck.length, triggerSlide]);
 
-  const handleCourseChange = (nextCourse) => {
-    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+  const blurActive = () => {
+    if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
       document.activeElement.blur();
     }
+    setTimeout(() => {
+      if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }, 0);
+  };
+
+  const handleCourseChange = (nextCourse) => {
+    blurActive();
     setCourse(nextCourse);
+    setSubtopic('ALL');
+    setOrderOverride(null);
+    setIndex(0);
+    setFlipped(false);
+    triggerSlide('shuffle');
+  };
+
+  const handleCardTypeChange = (e) => {
+    const nextType = e.target.value;
+    e.currentTarget.blur();
+    blurActive();
+    setCardType(nextType);
     setSubtopic('ALL');
     setOrderOverride(null);
     setIndex(0);
@@ -111,6 +141,7 @@ const FlashcardDeck = () => {
   const handleSubtopicChange = (e) => {
     const nextTopic = e.target.value;
     e.currentTarget.blur();
+    blurActive();
     setSubtopic(nextTopic);
     setOrderOverride(null);
     setIndex(0);
@@ -119,9 +150,7 @@ const FlashcardDeck = () => {
   };
 
   const handleShuffle = () => {
-    if (document.activeElement && typeof document.activeElement.blur === 'function') {
-      document.activeElement.blur();
-    }
+    blurActive();
     const shuffled = shuffleCards(deck);
     setOrderOverride(shuffled.map((c) => c.id));
     setIndex(0);
@@ -147,9 +176,7 @@ const FlashcardDeck = () => {
   );
 
   const handleReset = () => {
-    if (document.activeElement && typeof document.activeElement.blur === 'function') {
-      document.activeElement.blur();
-    }
+    blurActive();
     setSrsState(resetSrsState());
     setOrderOverride(null);
     setIndex(0);
@@ -168,6 +195,7 @@ const FlashcardDeck = () => {
       const isEnter = e.key === 'Enter';
       if (isSpace || (isEnter && tag !== 'BUTTON' && tag !== 'A')) {
         e.preventDefault();
+        e.stopPropagation();
         if (isSpace && tag === 'BUTTON') {
           target.blur?.();
         }
@@ -214,7 +242,18 @@ const FlashcardDeck = () => {
             compact
           />
           <select
-            value={subtopic}
+            value={cardType}
+            onChange={handleCardTypeChange}
+            aria-label="Filter flashcards by card type"
+            className="pill-select"
+            style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
+          >
+            <option value="ALL">ALL TYPES</option>
+            <option value="FORMULA">FORMULAS</option>
+            <option value="CONCEPT">TERMINOLOGIES</option>
+          </select>
+          <select
+            value={effectiveSubtopic}
             onChange={handleSubtopicChange}
             aria-label="Filter flashcards by subtopic"
             className="pill-select"
@@ -242,9 +281,7 @@ const FlashcardDeck = () => {
             className={`pill-btn ${dueFirst ? 'active' : ''}`}
             aria-pressed={dueFirst}
             onClick={() => {
-              if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-              }
+              blurActive();
               setOrderOverride(null);
               setDueFirst((v) => !v);
               setIndex(0);
@@ -295,13 +332,6 @@ const FlashcardDeck = () => {
             tabIndex={0}
             aria-label={flipped ? 'Flashcard answer side. Press Space to flip back.' : 'Flashcard question side. Press Space to reveal answer.'}
             onClick={handleFlip}
-            onKeyDown={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                e.stopPropagation();
-                handleFlip();
-              }
-            }}
             className={`flashcard-inner ${flipped ? 'is-flipped' : ''}`}
           >
             {/* Front Face */}

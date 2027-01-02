@@ -962,10 +962,20 @@ const QuizRunnerView = ({
                 </button>
                 <button
                   type="button"
-                  className="retro-btn"
                   onClick={() => {
                     setConfirmAbandon(false);
                     onAbandon();
+                  }}
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    fontWeight: 900,
+                    fontSize: '0.82rem',
+                    letterSpacing: '0.06em',
+                    cursor: 'pointer',
+                    border: '1.5px solid #ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.22)',
+                    color: 'var(--error-text, #fca5a5)',
                   }}
                 >
                   ABANDON

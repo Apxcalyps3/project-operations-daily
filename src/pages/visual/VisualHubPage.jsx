@@ -184,6 +184,23 @@ const VisualHubPage = () => {
         ariaLabel="Visuals course categories"
       />
 
+      <div
+        style={{
+          fontSize: '0.68rem',
+          fontWeight: 700,
+          letterSpacing: '0.09em',
+          color: 'var(--text-dim)',
+          background: 'var(--surface-floating)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: '999px',
+          padding: '3px 12px',
+          textAlign: 'center',
+          backdropFilter: 'blur(6px)',
+        }}
+      >
+        25 UNIQUE VISUALS · MATRIX &amp; PRIORITIZATION SHARED BY OPRE &amp; OPMA
+      </div>
+
       <HubSearchBar
         value={searchQuery}
         onChange={setSearchQuery}

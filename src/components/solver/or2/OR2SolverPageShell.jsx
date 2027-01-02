@@ -2,6 +2,7 @@ import React from 'react';
 import Navbar from '../../layout/Navbar';
 import ActionLimitModal from '../../common/ActionLimitModal';
 import MathText from '../../common/MathText';
+import SolverErrorBoundary from '../../common/SolverErrorBoundary';
 
 /**
  * OR2SolverPageShell
@@ -84,7 +85,13 @@ const OR2SolverPageShell = ({
               </div>
             </>
           ) : (
-            resultsView
+            <SolverErrorBoundary
+              onReset={onClearResults}
+              solverTitle={title}
+              resetKey={hasResults}
+            >
+              {resultsView}
+            </SolverErrorBoundary>
           )}
         </div>
       </div>

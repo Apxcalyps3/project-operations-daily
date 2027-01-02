@@ -68,6 +68,12 @@ const ThemePanel = () => {
             onClick={() => toggleTheme('dark')}
             style={{
               marginTop: '12px',
+              display: 'inline-block',
+              padding: '4px 12px',
+              borderRadius: '999px',
+              background: 'var(--surface-floating)',
+              border: `1px solid ${theme === 'dark' ? 'var(--neon)' : 'var(--border-subtle)'}`,
+              backdropFilter: 'blur(6px)',
               fontSize: '0.85rem',
               fontWeight: 700,
               letterSpacing: '0.15em',
@@ -93,6 +99,12 @@ const ThemePanel = () => {
             onClick={() => toggleTheme('light')}
             style={{
               marginTop: '12px',
+              display: 'inline-block',
+              padding: '4px 12px',
+              borderRadius: '999px',
+              background: 'var(--surface-floating)',
+              border: `1px solid ${theme === 'light' ? 'var(--neon)' : 'var(--border-subtle)'}`,
+              backdropFilter: 'blur(6px)',
               fontSize: '0.85rem',
               fontWeight: 700,
               letterSpacing: '0.15em',

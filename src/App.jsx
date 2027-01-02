@@ -135,7 +135,10 @@ const SolverRouteLockGuard = () => {
   const isFlashcardsRoute = normalizedPath === '/flashcards' || normalizedPath.startsWith('/flashcards/');
 
   if (!ongoingQuiz) return null;
-  if (isSolverDetailRoute || isFlashcardsRoute) {
+  if (isFlashcardsRoute) {
+    return <SolverLockedModal open blocking mode="flashcards" ongoingQuiz={ongoingQuiz} />;
+  }
+  if (isSolverDetailRoute) {
     return <SolverLockedModal open blocking mode="solver" ongoingQuiz={ongoingQuiz} />;
   }
   if (isVisualDetailRoute) {
