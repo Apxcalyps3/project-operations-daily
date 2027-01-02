@@ -43,6 +43,55 @@ const SolverHistoryList = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
   const [shareItem, setShareItem] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [pinnedIds, setPinnedIds] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pod_pinned_solver_history') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const togglePin = (e, id) => {
+    e.stopPropagation();
+    const key = String(id);
+    setPinnedIds((prev) => {
+      const next = prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key];
+      try {
+        localStorage.setItem('pod_pinned_solver_history', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const toggleSelect = (e, id) => {
+    e.stopPropagation();
+    const key = String(id);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const handleBulkExport = () => {
+    const items = history.filter((item) => selectedIds.has(String(item.id)));
+    if (!items.length) return;
+    exportHistoryToJSON(items, `solver_history_selected_${items.length}`);
+  };
+
+  const handleBulkDelete = () => {
+    let latest = history;
+    for (const id of selectedIds) {
+      latest = deleteSolveRecord(id);
+    }
+    setHistory(latest);
+    setSelectedIds(new Set());
+  };
 
   useEffect(() => {
     setSelectedType('ALL');
@@ -228,7 +277,47 @@ const SolverHistoryList = () => {
             />
 
             {courseHistory.length > 0 && (
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                {selectedIds.size > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleBulkExport}
+                      className="retro-btn"
+                      style={{
+                        fontSize: '0.76rem',
+                        padding: '5px 10px',
+                        color: 'var(--btn-text)',
+                        border: '1px solid var(--neon)',
+                        backgroundColor: 'var(--surface-highlight)',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        fontWeight: 700,
+                      }}
+                    >
+                      EXPORT SELECTED ({selectedIds.size})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleBulkDelete}
+                      className="retro-btn"
+                      style={{
+                        fontSize: '0.76rem',
+                        padding: '5px 10px',
+                        color: 'var(--error-text)',
+                        border: '1px solid var(--error-border)',
+                        backgroundColor: 'var(--error-bg)',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        fontWeight: 700,
+                      }}
+                    >
+                      DELETE SELECTED ({selectedIds.size})
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => exportHistoryToJSON(courseHistory, `solver_history_${course.toLowerCase()}`)}
@@ -375,7 +464,12 @@ const SolverHistoryList = () => {
                 gap: '8px',
               }}
             >
-              {filteredHistory.map((item) => (
+              {[...filteredHistory]
+                .sort((a, b) => Number(pinnedIds.includes(String(b.id))) - Number(pinnedIds.includes(String(a.id))))
+                .map((item) => {
+                  const isPinned = pinnedIds.includes(String(item.id));
+                  const isChecked = selectedIds.has(String(item.id));
+                  return (
                 <li
                   key={item.id}
                   role="button"
@@ -400,13 +494,40 @@ const SolverHistoryList = () => {
                     cursor: 'pointer',
                     padding: '8px 12px',
                     borderRadius: '6px',
-                    border: '1px solid var(--border-subtle)',
+                    border: `1px solid ${isPinned ? 'var(--neon)' : 'var(--border-subtle)'}`,
                     backgroundColor: 'var(--surface-subtle)',
                     color: 'var(--text-main)',
                     transition: 'all 0.15s ease',
                   }}
                   className="history-item"
                 >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onClick={(e) => toggleSelect(e, item.id)}
+                    onChange={() => {}}
+                    aria-label={`Select ${item.description || item.type || 'record'} for bulk action`}
+                    style={{ cursor: 'pointer', accentColor: 'var(--neon)', flexShrink: 0 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => togglePin(e, item.id)}
+                    aria-label={isPinned ? 'Unpin history record' : 'Pin history record to top'}
+                    aria-pressed={isPinned}
+                    title={isPinned ? 'Unpin record' : 'Pin record to top'}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: isPinned ? 'var(--neon)' : 'var(--text-dim)',
+                      cursor: 'pointer',
+                      fontSize: '0.9rem',
+                      padding: '0 2px',
+                      lineHeight: 1,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {isPinned ? '★' : '☆'}
+                  </button>
                   <span
                     style={{
                       display: 'inline-block',
@@ -501,7 +622,8 @@ const SolverHistoryList = () => {
                     </button>
                   </div>
                 </li>
-              ))}
+                  );
+                })}
             </ul>
           )}
         </div>

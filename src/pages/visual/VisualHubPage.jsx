@@ -86,6 +86,26 @@ const VisualHubPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [ongoingQuiz, setOngoingQuiz] = useState(() => getActiveOngoingQuiz());
   const [lockedPromptTitle, setLockedPromptTitle] = useState(null);
+  const [pinnedSlugs, setPinnedSlugs] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pod_pinned_visuals') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const togglePin = (slug) => {
+    setPinnedSlugs((prev) => {
+      const next = prev.includes(slug) ? prev.filter((x) => x !== slug) : [...prev, slug];
+      try {
+        localStorage.setItem('pod_pinned_visuals', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const sync = () => setOngoingQuiz(getActiveOngoingQuiz());
@@ -174,16 +194,53 @@ const VisualHubPage = () => {
 
       {visibleModules.length > 0 ? (
         <div className="visual-hub-grid">
-          {visibleModules.map(({ slug, title, Icon }) => (
-            <Window
-              key={slug}
-              title={title}
-              svgIcon={<Icon />}
-              onClick={() => handleOpenModule(slug, title)}
-              altText={title}
-              locked={Boolean(ongoingQuiz)}
-            />
-          ))}
+          {[...visibleModules]
+            .sort((a, b) => Number(pinnedSlugs.includes(b.slug)) - Number(pinnedSlugs.includes(a.slug)))
+            .map(({ slug, title, Icon }) => {
+              const pinned = pinnedSlugs.includes(slug);
+              return (
+                <div key={slug} style={{ position: 'relative', display: 'flex', justifyContent: 'center', width: '100%' }}>
+                  <Window
+                    title={title}
+                    svgIcon={<Icon />}
+                    onClick={() => handleOpenModule(slug, title)}
+                    altText={title}
+                    locked={Boolean(ongoingQuiz)}
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePin(slug);
+                    }}
+                    aria-label={pinned ? `Unpin ${title}` : `Pin ${title} to top`}
+                    aria-pressed={pinned}
+                    title={pinned ? 'Unpin favorite visual' : 'Pin visual to top'}
+                    style={{
+                      position: 'absolute',
+                      top: '6px',
+                      right: '8px',
+                      zIndex: 4,
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '50%',
+                      border: `1px solid ${pinned ? 'var(--neon)' : 'var(--border-subtle)'}`,
+                      background: pinned ? 'var(--neon)' : 'var(--bg-panel)',
+                      color: pinned ? 'var(--on-neon)' : 'var(--text-dim)',
+                      fontSize: '0.75rem',
+                      lineHeight: 1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    {pinned ? '★' : '☆'}
+                  </button>
+                </div>
+              );
+            })}
         </div>
       ) : (
         <HubSearchEmptyState

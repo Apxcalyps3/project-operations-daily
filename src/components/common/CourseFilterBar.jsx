@@ -102,7 +102,10 @@ const CourseFilterBar = ({
             type="button"
             role="tab"
             aria-selected={isActive}
-            onClick={() => onChange(opt.id)}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onChange(opt.id);
+            }}
             className={`visual-filter-chip ${isActive ? 'is-active' : ''}`}
           >
             {opt.label}
@@ -112,7 +115,10 @@ const CourseFilterBar = ({
       {value && value !== 'ALL' && options.some((opt) => opt.id === 'ALL') && (
         <button
           type="button"
-          onClick={() => onChange('ALL')}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            onChange('ALL');
+          }}
           title="Course filter is synced across hubs — click to reset to ALL"
           aria-label="Reset synced course filter to ALL"
           className="visual-filter-chip"

@@ -173,23 +173,24 @@ const FormulaSheetButton = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <div
-                className="retro-window-header"
-                style={{ justifyContent: 'space-between', gap: '12px' }}
+                className="retro-window-header formula-sheet-header"
+                style={{ justifyContent: 'space-between', gap: '10px' }}
               >
                 <div
-                  className="window-title"
+                  className="window-title formula-sheet-title"
                   style={{
-                    flex: '1 1 auto',
+                    flex: '1 1 160px',
                     minWidth: 0,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  FORMULA CHEAT SHEET — POD.VER.7.0.0
+                  <span className="formula-sheet-title-full">FORMULA CHEAT SHEET — POD.VER.7.0.0</span>
+                  <span className="formula-sheet-title-short">FORMULA SHEET</span>
                 </div>
                 <div
-                  style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}
+                  style={{ display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}
                   className="formula-sheet-no-print"
                 >
                   <button

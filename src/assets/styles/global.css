@@ -8108,3 +8108,59 @@ input::placeholder {
 .flashcard-shell {
   margin: 0 auto;
 }
+
+/* ── feat/resolve-open-issues: Phase 1 (#55) Responsive & UI Fixes ─────── */
+
+/* Full-width fixed frosted utility bar prevents tablet header collision & scroll overlap */
+.top-right-actions {
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  justify-content: flex-end;
+  padding: max(8px, env(safe-area-inset-top)) max(clamp(12px, 2vw, 24px), env(safe-area-inset-right)) 8px max(clamp(12px, 2vw, 24px), env(safe-area-inset-left)) !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-main, #000) 92%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.page-shell {
+  padding-top: 62px !important;
+}
+
+/* Formula Cheat Sheet responsive header title (#55.1) */
+.formula-sheet-header {
+  height: auto !important;
+  min-height: 50px;
+  padding: 8px 14px !important;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.formula-sheet-title-short {
+  display: none;
+}
+@media (max-width: 600px) {
+  .formula-sheet-title-full {
+    display: none;
+  }
+  .formula-sheet-title-short {
+    display: inline;
+  }
+}
+
+/* Light Theme FLASHCARDS icon matches muted sage-green tint of other 5 Home cards (#55.4) */
+[data-theme='light'] .home-flashcards-svg {
+  color: #3d7a56 !important;
+}
+
+/* Tighten vertical gap above Flashcards tabs on mobile/tablet (#55.5) */
+@media (max-width: 900px) {
+  .app-header--compact {
+    padding-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .flashcard-shell {
+    gap: 8px;
+    padding-top: 0;
+  }
+}
