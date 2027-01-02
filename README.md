@@ -43,15 +43,20 @@ All solvers follow the **`Given > Solution Steps > Final Answer`** structure wit
 ### 5. Visuals Studio (`/visuals` — 25 Unique Interactive Modules; one diagram is cross-listed under two course chips, so chip counts sum to 26)
 * Interactive SVG/diagram studio covering `OPRE`, `OPMA`, and `ERGO` with theme-resolved `EXPORT SVG`, 2× `EXPORT PNG`, `EXPORT JSON`, and `IMPORT JSON`.
 
-### 6. History, Achievements, Sharing & Cloud Sync
-* **History (`/history`):** Filterable by `ALL | OPRE | OPMA | ERGO` across Solver, Challenge, Visuals, Quizzer, and Shared Inbox tabs.
+### 6. Flashcards (`/flashcards`) & Formula Cheat Sheet (`Σ` Header Button)
+* **Flashcards Hub (`#/flashcards`):** 6th Home hub card balancing the desktop grid (`3×2`) with **96 spaced-repetition cards** (`33 OPRE`, `36 OPMA`, `27 ERGO`) covering CIE-aligned formulas (derived directly from `src/services/formulaBank.js`) and conceptual IE/OR definitions. Includes 3D flip animations (`Space`/`Enter` + click), directional `←`/`→` slide navigation, `1`/`2`/`3` recall ratings (`Again`/`Good`/`Easy`) persisted in `localStorage`, course filters, shuffle, mastery progress bar, compact single-viewport layout (Formula Spotlight hidden on `/flashcards`), and Flat Mode / `prefers-reduced-motion` instant fallbacks.
+* **Formula Cheat Sheet Modal (`Σ`):** Accessible next to the Quick Guide (`?`) button with **77 CIE-aligned formulas** across `OPRE`, `OPMA`, and `ERGO` (Engineering Economics & Accounting, Supply Chain & Logistics, System Simulation, Safety & Risk Management). Searchable and course-tabbed (`ALL`/`OPRE`/`OPMA`/`ERGO`) with `PRINT` and standalone print-ready `.html` **`DOWNLOAD`** export. Locked alongside Solvers, Visuals, and Flashcards during an active Quizzer session.
+
+### 7. History, Achievements, Sharing & Cloud Sync
+* **History (`/history`):** Filterable by `ALL | OPRE | OPMA | ERGO` across Solver (including `STATISTICAL ANALYSIS` filter chip & method badges), Challenge, Visuals, Quizzer, and Shared Inbox tabs.
 * **Achievements (`/achievements`):** 32 achievements across 7 categories with 3-course mastery targets (`OPRE`, `OPMA`, `ERGO`).
 * **Send & Share (`/share`), Local Backup & Supabase Sync:** Optional Google OAuth (PKCE) cloud sync with strict Row Level Security (RLS), plus local backup/restore.
 
-### 7. Settings, Notifications & Quick Guide
-* **Theme:** Instant **Dark Theme** and **Light Theme** switching with dynamic PWA `theme-color` syncing.
+### 8. Settings, Navigation, Shortcuts & Quick Guide
+* **Theme & Layout:** Instant **Dark Theme** and **Light Theme** switching with **Flat Mode** (Reduced Motion & Glow toggle), default **3 items/row** hub grid (`AUTO | 2 | 3 | 4 | 5`), and dynamic PWA `theme-color` syncing.
+* **Global Command Palette & Quick Start:** Press **`Ctrl+K` / `Cmd+K`** to jump to any solver, visual, challenge, flashcard deck, reference, or setting; press **`Esc`** to close modals; pin favorite solvers and launch sample problems from `#/solver`.
 * **Number Display:** System-wide toggle between **Exact Fractions** and **Rounded Decimals** (`0`–`6` decimal places).
-* **Review & References:** SUS feedback QR code, in-app Bug Report / Recommendation form (GitHub issues integration), and curated reference catalog (`OPRE`, `OPMA`, `ERGO`, `VISUALS`).
+* **Review & References:** SUS feedback QR code, in-app Bug Report / Recommendation form (GitHub issues integration with honeypot + 60s cooldown), and curated reference catalog (`OPRE`, `OPMA`, `ERGO`, `VISUALS`) including free Engineering Economy, Technical Reference, Flashcard, and Timed Mock Exam resources.
 
 ---
 
@@ -90,5 +95,5 @@ npm run preview
 
 ## v7.0.0
 
-Adds the six-mode Statistical Analysis solver and quiz topic, queueing model quiz coverage, timer visibility controls, responsive solver hub layouts, and open software references (Issues #19–#24).
+Adds the six-mode Statistical Analysis solver and quiz topic, queueing model quiz coverage, timer visibility controls, responsive solver hub layouts, open software & CIE review references (Issues #19–#24, #31–#34), the **Flashcards Hub** (`#/flashcards`, 96 cards), **Formula Cheat Sheet Modal** (`Σ`, 77 formulas with Print & HTML Download), **`Ctrl+K` Command Palette**, **Flat Mode** (Reduced Motion & Glow), default 3 items/row hub grid, solver favorites & sample quick-starts, and monochrome inline SVG UI/accessibility polish (Issues #38, #39, #40–#51).
 
