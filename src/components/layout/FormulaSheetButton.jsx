@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import MathText from '../common/MathText';
+import MathFormula from '../common/MathFormula';
+import { MATH_FORMULA_EXPORT_CSS, renderMathFormulaToHtml } from '../../utils/mathFormulaParser';
 import { DownloadIcon, FormulaIcon } from '../common/PodIcons';
 import { FORMULA_BANK } from '../../services/formulaBank';
 import { getFormulaSubtopic, normalizeFormulaCourse } from '../../services/flashcardEngine';
@@ -8,12 +9,7 @@ import { ACTIVE_QUIZ_EVENT, hasOngoingQuiz } from '../../services/quiz/quizSessi
 
 const COURSE_TABS = ['ALL', 'OPRE', 'OPMA', 'ERGO'];
 
-const escapeHtml = (str) =>
-  String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+const renderSafeTopic = (str) => renderMathFormulaToHtml(str);
 
 const FormulaSheetButton = () => {
   const [open, setOpen] = useState(false);
@@ -92,15 +88,15 @@ const FormulaSheetButton = () => {
       .map(
         (g) => `
       <section class="group">
-        <h2>${escapeHtml(g.key)}</h2>
+        <h2>${renderSafeTopic(g.key)}</h2>
         <div class="grid">
           ${g.items
             .map(
               (it) => `
           <article class="card">
-            <div class="topic">${escapeHtml(it.topic)}</div>
-            <div class="expr">${escapeHtml(it.formula)}</div>
-            ${it.note ? `<div class="note">${escapeHtml(it.note)}</div>` : ''}
+            <div class="topic">${renderSafeTopic(it.topic)}</div>
+            <div class="expr">${renderMathFormulaToHtml(it.formula)}</div>
+            ${it.note ? `<div class="note">${renderSafeTopic(it.note)}</div>` : ''}
           </article>`
             )
             .join('')}
@@ -114,7 +110,7 @@ const FormulaSheetButton = () => {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Operations Daily — Formula Cheat Sheet (${escapeHtml(course)})</title>
+<title>Operations Daily — Formula Cheat Sheet (${renderSafeTopic(course).replace(/<[^>]+>/g, '')})</title>
 <style>
   :root { color-scheme: light dark; }
   body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 24px; color: #111; background: #fff; line-height: 1.45; }
@@ -124,14 +120,15 @@ const FormulaSheetButton = () => {
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
   .card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; break-inside: avoid; }
   .topic { font-weight: 700; font-size: 0.84rem; margin-bottom: 4px; }
-  .expr { font-weight: 700; font-size: 0.94rem; color: #065f46; text-transform: none; overflow-wrap: anywhere; }
+  .expr { font-weight: 700; font-size: 0.94rem; color: #065f46; text-transform: none; overflow-wrap: anywhere; line-height: 2.05; }
   .note { font-size: 0.76rem; color: #475569; margin-top: 5px; }
+  ${MATH_FORMULA_EXPORT_CSS}
   @media print { body { margin: 10mm; } .grid { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
-  <h1>OPERATIONS DAILY — FORMULA CHEAT SHEET (${escapeHtml(course)})</h1>
-  <div class="meta">POD.VER.7.0.0 · ${filtered.length} formulas · Exported ${escapeHtml(new Date().toISOString().slice(0, 10))}</div>
+  <h1>OPERATIONS DAILY — FORMULA CHEAT SHEET (${renderSafeTopic(course)})</h1>
+  <div class="meta">POD.VER.7.0.0 · ${filtered.length} formulas · Exported ${new Date().toISOString().slice(0, 10)}</div>
   ${sectionsHtml || '<p>No matching formulas.</p>'}
 </body>
 </html>`;
@@ -303,16 +300,16 @@ const FormulaSheetButton = () => {
                     <article key={item.id} className="formula-sheet-item">
                       <div className="formula-sheet-item-head">
                         <span className="formula-sheet-topic">
-                          <MathText text={item.topic} />
+                          <MathFormula text={item.topic} />
                         </span>
                         <span className="formula-sheet-course">{item.courseKey}</span>
                       </div>
                       <div className="formula-sheet-expr">
-                        <MathText text={item.formula} />
+                        <MathFormula text={item.formula} />
                       </div>
                       {item.note && (
                         <div className="formula-sheet-note">
-                          <MathText text={item.note} />
+                          <MathFormula text={item.note} />
                         </div>
                       )}
                     </article>
