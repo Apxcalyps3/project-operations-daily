@@ -11,6 +11,8 @@ import { saveSolveRecord } from '../../services/api';
 import { generateRandomLPProblem, generateRandomIPProblem } from '../../services/problemGenerators';
 import { checkMatchesCurrentDailyProblem, isPastDailyDate } from '../../services/dailyChallengesService';
 import { toSubscriptDigits } from '../../services/mathFormatting';
+import CsvPasteButton from '../common/CsvPasteModal';
+import { buildSolverShareUrl, copyShareUrl, readSolverStateFromSearch } from '../../utils/solverUrlState';
 
 const LABEL_STYLE = {
   fontSize: '0.85rem',
@@ -36,8 +38,9 @@ const SolverForm = ({
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Allow reloading a model from Solver History via navigate state
-  const preload = location.state?.model || null;
+  // Allow reloading a model from Solver History via navigate state or shared URL query param
+  const urlState = !location.state?.model ? readSolverStateFromSearch(location.search) : null;
+  const preload = location.state?.model || urlState || null;
 
   const [numVars, setNumVars] = useState(preload?.numVars || 2);
   const [isMax, setIsMax] = useState(preload?.isMax !== undefined ? preload.isMax : true);
@@ -78,7 +81,53 @@ const SolverForm = ({
   );
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
+  const [shareHint, setShareHint] = useState('');
   const verifiedArchiveDateKeyRef = useRef(null);
+
+  const handlePasteCsv = (_raw, rows) => {
+    if (!rows || rows.length === 0) return;
+    // Format: row 0 = objective coeffs (optional if 1 row), subsequent rows = [a1..an, (rel), rhs]
+    const firstRow = rows[0];
+    if (rows.length === 1) {
+      const nextN = Math.max(2, Math.min(10, firstRow.length));
+      setNumVars(nextN);
+      setObjective(Array.from({ length: nextN }, (_, i) => firstRow[i] ?? ''));
+      setConstraints([
+        { coefficients: Array(nextN).fill(''), relation: '<=', rhs: '' },
+        { coefficients: Array(nextN).fill(''), relation: '<=', rhs: '' },
+      ]);
+      setShareHint('Objective pasted from CSV.');
+      setTimeout(() => setShareHint(''), 2500);
+      return;
+    }
+    const objRow = firstRow;
+    const nextN = Math.max(2, Math.min(10, objRow.length));
+    setNumVars(nextN);
+    setObjective(Array.from({ length: nextN }, (_, i) => objRow[i] ?? ''));
+    const nextConstraints = rows.slice(1, 13).map((r) => {
+      const coeffs = Array.from({ length: nextN }, (_, i) => r[i] ?? '');
+      let relation = '<=';
+      let rhs = '';
+      if (r.length >= nextN + 2 && ['<=', '>=', '=', '≤', '≥'].includes(r[nextN])) {
+        relation = r[nextN] === '≤' ? '<=' : r[nextN] === '≥' ? '>=' : r[nextN];
+        rhs = r[nextN + 1] ?? '';
+      } else if (r.length >= nextN + 1) {
+        rhs = r[nextN] ?? '';
+      }
+      return { coefficients: coeffs, relation, rhs };
+    });
+    if (nextConstraints.length > 0) setConstraints(nextConstraints);
+    setShareHint(`Pasted ${nextConstraints.length} constraint row(s) from CSV.`);
+    setTimeout(() => setShareHint(''), 2500);
+  };
+
+  const handleCopyShareLink = async () => {
+    const route = solverType === 'IP' ? '/solver/ip' : '/solver/lp';
+    const url = buildSolverShareUrl(route, { numVars, isMax, method, objective, constraints });
+    const ok = await copyShareUrl(url);
+    setShareHint(ok ? 'Share link copied!' : 'Could not copy link.');
+    setTimeout(() => setShareHint(''), 2500);
+  };
 
   // Boundary limitation modal state
   const [limitModal, setLimitModal] = useState({
@@ -742,6 +791,22 @@ const SolverForm = ({
         </button>
 
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <CsvPasteButton
+            onApply={handlePasteCsv}
+            modalTitle={`PASTE ${solverType} CSV MATRIX`}
+            placeholder={'Row 1: objective c1, c2, ...\nRow 2+: a1, a2, ..., <=, rhs\nExample:\n3, 5\n1, 0, <=, 4\n0, 2, <=, 12'}
+            className="pill-button"
+            style={{ fontSize: '0.78rem', padding: '8px 14px', whiteSpace: 'nowrap' }}
+          />
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className="pill-button"
+            style={{ fontSize: '0.78rem', padding: '8px 14px', whiteSpace: 'nowrap' }}
+            title={`Copy shareable ${solverType} link`}
+          >
+            COPY SHARE LINK
+          </button>
           <button
             type="button"
             onClick={handleReset}
@@ -771,6 +836,13 @@ const SolverForm = ({
           </button>
         </div>
       </div>
+
+      {/* Share / Paste feedback */}
+      {shareHint && (
+        <div role="status" style={{ fontSize: '0.78rem', color: 'var(--neon)', fontWeight: 700, textAlign: 'right' }}>
+          ✓ {shareHint}
+        </div>
+      )}
 
       {/* Error */}
       {error && (

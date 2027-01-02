@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import MathText from '../common/MathText';
 import { DownloadIcon, FormulaIcon } from '../common/PodIcons';
 import { FORMULA_BANK } from '../../services/formulaBank';
-import { normalizeFormulaCourse } from '../../services/flashcardEngine';
+import { getFormulaSubtopic, normalizeFormulaCourse } from '../../services/flashcardEngine';
 import { ACTIVE_QUIZ_EVENT, hasOngoingQuiz } from '../../services/quiz/quizSessionStore';
 
 const COURSE_TABS = ['ALL', 'OPRE', 'OPMA', 'ERGO'];
@@ -19,6 +19,7 @@ const FormulaSheetButton = () => {
   const [open, setOpen] = useState(false);
   const [quizOngoing, setQuizOngoing] = useState(() => hasOngoingQuiz());
   const [course, setCourse] = useState('ALL');
+  const [subtopic, setSubtopic] = useState('ALL');
   const [query, setQuery] = useState('');
   const searchRef = useRef(null);
 
@@ -55,20 +56,32 @@ const FormulaSheetButton = () => {
       FORMULA_BANK.map((item) => ({
         ...item,
         courseKey: normalizeFormulaCourse(item.course),
+        subtopicKey: getFormulaSubtopic(item),
       })),
     []
   );
+
+  const availableSubtopics = useMemo(() => {
+    const inCourse =
+      course === 'ALL'
+        ? normalizedFormulas
+        : normalizedFormulas.filter((item) => item.courseKey === course);
+    return Array.from(new Set(inCourse.map((item) => item.subtopicKey).filter(Boolean))).sort(
+      (a, b) => a.localeCompare(b)
+    );
+  }, [course, normalizedFormulas]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return normalizedFormulas.filter((item) => {
       if (course !== 'ALL' && item.courseKey !== course) return false;
+      if (subtopic !== 'ALL' && item.subtopicKey !== subtopic) return false;
       if (!q) return true;
-      return `${item.topic} ${item.formula} ${item.note || ''} ${item.courseKey}`
+      return `${item.topic} ${item.formula} ${item.note || ''} ${item.courseKey} ${item.subtopicKey}`
         .toLowerCase()
         .includes(q);
     });
-  }, [course, normalizedFormulas, query]);
+  }, [course, normalizedFormulas, query, subtopic]);
 
   const handleDownloadHtml = () => {
     const groups = ['OPRE', 'OPMA', 'ERGO']
@@ -224,27 +237,44 @@ const FormulaSheetButton = () => {
               </div>
 
               <div className="formula-sheet-controls formula-sheet-no-print">
-                <div className="visual-filter-bar" role="tablist" aria-label="Formula course filter">
-                  {COURSE_TABS.map((tab) => {
-                    const active = course === tab;
-                    return (
-                      <button
-                        key={tab}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setCourse(tab)}
-                        className={`visual-filter-chip ${active ? 'is-active' : ''}`}
-                        style={
-                          active
-                            ? { background: 'var(--neon)', color: 'var(--on-neon)' }
-                            : undefined
-                        }
-                      >
-                        {tab}
-                      </button>
-                    );
-                  })}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div className="visual-filter-bar" role="tablist" aria-label="Formula course filter">
+                    {COURSE_TABS.map((tab) => {
+                      const active = course === tab;
+                      return (
+                        <button
+                          key={tab}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => {
+                            setCourse(tab);
+                            setSubtopic('ALL');
+                          }}
+                          className={`visual-filter-chip ${active ? 'is-active' : ''}`}
+                          style={
+                            active
+                              ? { background: 'var(--neon)', color: 'var(--on-neon)' }
+                              : undefined
+                          }
+                        >
+                          {tab}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <select
+                    value={subtopic}
+                    onChange={(e) => setSubtopic(e.target.value)}
+                    aria-label="Filter formulas by subtopic"
+                    className="pill-select"
+                    style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
+                  >
+                    <option value="ALL">ALL TOPICS</option>
+                    {availableSubtopics.map((topic) => (
+                      <option key={topic} value={topic}>{topic.toUpperCase()}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <input

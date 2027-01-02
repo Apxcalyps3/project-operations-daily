@@ -5,6 +5,8 @@ import CourseFilterBar from '../common/CourseFilterBar';
 import {
   buildFlashcardDeck,
   filterCardsByCourse,
+  filterCardsBySubtopic,
+  getAvailableSubtopics,
   getDeckStats,
   isCardDue,
   loadSrsState,
@@ -25,6 +27,7 @@ const FlashcardDeck = () => {
   const navigate = useNavigate();
   const baseDeck = useMemo(() => buildFlashcardDeck(), []);
   const [course, setCourse] = useState('ALL');
+  const [subtopic, setSubtopic] = useState('ALL');
   const [dueFirst, setDueFirst] = useState(true);
   const [srsState, setSrsState] = useState(() => loadSrsState());
   const [orderOverride, setOrderOverride] = useState(null);
@@ -39,20 +42,29 @@ const FlashcardDeck = () => {
     if (rateTimerRef.current) clearTimeout(rateTimerRef.current);
   }, []);
 
+  const availableSubtopics = useMemo(
+    () => getAvailableSubtopics(baseDeck, course),
+    [baseDeck, course]
+  );
+
+  const filteredCards = useMemo(
+    () => filterCardsBySubtopic(filterCardsByCourse(baseDeck, course), subtopic),
+    [baseDeck, course, subtopic]
+  );
+
   const deck = useMemo(() => {
-    const filtered = filterCardsByCourse(baseDeck, course);
     if (orderOverride) {
-      const byId = new Map(filtered.map((c) => [c.id, c]));
+      const byId = new Map(filteredCards.map((c) => [c.id, c]));
       const ordered = orderOverride.map((id) => byId.get(id)).filter(Boolean);
-      const missing = filtered.filter((c) => !orderOverride.includes(c.id));
+      const missing = filteredCards.filter((c) => !orderOverride.includes(c.id));
       return [...ordered, ...missing];
     }
-    return dueFirst ? sortDueFirst(filtered, srsState) : filtered;
-  }, [baseDeck, course, dueFirst, orderOverride, srsState]);
+    return dueFirst ? sortDueFirst(filteredCards, srsState) : filteredCards;
+  }, [filteredCards, dueFirst, orderOverride, srsState]);
 
   const stats = useMemo(
-    () => getDeckStats(filterCardsByCourse(baseDeck, course), srsState),
-    [baseDeck, course, srsState]
+    () => getDeckStats(filteredCards, srsState),
+    [filteredCards, srsState]
   );
 
   const safeIndex = deck.length > 0 ? Math.min(index, deck.length - 1) : 0;
@@ -89,6 +101,17 @@ const FlashcardDeck = () => {
       document.activeElement.blur();
     }
     setCourse(nextCourse);
+    setSubtopic('ALL');
+    setOrderOverride(null);
+    setIndex(0);
+    setFlipped(false);
+    triggerSlide('shuffle');
+  };
+
+  const handleSubtopicChange = (e) => {
+    const nextTopic = e.target.value;
+    e.currentTarget.blur();
+    setSubtopic(nextTopic);
     setOrderOverride(null);
     setIndex(0);
     setFlipped(false);
@@ -136,10 +159,18 @@ const FlashcardDeck = () => {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key === ' ' || e.key === 'Enter') {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const target = e.target;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      const isSpace = e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar';
+      const isEnter = e.key === 'Enter';
+      if (isSpace || (isEnter && tag !== 'BUTTON' && tag !== 'A')) {
         e.preventDefault();
+        if (isSpace && tag === 'BUTTON') {
+          target.blur?.();
+        }
         handleFlip();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -158,8 +189,8 @@ const FlashcardDeck = () => {
         handleRate('easy');
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [flipped, handleFlip, handleNext, handlePrev, handleRate]);
 
   const slideClass =
@@ -174,13 +205,27 @@ const FlashcardDeck = () => {
   return (
     <div className="flashcard-shell">
       <div className="flashcard-toolbar">
-        <CourseFilterBar
-          value={course}
-          onChange={handleCourseChange}
-          options={COURSE_OPTIONS}
-          ariaLabel="Flashcard course filter"
-          compact
-        />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+          <CourseFilterBar
+            value={course}
+            onChange={handleCourseChange}
+            options={COURSE_OPTIONS}
+            ariaLabel="Flashcard course filter"
+            compact
+          />
+          <select
+            value={subtopic}
+            onChange={handleSubtopicChange}
+            aria-label="Filter flashcards by subtopic"
+            className="pill-select"
+            style={{ fontSize: '0.72rem', padding: '4px 28px 4px 10px', minHeight: '30px' }}
+          >
+            <option value="ALL">ALL TOPICS</option>
+            {availableSubtopics.map((topic) => (
+              <option key={topic} value={topic}>{topic.toUpperCase()}</option>
+            ))}
+          </select>
+        </div>
 
         <div className="flashcard-actions">
           <button

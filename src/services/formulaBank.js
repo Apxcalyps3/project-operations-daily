@@ -487,6 +487,7 @@ export const FORMULA_BANK = [
     topic: 'Compound Amount Factor (F/P)',
     formula: 'F = P (1 + i)ⁿ',
     note: 'Single-payment future value of present sum P compounded over n periods at rate i.',
+    solverRoute: '/solver/om/engineering-economy',
   },
   {
     id: 'opma-econ-present-worth',
@@ -494,6 +495,7 @@ export const FORMULA_BANK = [
     topic: 'Present Worth Factor (P/F)',
     formula: 'P = F / (1 + i)ⁿ = F (1 + i)⁻ⁿ',
     note: 'Discounts a future cash flow F back to present value over n compounding periods.',
+    solverRoute: '/solver/om/engineering-economy',
   },
   {
     id: 'opma-econ-uniform-series',
@@ -501,6 +503,7 @@ export const FORMULA_BANK = [
     topic: 'Uniform Series Factors (P/A, A/P)',
     formula: 'P = A [(1 + i)ⁿ − 1] / [i(1 + i)ⁿ]  ;  A = P [i(1 + i)ⁿ] / [(1 + i)ⁿ − 1]',
     note: 'Converts between an equal end-of-period annuity A and its present worth P.',
+    solverRoute: '/solver/om/engineering-economy',
   },
   {
     id: 'opma-econ-effective-rate',
@@ -508,6 +511,7 @@ export const FORMULA_BANK = [
     topic: 'Effective Annual Interest Rate',
     formula: 'i_eff = (1 + r / m)ᵐ − 1',
     note: 'True annual yield for nominal rate r compounded m times per year (continuous: eʳ − 1).',
+    solverRoute: '/solver/om/engineering-economy',
   },
   {
     id: 'opma-econ-capitalized-cost',
@@ -515,6 +519,7 @@ export const FORMULA_BANK = [
     topic: 'Capitalized Cost (Perpetuity)',
     formula: 'P = A / i',
     note: 'Present worth of a perpetual uniform annual cost A at periodic interest rate i (n → ∞).',
+    solverRoute: '/solver/om/engineering-economy',
   },
   {
     id: 'opma-econ-depreciation-sl-ddb',
@@ -522,6 +527,7 @@ export const FORMULA_BANK = [
     topic: 'Straight-Line & DDB Depreciation',
     formula: 'SL: dₜ = (B − S) / N  ;  DDB: dₜ = (2 / N) · BVₜ₋₁',
     note: 'SL allocates equal annual cost; DDB accelerates write-off at twice the SL rate without exceeding salvage S.',
+    solverRoute: '/solver/om/engineering-economy',
   },
   {
     id: 'opma-econ-breakeven',
@@ -529,6 +535,7 @@ export const FORMULA_BANK = [
     topic: 'Break-Even Quantity (CVP)',
     formula: 'Q_BE = FC / (p − v)',
     note: 'Minimum units where revenue covers fixed cost FC and variable cost v per unit (p − v = contribution margin).',
+    solverRoute: '/solver/om/engineering-economy',
   },
   {
     id: 'opma-acct-liquidity-turnover',

@@ -4695,6 +4695,10 @@ select.calendar-select:focus,
   min-width: 0;
   max-width: none;
 }
+[data-hub-cols='1'] .visual-hub-grid {
+  --hub-cols: 1;
+  max-width: 460px;
+}
 [data-hub-cols='2'] .visual-hub-grid {
   --hub-cols: 2;
   max-width: 780px;
@@ -7685,9 +7689,6 @@ input::placeholder {
   padding-bottom: 4px !important;
   margin-bottom: 4px !important;
 }
-.app-header--compact .logo-image {
-  max-height: 44px;
-}
 .app-header--compact .logo-subtitle {
   display: none;
 }
@@ -8078,12 +8079,12 @@ input::placeholder {
   color: var(--neon);
 }
 
-/* Solver hub 5-column & card header clearance so titles don't clip behind ☆ pin */
+/* Solver & Visuals hub 5-column & card header clearance so titles don't clip behind ☆ pin */
 .visual-hub-grid .scripted-window-header {
-  padding-right: 30px;
+  padding-right: 40px;
 }
 [data-hub-cols='5'] .scripted-window-header {
-  padding-right: 32px;
+  padding-right: 42px;
 }
 .visual-hub-grid .scripted-window-title,
 [data-hub-cols='5'] .scripted-window-title {
@@ -8139,7 +8140,7 @@ input::placeholder {
 .formula-sheet-title-short {
   display: none;
 }
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .formula-sheet-title-full {
     display: none;
   }
@@ -8148,9 +8149,9 @@ input::placeholder {
   }
 }
 
-/* Light Theme FLASHCARDS icon matches muted sage-green tint of other 5 Home cards (#55.4) */
+/* Light Theme FLASHCARDS icon matches exact muted sage-green (#68a67f) of other 5 Home cards (#55.4) */
 [data-theme='light'] .home-flashcards-svg {
-  color: #3d7a56 !important;
+  color: #68a67f !important;
 }
 
 /* Tighten vertical gap above Flashcards tabs on mobile/tablet (#55.5) */

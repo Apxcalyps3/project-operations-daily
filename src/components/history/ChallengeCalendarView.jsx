@@ -19,7 +19,10 @@ import {
 import {
   getChallengeHistory,
   fetchAllChallengeHistoryFromCloud,
+  deleteChallengeRecord,
 } from '../../services/api';
+import { exportHistoryToJSON } from '../../services/exportService';
+import { TrashIcon } from '../common/RetroIcons';
 
 /* ─────────────────────────────────────────────────
    ChallengeCalendarView
@@ -31,6 +34,17 @@ import {
 const ChallengeCalendarView = () => {
   const [course, setCourse] = useCourseFilter({ includeAll: false });
   const [inspectModal, setInspectModal] = useState(null); // { track, dateKey, record, model }
+  const [logSearch, setLogSearch] = useState('');
+  const [logDate, setLogDate] = useState('');
+  const [selectedKeys, setSelectedKeys] = useState(() => new Set());
+  const [pinnedKeys, setPinnedKeys] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pod_pinned_challenge_history') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [solvedByTrack, setSolvedByTrack] = useState(() => ({
     LP: getChallengeHistory('LP'),
     IP: getChallengeHistory('IP'),
@@ -45,6 +59,7 @@ const ChallengeCalendarView = () => {
     OM_LY: getChallengeHistory('OM_LY'),
     OM_FC: getChallengeHistory('OM_FC'),
     OM_CB: getChallengeHistory('OM_CB'),
+    OM_EE: getChallengeHistory('OM_EE'),
     OM_LQ: getChallengeHistory('OM_LQ'),
     ERGO_PE: getChallengeHistory('ERGO_PE'),
     ERGO_CE: getChallengeHistory('ERGO_CE'),
@@ -66,6 +81,88 @@ const ChallengeCalendarView = () => {
   }, []);
 
   const streaks = useMemo(() => computeAllChallengeStreaks(solvedByTrack), [solvedByTrack]);
+
+  const archiveRows = useMemo(() => {
+    const allowedTracks = COURSE_TRACKS[course] || [];
+    const rows = [];
+    for (const track of allowedTracks) {
+      const map = solvedByTrack[track] || {};
+      for (const [dateKey, rec] of Object.entries(map)) {
+        if (!rec || typeof rec !== 'object') continue;
+        rows.push({
+          rowKey: `${track}::${dateKey}`,
+          track,
+          dateKey,
+          solvedAt: rec.solvedAt || '',
+          isLiveSolve: Boolean(rec.isLiveSolve),
+          record: rec,
+        });
+      }
+    }
+    rows.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+    const q = logSearch.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (logDate && row.dateKey !== logDate) return false;
+      if (!q) return true;
+      return `${row.track} ${row.dateKey} ${row.isLiveSolve ? 'live' : 'archive'}`.toLowerCase().includes(q);
+    });
+  }, [course, solvedByTrack, logSearch, logDate]);
+
+  const togglePinRow = (e, rowKey) => {
+    e.stopPropagation();
+    setPinnedKeys((prev) => {
+      const next = prev.includes(rowKey) ? prev.filter((x) => x !== rowKey) : [...prev, rowKey];
+      try {
+        localStorage.setItem('pod_pinned_challenge_history', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectRow = (e, rowKey) => {
+    e.stopPropagation();
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(rowKey)) next.delete(rowKey);
+      else next.add(rowKey);
+      return next;
+    });
+  };
+
+  const handleBulkExportChallenges = () => {
+    const picked = [];
+    for (const key of selectedKeys) {
+      const [track, dateKey] = key.split('::');
+      const rec = solvedByTrack[track]?.[dateKey];
+      if (rec) picked.push({ track, dateKey, ...rec });
+    }
+    if (!picked.length) return;
+    exportHistoryToJSON(picked, `challenge_history_selected_${picked.length}`);
+  };
+
+  const handleBulkDeleteChallenges = () => {
+    const nextState = { ...solvedByTrack };
+    for (const key of selectedKeys) {
+      const [track, dateKey] = key.split('::');
+      nextState[track] = { ...deleteChallengeRecord(track, dateKey) };
+    }
+    setSolvedByTrack(nextState);
+    setSelectedKeys(new Set());
+  };
+
+  const handleDeleteChallengeRow = (e, row) => {
+    e.stopPropagation();
+    const updatedTrack = deleteChallengeRecord(row.track, row.dateKey);
+    setSolvedByTrack((prev) => ({ ...prev, [row.track]: { ...updatedTrack } }));
+    setSelectedKeys((prev) => {
+      if (!prev.has(row.rowKey)) return prev;
+      const next = new Set(prev);
+      next.delete(row.rowKey);
+      return next;
+    });
+  };
 
   const handleInspectChallenge = (track, dateKey, record, model) => {
     if (!isAccessibleChallengeDate(dateKey)) {
@@ -287,6 +384,14 @@ const ChallengeCalendarView = () => {
                 onInspectChallenge={handleInspectChallenge}
               />
               <CalendarSection
+                title="DAILY ENGINEERING ECONOMY"
+                storageKey={CHALLENGE_KEYS.OM_EE}
+                track="OM_EE"
+                solvedDates={solvedByTrack.OM_EE}
+                trackStreak={streaks.byTrack.OM_EE}
+                onInspectChallenge={handleInspectChallenge}
+              />
+              <CalendarSection
                 title="DAILY LEAN & QUALITY"
                 storageKey={CHALLENGE_KEYS.OM_LQ}
                 track="OM_LQ"
@@ -362,6 +467,164 @@ const ChallengeCalendarView = () => {
                 onInspectChallenge={handleInspectChallenge}
               />
             </>
+          )}
+        </div>
+
+        {/* Searchable, Pinnable Solved Challenge Archive Log (#37) */}
+        <div
+          style={{
+            marginTop: '6px',
+            paddingTop: '16px',
+            borderTop: '1px solid var(--border-subtle)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '0.82rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--neon)' }}>
+              SOLVED CHALLENGE LOG ({archiveRows.length})
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+              <input
+                type="text"
+                value={logSearch}
+                onChange={(e) => setLogSearch(e.target.value)}
+                placeholder="Search track or date..."
+                aria-label="Search solved challenge log"
+                className="pill-input"
+                style={{ fontSize: '0.78rem', padding: '5px 10px', minWidth: '170px' }}
+              />
+              <input
+                type="date"
+                value={logDate}
+                onChange={(e) => setLogDate(e.target.value)}
+                aria-label="Filter solved challenges by date"
+                className="pill-input"
+                style={{ fontSize: '0.78rem', padding: '5px 8px' }}
+              />
+              {selectedKeys.size > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleBulkExportChallenges}
+                    className="retro-btn retro-btn--sm"
+                    style={{ fontSize: '0.72rem', padding: '4px 10px' }}
+                  >
+                    EXPORT SELECTED ({selectedKeys.size})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBulkDeleteChallenges}
+                    className="retro-btn retro-btn--sm"
+                    style={{
+                      fontSize: '0.72rem',
+                      padding: '4px 10px',
+                      color: 'var(--error-text)',
+                      borderColor: 'var(--error-border)',
+                      backgroundColor: 'var(--error-bg)',
+                    }}
+                  >
+                    DELETE SELECTED ({selectedKeys.size})
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {archiveRows.length === 0 ? (
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-dim)', textAlign: 'center', padding: '14px 0' }}>
+              No solved challenge records match the current filter.
+            </div>
+          ) : (
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {[...archiveRows]
+                .sort((a, b) => Number(pinnedKeys.includes(b.rowKey)) - Number(pinnedKeys.includes(a.rowKey)))
+                .slice(0, 60)
+                .map((row) => {
+                  const isPinned = pinnedKeys.includes(row.rowKey);
+                  const isChecked = selectedKeys.has(row.rowKey);
+                  return (
+                    <li
+                      key={row.rowKey}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleInspectChallenge(row.track, row.dateKey, row.record, row.record?.model)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleInspectChallenge(row.track, row.dateKey, row.record, row.record?.model);
+                        }
+                      }}
+                      className="history-item"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '8px 12px',
+                        padding: '7px 12px',
+                        borderRadius: '6px',
+                        border: `1px solid ${isPinned ? 'var(--neon)' : 'var(--border-subtle)'}`,
+                        backgroundColor: 'var(--surface-subtle)',
+                        cursor: 'pointer',
+                        fontSize: '0.82rem',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onClick={(e) => toggleSelectRow(e, row.rowKey)}
+                        onChange={() => {}}
+                        aria-label={`Select ${row.track} ${row.dateKey}`}
+                        style={{ cursor: 'pointer', accentColor: 'var(--neon)', flexShrink: 0 }}
+                      />
+                      <button
+                        type="button"
+                        onClick={(e) => togglePinRow(e, row.rowKey)}
+                        aria-label={isPinned ? 'Unpin challenge record' : 'Pin challenge record'}
+                        aria-pressed={isPinned}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: isPinned ? 'var(--neon)' : 'var(--text-dim)',
+                          cursor: 'pointer',
+                          fontSize: '0.9rem',
+                          padding: '0 2px',
+                          lineHeight: 1,
+                        }}
+                      >
+                        {isPinned ? '★' : '☆'}
+                      </button>
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 800,
+                          backgroundColor: 'var(--neon)',
+                          color: 'var(--bg-panel)',
+                          padding: '2px 7px',
+                          borderRadius: '3px',
+                        }}
+                      >
+                        {row.track}
+                      </span>
+                      <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{row.dateKey}</span>
+                      <span style={{ fontSize: '0.70rem', color: 'var(--text-dim)', flex: 1 }}>
+                        {row.isLiveSolve ? 'LIVE SOLVE' : 'ARCHIVE SOLVE'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteChallengeRow(e, row)}
+                        aria-label={`Delete ${row.track} ${row.dateKey}`}
+                        className="row-del-btn"
+                        style={{ background: 'transparent', padding: '3px', borderRadius: '4px', cursor: 'pointer', display: 'flex' }}
+                      >
+                        <TrashIcon size={13} />
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
           )}
         </div>
       </div>

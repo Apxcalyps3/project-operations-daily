@@ -7,6 +7,8 @@ import {
   generateRandomStatProblem,
 } from '../../services/or2/statisticalAnalysisEngine';
 import { saveSolveRecord } from '../../services/api';
+import CsvPasteButton from '../../components/common/CsvPasteModal';
+import { buildSolverShareUrl, copyShareUrl, readSolverStateFromSearch } from '../../utils/solverUrlState';
 
 const MODES = [
   ['DESCRIPTIVE', 'DESCRIPTIVE STATS & CIs'],
@@ -141,8 +143,18 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
 
   const [shareMsg, setShareMsg] = useState('');
 
-  // Hydrate shared state from URL query parameters (?mode=...&data=...) (#36)
+  // Hydrate shared state from URL query parameters (?state=... or ?mode=...&data=...) (#36)
   useEffect(() => {
+    const urlState = readSolverStateFromSearch(location.search);
+    if (urlState) {
+      if (urlState.mode) setMode(String(urlState.mode).toUpperCase());
+      if (typeof urlState.data === 'string') setData(urlState.data);
+      if (typeof urlState.data2 === 'string') setData2(urlState.data2);
+      if (typeof urlState.yData === 'string') setYData(urlState.yData);
+      if (typeof urlState.confidence === 'string') setConfidence(urlState.confidence);
+      if (typeof urlState.alpha === 'string') setAlpha(urlState.alpha);
+      return;
+    }
     const params = new URLSearchParams(location.search || '');
     const qMode = params.get('mode');
     const qData = params.get('data');
@@ -150,38 +162,33 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
     if (qData) setData(qData);
   }, [location.search]);
 
-  const handlePasteCsv = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      const nums = String(text || '')
-        .split(/[\s,;\t\r\n]+/)
-        .map((t) => t.trim())
-        .filter((t) => t !== '' && Number.isFinite(Number(t)));
-      if (!nums.length) {
-        setError('Clipboard does not contain numeric CSV values.');
-        return;
-      }
-      setData(nums.join(', '));
-      setError('');
-      setShareMsg(`Pasted ${nums.length} value(s) from clipboard.`);
-      setTimeout(() => setShareMsg(''), 2500);
-    } catch {
-      setError('Clipboard access denied. Paste values directly into the input box.');
+  const handlePasteCsv = (rawText) => {
+    const nums = String(rawText || '')
+      .split(/[\s,;\t\r\n]+/)
+      .map((t) => t.trim())
+      .filter((t) => t !== '' && Number.isFinite(Number(t)));
+    if (!nums.length) {
+      setError('Input does not contain numeric CSV values.');
+      return;
     }
+    setData(nums.join(', '));
+    setError('');
+    setShareMsg(`Pasted ${nums.length} value(s) from CSV.`);
+    setTimeout(() => setShareMsg(''), 2500);
   };
 
   const handleCopyShareLink = async () => {
-    try {
-      const params = new URLSearchParams();
-      params.set('mode', mode);
-      if (data.trim()) params.set('data', data.trim());
-      const shareUrl = `${window.location.origin}${window.location.pathname}#${location.pathname}?${params.toString()}`;
-      await navigator.clipboard.writeText(shareUrl);
-      setShareMsg('Shareable link copied to clipboard.');
-      setTimeout(() => setShareMsg(''), 2500);
-    } catch {
-      setError('Unable to copy link automatically.');
-    }
+    const url = buildSolverShareUrl('/solver/or-2/statistical-analysis', {
+      mode,
+      data,
+      data2,
+      yData,
+      confidence,
+      alpha,
+    });
+    const ok = await copyShareUrl(url);
+    setShareMsg(ok ? 'Share link copied!' : 'Could not copy link.');
+    setTimeout(() => setShareMsg(''), 2500);
   };
 
   useEffect(() => {
@@ -409,14 +416,13 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-        <button
-          type="button"
+        <CsvPasteButton
+          onApply={handlePasteCsv}
+          modalTitle="PASTE STATISTICAL CSV DATA"
+          placeholder={'Paste numeric observations (CSV, TSV, spaces, or lines):\n12, 15, 18, 22, 24, 25, 29, 31'}
           className="pill-btn"
           style={{ fontSize: '0.72rem', padding: '4px 10px' }}
-          onClick={handlePasteCsv}
-        >
-          PASTE CSV
-        </button>
+        />
         <button
           type="button"
           className="pill-btn"

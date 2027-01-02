@@ -46,6 +46,7 @@ const FacilityLocationSolverPage = lazy(() => import('./pages/om/FacilityLocatio
 const FacilityLayoutSolverPage = lazy(() => import('./pages/om/FacilityLayoutSolverPage'));
 const ForecastingSolverPage = lazy(() => import('./pages/om/ForecastingSolverPage'));
 const CostBenefitSolverPage = lazy(() => import('./pages/om/CostBenefitSolverPage'));
+const EngineeringEconomySolverPage = lazy(() => import('./pages/om/EngineeringEconomySolverPage'));
 const LeanQualitySolverPage = lazy(() => import('./pages/om/LeanQualitySolverPage'));
 const SixSigmaSolverPage = lazy(() => import('./pages/om/SixSigmaSolverPage'));
 const PhysicalErgoSolverPage = lazy(() => import('./pages/ergo/PhysicalErgoSolverPage'));
@@ -225,6 +226,7 @@ function App() {
                     <Route path="/solver/om/facility-layout" element={<FacilityLayoutSolverPage />} />
                     <Route path="/solver/om/forecasting" element={<ForecastingSolverPage />} />
                     <Route path="/solver/om/cost-benefit" element={<CostBenefitSolverPage />} />
+                    <Route path="/solver/om/engineering-economy" element={<EngineeringEconomySolverPage />} />
                     <Route path="/solver/om/lean-quality" element={<LeanQualitySolverPage />} />
                     <Route path="/solver/om/six-sigma" element={<SixSigmaSolverPage />} />
                     <Route path="/solver/ergo" element={<Navigate to="/solver" state={{ initialCourse: 'ERGO' }} replace />} />

@@ -159,6 +159,14 @@ const CHALLENGE_TRACKS = [
     keywords: ['Cost-Benefit', 'CBA', 'BCR', 'NPV', 'IRR', 'Payback', 'OPMA'],
   },
   {
+    track: 'OM_EE',
+    course: 'OPMA',
+    title: 'DAILY ENGINEERING ECONOMY',
+    Icon: CostBenefitIcon,
+    altText: 'Daily Engineering Economy Challenge (TVM, Depreciation, Break-Even)',
+    keywords: ['Engineering Economy', 'TVM', 'Compound Interest', 'Depreciation', 'Break-Even', 'CVP', 'EUAC', 'OPMA'],
+  },
+  {
     track: 'OM_LQ',
     course: 'OPMA',
     title: 'DAILY LEAN & QUALITY',

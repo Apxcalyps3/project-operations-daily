@@ -8,6 +8,8 @@ import { saveSolveRecord } from '../services/api';
 import { generateRandomAssignmentProblem } from '../services/problemGenerators';
 import { checkMatchesCurrentDailyProblem, isPastDailyDate } from '../services/dailyChallengesService';
 import AssignmentResults from '../components/solver/AssignmentResults';
+import CsvPasteButton from '../components/common/CsvPasteModal';
+import { buildSolverShareUrl, copyShareUrl, readSolverStateFromSearch } from '../utils/solverUrlState';
 
 const AssignmentSolverPage = () => {
   const location = useLocation();
@@ -28,6 +30,38 @@ const AssignmentSolverPage = () => {
 
   const [results, setResults] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [shareHint, setShareHint] = useState('');
+
+  useEffect(() => {
+    const urlState = !location.state?.model ? readSolverStateFromSearch(location.search) : null;
+    if (!urlState) return;
+    if (Array.isArray(urlState.costMatrix) && urlState.costMatrix.length >= 2) {
+      setCostMatrix(urlState.costMatrix);
+      const r = urlState.costMatrix.length;
+      const c = urlState.costMatrix[0]?.length || 2;
+      setWorkers(Array.from({ length: r }, (_, i) => `Y${i < 9 ? '₁₂₃₄₅₆₇₈₉'[i] : i + 1}`));
+      setTasks(Array.from({ length: c }, (_, j) => `X${j < 9 ? '₁₂₃₄₅₆₇₈₉'[j] : j + 1}`));
+    }
+    if (typeof urlState.isMax === 'boolean') setIsMax(urlState.isMax);
+  }, [location.search, location.state]);
+
+  const handlePasteCsv = (_raw, rows) => {
+    if (!rows || rows.length < 2) return;
+    const nRows = Math.min(8, Math.max(2, rows.length));
+    const nCols = Math.min(8, Math.max(2, rows[0].length));
+    setWorkers(Array.from({ length: nRows }, (_, i) => `Y${i < 9 ? '₁₂₃₄₅₆₇₈₉'[i] : i + 1}`));
+    setTasks(Array.from({ length: nCols }, (_, j) => `X${j < 9 ? '₁₂₃₄₅₆₇₈₉'[j] : j + 1}`));
+    setCostMatrix(Array.from({ length: nRows }, (_, r) => Array.from({ length: nCols }, (_, c) => rows[r]?.[c] ?? '')));
+    setShareHint(`Pasted ${nRows}×${nCols} matrix from CSV.`);
+    setTimeout(() => setShareHint(''), 2500);
+  };
+
+  const handleCopyShareLink = async () => {
+    const url = buildSolverShareUrl('/solver/special/assignment', { isMax, costMatrix });
+    const ok = await copyShareUrl(url);
+    setShareHint(ok ? 'Share link copied!' : 'Could not copy link.');
+    setTimeout(() => setShareHint(''), 2500);
+  };
 
   // Boundary limitation modal state
   const [limitModal, setLimitModal] = useState({
@@ -464,6 +498,22 @@ const AssignmentSolverPage = () => {
             </button>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              {shareHint && <span role="status" style={{ fontSize: '0.75rem', color: 'var(--neon)', fontWeight: 700 }}>✓ {shareHint}</span>}
+              <CsvPasteButton
+                onApply={handlePasteCsv}
+                modalTitle="PASTE ASSIGNMENT CSV"
+                placeholder={'Rows of worker-task costs:\n9, 2, 7, 8\n6, 4, 3, 7\n5, 8, 1, 8\n7, 6, 9, 4'}
+                className="pill-button"
+                style={{ fontSize: '0.78rem', padding: '8px 14px', whiteSpace: 'nowrap' }}
+              />
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className="pill-button"
+                style={{ fontSize: '0.78rem', padding: '8px 14px', whiteSpace: 'nowrap' }}
+              >
+                COPY SHARE LINK
+              </button>
               <button
                 type="button"
                 onClick={handleReset}

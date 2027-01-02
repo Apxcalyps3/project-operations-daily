@@ -10,7 +10,11 @@ import {
   clearQuizHistory,
 } from '../../services/api';
 import { TrashIcon } from '../common/RetroIcons';
-import { formatDuration } from '../../services/quiz/quizSessionStore';
+import { exportHistoryToJSON } from '../../services/exportService';
+import CourseFilterBar from '../common/CourseFilterBar';
+import {
+  formatDuration,
+} from '../../services/quiz/quizSessionStore';
 import {
   exportQuizToText,
   exportQuizToJSON,
@@ -36,11 +40,62 @@ const QuizHistoryList = () => {
   const [history, setHistory] = useState([]);
   const [expandedId, setExpandedId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [courseFilter, setCourseFilter] = useState('ALL');
+  const [dateFilter, setDateFilter] = useState('');
   const [testTypeFilter, setTestTypeFilter] = useState('ALL');
   const [confirmClear, setConfirmClear] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [draftName, setDraftName] = useState('');
   const [shareQuiz, setShareQuiz] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [pinnedIds, setPinnedIds] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pod_pinned_quiz_history') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const togglePin = (e, id) => {
+    e.stopPropagation();
+    const key = String(id);
+    setPinnedIds((prev) => {
+      const next = prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key];
+      try {
+        localStorage.setItem('pod_pinned_quiz_history', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const toggleSelect = (e, id) => {
+    e.stopPropagation();
+    const key = String(id);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const handleBulkExport = () => {
+    const items = history.filter((rec) => selectedIds.has(String(rec.id)));
+    if (!items.length) return;
+    exportHistoryToJSON(items, `quiz_history_selected_${items.length}`);
+  };
+
+  const handleBulkDelete = () => {
+    let latest = history;
+    for (const id of selectedIds) {
+      latest = deleteQuizRecord(id);
+    }
+    setHistory(latest);
+    setSelectedIds(new Set());
+  };
 
   useEffect(() => {
     let active = true;
@@ -60,12 +115,24 @@ const QuizHistoryList = () => {
     return history.filter((rec) => {
       const tt = String(rec.config?.testType || 'MIXED').toUpperCase();
       if (testTypeFilter !== 'ALL' && tt !== testTypeFilter) return false;
+      if (courseFilter !== 'ALL') {
+        const hasCourse = (rec.items || []).some((it) => {
+          const c = String(it.course || '').toUpperCase();
+          const norm = c === 'OR1' || c === 'OR2' ? 'OPRE' : c === 'OM' ? 'OPMA' : c;
+          return norm === courseFilter;
+        });
+        if (!hasCourse) return false;
+      }
+      if (dateFilter) {
+        const dt = String(rec.completedAt || rec.savedAt || '');
+        if (!dt.includes(dateFilter)) return false;
+      }
       if (!q) return true;
       const topics = (rec.config?.topicIds || []).join(' ').toLowerCase();
       const name = String(rec.name || '').toLowerCase();
       return name.includes(q) || tt.toLowerCase().includes(q) || topics.includes(q);
     });
-  }, [history, searchQuery, testTypeFilter]);
+  }, [history, searchQuery, testTypeFilter, courseFilter, dateFilter]);
 
   const handleStartRename = (e, rec) => {
     e.stopPropagation();
@@ -132,6 +199,18 @@ const QuizHistoryList = () => {
           )}
 
           {/* Filters */}
+          <CourseFilterBar
+            compact
+            value={courseFilter}
+            onChange={setCourseFilter}
+            options={[
+              { id: 'ALL', label: 'ALL' },
+              { id: 'OPRE', label: 'OPRE' },
+              { id: 'OPMA', label: 'OPMA' },
+              { id: 'ERGO', label: 'ERGO' },
+            ]}
+            ariaLabel="Quiz history course filter"
+          />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
             <input
               type="text"
@@ -139,7 +218,15 @@ const QuizHistoryList = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name or topic (e.g. Midterm, LP, QT)..."
               className="pill-input quiz-input"
-              style={{ flex: '1 1 240px', minHeight: '42px', padding: '8px 12px' }}
+              style={{ flex: '1 1 220px', minHeight: '42px', padding: '8px 12px' }}
+            />
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              aria-label="Filter quiz history by date"
+              className="pill-input"
+              style={{ padding: '8px 10px', fontSize: '0.8rem', minHeight: '42px' }}
             />
             <select
               value={testTypeFilter}
@@ -155,6 +242,34 @@ const QuizHistoryList = () => {
               <option value="TRUE_FALSE">TRUE / FALSE</option>
               <option value="MIXED">MIXED</option>
             </select>
+            {selectedIds.size > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleBulkExport}
+                  className="retro-btn"
+                  style={{ padding: '8px 12px', fontSize: '0.74rem', fontWeight: 800, minHeight: '42px' }}
+                >
+                  EXPORT SELECTED ({selectedIds.size})
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkDelete}
+                  className="retro-btn"
+                  style={{
+                    padding: '8px 12px',
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                    minHeight: '42px',
+                    color: 'var(--error-text)',
+                    borderColor: 'var(--error-border)',
+                    backgroundColor: 'var(--error-bg)',
+                  }}
+                >
+                  DELETE SELECTED ({selectedIds.size})
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => navigate('/quizzer')}
@@ -171,8 +286,12 @@ const QuizHistoryList = () => {
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {filtered.map((rec) => {
+              {[...filtered]
+                .sort((a, b) => Number(pinnedIds.includes(String(b.id))) - Number(pinnedIds.includes(String(a.id))))
+                .map((rec) => {
                 const isOpen = expandedId === rec.id;
+                const isPinned = pinnedIds.includes(String(rec.id));
+                const isChecked = selectedIds.has(String(rec.id));
                 const g = rec.grading || { score: 0, total: rec.items?.length || 0, percentage: 0, resultsById: {} };
                 const timestamps = rec.timestamps || [];
                 return (
@@ -180,7 +299,7 @@ const QuizHistoryList = () => {
                     key={rec.id}
                     style={{
                       borderRadius: '10px',
-                      border: '1px solid var(--border-panel, #333333)',
+                      border: `1px solid ${isPinned ? 'var(--neon)' : 'var(--border-panel, #333333)'}`,
                       backgroundColor: 'var(--surface-highlight)',
                       overflow: 'hidden',
                     }}
@@ -244,6 +363,33 @@ const QuizHistoryList = () => {
                           </div>
                         ) : (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onClick={(e) => toggleSelect(e, rec.id)}
+                              onChange={() => {}}
+                              aria-label={`Select ${rec.name || 'quiz'} for bulk action`}
+                              style={{ cursor: 'pointer', accentColor: 'var(--neon)', flexShrink: 0 }}
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => togglePin(e, rec.id)}
+                              aria-label={isPinned ? 'Unpin quiz record' : 'Pin quiz record to top'}
+                              aria-pressed={isPinned}
+                              title={isPinned ? 'Unpin quiz' : 'Pin quiz to top'}
+                              style={{
+                                background: 'transparent',
+                                border: 'none',
+                                color: isPinned ? 'var(--neon)' : 'var(--text-dim)',
+                                cursor: 'pointer',
+                                fontSize: '0.95rem',
+                                padding: '0 2px',
+                                lineHeight: 1,
+                                flexShrink: 0,
+                              }}
+                            >
+                              {isPinned ? '★' : '☆'}
+                            </button>
                             <span style={{ fontSize: '1.02rem', fontWeight: 900, color: 'var(--text-main)' }}>
                               {rec.name || `${rec.config?.testType || 'MIXED'} Quiz`}
                             </span>

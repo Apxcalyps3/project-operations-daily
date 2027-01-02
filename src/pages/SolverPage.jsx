@@ -278,6 +278,15 @@ const SOLVER_MODULES = [
     keywords: ['CB', 'Cost-Benefit', 'CBA', 'BCR', 'NPV', 'IRR', 'Payback', 'Engineering Economy', 'Equivalent Uniform Annual', 'EUAC', 'Discount Rate'],
   },
   {
+    id: 'ee',
+    course: 'OPMA',
+    title: 'ENGINEERING ECONOMY',
+    Icon: CostBenefitIcon,
+    route: '/solver/om/engineering-economy',
+    altText: 'Engineering Economy Solver (TVM, PW/AW/FW/IRR, Depreciation, Break-Even & EUAC)',
+    keywords: ['EE', 'Engineering Economy', 'TVM', 'Time Value of Money', 'Compound Interest', 'F/P', 'P/F', 'A/P', 'P/A', 'IRR', 'NPV', 'PW', 'AW', 'FW', 'Depreciation', 'MACRS', 'SYD', 'DDB', 'Straight-Line', 'Break-Even', 'CVP', 'EUAC', 'Replacement'],
+  },
+  {
     id: 'lq',
     course: 'OPMA',
     title: 'LEAN, MAINTENANCE & QUALITY',

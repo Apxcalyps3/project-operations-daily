@@ -31,7 +31,7 @@ const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDy
    [DARK THEME] and [LIGHT THEME]
    Instant system-wide retro theme switching
 ───────────────────────────────────────────────── */
-const HUB_COL_OPTIONS = ['auto', '2', '3', '4', '5'];
+const HUB_COL_OPTIONS = ['auto', '1', '2', '3', '4', '5'];
 
 const ThemePanel = () => {
   const { theme, toggleTheme, hubCols, setHubCols } = useTheme();

@@ -8,6 +8,8 @@ import { saveSolveRecord } from '../services/api';
 import { generateRandomTransportationProblem } from '../services/problemGenerators';
 import { checkMatchesCurrentDailyProblem, isPastDailyDate } from '../services/dailyChallengesService';
 import TransportationResults from '../components/solver/TransportationResults';
+import CsvPasteButton from '../components/common/CsvPasteModal';
+import { buildSolverShareUrl, copyShareUrl, readSolverStateFromSearch } from '../utils/solverUrlState';
 
 const TransportationSolverPage = () => {
   const location = useLocation();
@@ -35,6 +37,48 @@ const TransportationSolverPage = () => {
 
   const [results, setResults] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [shareHint, setShareHint] = useState('');
+
+  useEffect(() => {
+    const urlState = !location.state?.model ? readSolverStateFromSearch(location.search) : null;
+    if (!urlState) return;
+    if (Array.isArray(urlState.costMatrix) && urlState.costMatrix.length >= 2) {
+      setCostMatrix(urlState.costMatrix);
+      const r = urlState.costMatrix.length;
+      const c = urlState.costMatrix[0]?.length || 2;
+      setSources(Array.from({ length: r }, (_, i) => `Y${i < 9 ? '₁₂₃₄₅₆₇₈₉'[i] : i + 1}`));
+      setDests(Array.from({ length: c }, (_, j) => `X${j < 9 ? '₁₂₃₄₅₆₇₈₉'[j] : j + 1}`));
+    }
+    if (Array.isArray(urlState.supply)) setSupply(urlState.supply);
+    if (Array.isArray(urlState.demand)) setDemand(urlState.demand);
+    if (typeof urlState.isMax === 'boolean') setIsMax(urlState.isMax);
+    if (typeof urlState.method === 'string') setMethod(urlState.method);
+  }, [location.search, location.state]);
+
+  const handlePasteCsv = (_raw, rows) => {
+    if (!rows || rows.length < 2) return;
+    // Detect optional trailing supply column + bottom demand row
+    const hasDemandRow = rows.length >= 3 && rows[rows.length - 1].length === rows[0].length - 1;
+    const bodyRows = hasDemandRow ? rows.slice(0, -1) : rows;
+    const hasSupplyCol = bodyRows.every((r) => r.length >= 3) && hasDemandRow;
+    const nRows = Math.min(8, Math.max(2, bodyRows.length));
+    const rawCols = hasSupplyCol ? bodyRows[0].length - 1 : bodyRows[0].length;
+    const nCols = Math.min(8, Math.max(2, rawCols));
+    setSources(Array.from({ length: nRows }, (_, i) => `Y${i < 9 ? '₁₂₃₄₅₆₇₈₉'[i] : i + 1}`));
+    setDests(Array.from({ length: nCols }, (_, j) => `X${j < 9 ? '₁₂₃₄₅₆₇₈₉'[j] : j + 1}`));
+    setCostMatrix(Array.from({ length: nRows }, (_, r) => Array.from({ length: nCols }, (_, c) => bodyRows[r]?.[c] ?? '')));
+    if (hasSupplyCol) setSupply(Array.from({ length: nRows }, (_, r) => bodyRows[r]?.[nCols] ?? ''));
+    if (hasDemandRow) setDemand(Array.from({ length: nCols }, (_, c) => rows[rows.length - 1]?.[c] ?? ''));
+    setShareHint(`Pasted ${nRows}×${nCols} matrix from CSV.`);
+    setTimeout(() => setShareHint(''), 2500);
+  };
+
+  const handleCopyShareLink = async () => {
+    const url = buildSolverShareUrl('/solver/special/transportation', { method, isMax, costMatrix, supply, demand });
+    const ok = await copyShareUrl(url);
+    setShareHint(ok ? 'Share link copied!' : 'Could not copy link.');
+    setTimeout(() => setShareHint(''), 2500);
+  };
 
   // Boundary limitation modal state
   const [limitModal, setLimitModal] = useState({
@@ -562,6 +606,22 @@ const TransportationSolverPage = () => {
                 </button>
 
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  {shareHint && <span role="status" style={{ fontSize: '0.75rem', color: 'var(--neon)', fontWeight: 700 }}>✓ {shareHint}</span>}
+                  <CsvPasteButton
+                    onApply={handlePasteCsv}
+                    modalTitle="PASTE TRANSPORTATION CSV"
+                    placeholder={'Costs (optional last col = supply, optional last row = demand):\n8, 6, 10, 100\n9, 12, 13, 150\n14, 9, 16, 120\n110, 130, 130'}
+                    className="pill-button"
+                    style={{ fontSize: '0.78rem', padding: '8px 14px', whiteSpace: 'nowrap' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyShareLink}
+                    className="pill-button"
+                    style={{ fontSize: '0.78rem', padding: '8px 14px', whiteSpace: 'nowrap' }}
+                  >
+                    COPY SHARE LINK
+                  </button>
                   <button
                     type="button"
                     onClick={handleReset}
