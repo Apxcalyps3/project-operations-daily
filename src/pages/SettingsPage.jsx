@@ -20,9 +20,31 @@ import { QUIZ_COURSES } from '../services/quiz/quizTopicsRegistry';
 import iconAccount from '../assets/icons/icon-account.svg';
 import iconTheme from '../assets/icons/icon-theme.svg';
 import iconReview from '../assets/icons/icon-review.svg';
-import iconThemed from '../assets/icons/icon-td.svg';
-import iconThemel from '../assets/icons/icon-tl.svg';
 import iconHero from '../assets/icons/icon-hero.svg';
+
+const DarkThemePreviewIcon = () => (
+  <svg viewBox="0 0 120 120" className="settings-number-icon" style={{ width: '78%', height: '78%' }} aria-hidden="true">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" strokeWidth="6" />
+    <path
+      d="M60 14 A46 46 0 0 1 60 106 A23 23 0 0 1 60 60 A23 23 0 0 0 60 14 Z"
+      fill="currentColor"
+    />
+    <circle cx="60" cy="37" r="7" fill="var(--bg-panel)" stroke="currentColor" strokeWidth="2.5" />
+    <circle cx="60" cy="83" r="7" fill="currentColor" />
+  </svg>
+);
+
+const LightThemePreviewIcon = () => (
+  <svg viewBox="0 0 120 120" className="settings-number-icon" style={{ width: '78%', height: '78%' }} aria-hidden="true">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" strokeWidth="6" />
+    <path
+      d="M60 14 A46 46 0 0 0 60 106 A23 23 0 0 0 60 60 A23 23 0 0 1 60 14 Z"
+      fill="currentColor"
+    />
+    <circle cx="60" cy="37" r="7" fill="currentColor" />
+    <circle cx="60" cy="83" r="7" fill="var(--bg-panel)" stroke="currentColor" strokeWidth="2.5" />
+  </svg>
+);
 
 const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDyhPUIu7dd1a-IAw_JObL0s2dOK_xCZj-jgbaw/viewform';
 const CONTACT_EMAIL = 'project.operations.daily@gmail.com';
@@ -110,7 +132,7 @@ const ThemePanel = () => {
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Window
             title="DARK THEME"
-            iconSrc={iconThemed}
+            svgIcon={<DarkThemePreviewIcon />}
             altText="Dark Theme"
             onClick={() => toggleTheme('dark')}
           />
@@ -141,7 +163,7 @@ const ThemePanel = () => {
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Window
             title="LIGHT THEME"
-            iconSrc={iconThemel}
+            svgIcon={<LightThemePreviewIcon />}
             altText="Light Theme"
             onClick={() => toggleTheme('light')}
           />
@@ -771,8 +793,8 @@ const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
       </p>
     </div>
 
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
-      <RetroMetricCard label={`${QUIZ_COURSES.length} COURSES`} value="OPRE · OPMA · ERGO" subtext="Full curriculum coverage" />
+    <div className="about-metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '12px' }}>
+      <RetroMetricCard className="about-courses-card" label={`${QUIZ_COURSES.length} COURSES`} value="OPRE · OPMA · ERGO" subtext="Full curriculum coverage" />
       <RetroMetricCard label={`${ORDERED_SOLVER_TYPES.length} SOLVERS`} value={String(ORDERED_SOLVER_TYPES.length)} subtext="Step-by-step engines" onClick={() => onRouteNavigate('/solver')} />
       <RetroMetricCard label={`${VALID_VISUAL_MODULES.size} VISUALS`} value={String(VALID_VISUAL_MODULES.size)} subtext="Interactive SVG studio" onClick={() => onRouteNavigate('/visuals')} />
       <RetroMetricCard label={`${ALL_CHALLENGE_TRACKS.length} CHALLENGES`} value={String(ALL_CHALLENGE_TRACKS.length)} subtext="Seeded daily tracks" onClick={() => onRouteNavigate('/challenge')} />

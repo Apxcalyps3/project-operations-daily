@@ -30,6 +30,8 @@ const QaPreviewPage = () => {
   const [viewportId, setViewportId] = useState('desktop');
   const [rotated, setRotated] = useState(false);
   const [routeHash, setRouteHash] = useState('/');
+  const [iframeSrcPath, setIframeSrcPath] = useState('/');
+  const iframeRef = useRef(null);
   const frameWrapRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(() =>
     typeof window !== 'undefined' ? Math.max(320, window.innerWidth - 36) : 1280
@@ -52,6 +54,45 @@ const QaPreviewPage = () => {
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
+  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+  const iframeSrc = `${baseUrl}#${iframeSrcPath}`;
+
+  useEffect(() => {
+    if (isEmbedded) return undefined;
+    const iframe = iframeRef.current;
+    if (!iframe) return undefined;
+    let cw = null;
+    const syncFromIframe = () => {
+      try {
+        const raw = iframe.contentWindow?.location?.hash || '#/';
+        const normalized = raw.replace(/^#/, '') || '/';
+        setRouteHash(normalized);
+      } catch {
+        // cross-origin guard
+      }
+    };
+    const attach = () => {
+      try {
+        if (cw) cw.removeEventListener('hashchange', syncFromIframe);
+        cw = iframe.contentWindow;
+        cw?.addEventListener('hashchange', syncFromIframe);
+        syncFromIframe();
+      } catch {
+        // ignore
+      }
+    };
+    iframe.addEventListener('load', attach);
+    attach();
+    return () => {
+      iframe.removeEventListener('load', attach);
+      try {
+        cw?.removeEventListener('hashchange', syncFromIframe);
+      } catch {
+        // ignore
+      }
+    };
+  }, [iframeSrc, isEmbedded]);
+
   if (isEmbedded) {
     return <Navigate to="/" replace />;
   }
@@ -64,8 +105,10 @@ const QaPreviewPage = () => {
     containerWidth > 0 && effW + 4 > containerWidth
       ? Math.max(0.35, containerWidth / (effW + 4))
       : 1;
-  const baseUrl = `${window.location.origin}${window.location.pathname}`;
-  const iframeSrc = `${baseUrl}#${routeHash}`;
+
+  const routeOptions = QUICK_ROUTES.some((r) => r.hash === routeHash)
+    ? QUICK_ROUTES
+    : [...QUICK_ROUTES, { label: `Current (#${routeHash})`, hash: routeHash }];
 
   return (
     <div
@@ -164,11 +207,14 @@ const QaPreviewPage = () => {
           <select
             aria-label="Select QA preview route"
             value={routeHash}
-            onChange={(e) => setRouteHash(e.target.value)}
+            onChange={(e) => {
+              setRouteHash(e.target.value);
+              setIframeSrcPath(e.target.value);
+            }}
             className="retro-select"
             style={{ fontSize: '0.74rem', padding: '4px 32px 4px 8px' }}
           >
-            {QUICK_ROUTES.map((r) => (
+            {routeOptions.map((r) => (
               <option key={r.hash} value={r.hash}>
                 {r.label}
               </option>
@@ -199,6 +245,7 @@ const QaPreviewPage = () => {
           }}
         >
           <iframe
+            ref={iframeRef}
             key={iframeSrc}
             src={iframeSrc}
             title={`Operations Daily QA Preview — ${vp.label} (${effW}×${effH}) — ${routeHash}`}

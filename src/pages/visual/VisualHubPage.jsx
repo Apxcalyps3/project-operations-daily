@@ -216,7 +216,7 @@ const VisualHubPage = () => {
             .map(({ slug, title, Icon }) => {
               const pinned = pinnedSlugs.includes(slug);
               return (
-                <div key={slug} style={{ position: 'relative', display: 'flex', justifyContent: 'center', width: '100%' }}>
+                <div key={slug} className="hub-card-wrap">
                   <Window
                     title={title}
                     svgIcon={<Icon />}

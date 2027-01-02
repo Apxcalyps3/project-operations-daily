@@ -1093,14 +1093,23 @@ body {
 
 .review-panel-grid {
   display: grid;
-  grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 350px) minmax(0, 1fr);
   gap: 20px;
   align-items: stretch;
   width: 100%;
-  max-width: 980px;
+  max-width: 1020px;
   margin: 0 auto;
   padding: 14px 16px 24px;
   box-sizing: border-box;
+}
+
+.review-panel-grid .retro-window-header .window-title {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
 }
 
 .review-left-stack {
@@ -1186,6 +1195,12 @@ body {
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.about-courses-card .retro-metric-value {
+  font-size: 0.92rem;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
 }
 
 .review-panel-grid .qr-code-interactive,
@@ -4283,9 +4298,9 @@ select.calendar-select:focus,
 .visual-hub-grid {
   --hub-gap: clamp(14px, 2vw, 26px);
   --hub-cols: 3;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(var(--hub-cols), minmax(0, 1fr));
+  justify-items: stretch;
   align-items: stretch;
   gap: var(--hub-gap);
   width: 100%;
@@ -4294,12 +4309,22 @@ select.calendar-select:focus,
   box-sizing: border-box;
 }
 
-.visual-hub-grid .window-card {
-  flex: 0 1 calc((100% - (var(--hub-cols) - 1) * var(--hub-gap)) / var(--hub-cols));
+.visual-hub-grid .hub-card-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 340px;
+  height: 100%;
+  min-width: 0;
+}
+
+.visual-hub-grid .window-card {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
   aspect-ratio: 479 / 436;
-  height: auto;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8201,7 +8226,15 @@ input::placeholder {
   box-shadow: 0 2px 10px rgba(6, 78, 59, 0.1);
 }
 .page-shell {
-  padding-top: max(68px, calc(60px + env(safe-area-inset-top))) !important;
+  padding-top: max(76px, calc(66px + env(safe-area-inset-top))) !important;
+}
+.formula-ticker {
+  background: var(--surface-floating);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .app-header--compact {
   padding-top: 8px !important;
