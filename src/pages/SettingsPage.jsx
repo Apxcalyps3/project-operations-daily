@@ -8,9 +8,12 @@ import LocalBackupPanel from '../components/settings/LocalBackupPanel';
 import NumberDisplayPanel from '../components/settings/NumberDisplayPanel';
 import ReferencesPanel from '../components/settings/ReferencesPanel';
 import { NumberDisplayIcon, ReferencesIcon } from '../components/common/RetroIcons';
+import { RefreshIcon } from '../components/common/PodIcons';
 import { RetroWindow, RetroButton, RetroChip, RetroMetricCard } from '../components/common/ui';
 import { useTheme } from '../context/ThemeContext';
 import { submitBugReport } from '../services/api';
+import { checkForPwaUpdate, forceClearAndReload } from '../services/pwaUpdateService';
+import { getActiveOngoingQuiz } from '../services/quiz/quizSessionStore';
 import { APP_RELEASE_VERSION, CURRENT_RELEASE } from '../../shared/releaseNotes';
 import { ORDERED_SOLVER_TYPES } from '../services/solverRoutes';
 import { VALID_VISUAL_MODULES } from '../services/visual/visualModulesRegistry';
@@ -769,7 +772,33 @@ const AboutIcon = () => (
   </svg>
 );
 
-const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
+const AboutPanel = ({ onNavigate, onRouteNavigate }) => {
+  const [updateState, setUpdateState] = useState('idle'); // 'idle' | 'checking' | 'up-to-date' | 'updating' | 'quiz-blocked'
+
+  const handleCheckUpdate = async () => {
+    if (getActiveOngoingQuiz()) {
+      setUpdateState('quiz-blocked');
+      return;
+    }
+    setUpdateState('checking');
+    const result = await checkForPwaUpdate();
+    if (result === 'updating') {
+      setUpdateState('updating');
+    } else {
+      setUpdateState('up-to-date');
+    }
+  };
+
+  const handleForceRefresh = async () => {
+    if (getActiveOngoingQuiz()) {
+      setUpdateState('quiz-blocked');
+      return;
+    }
+    setUpdateState('updating');
+    await forceClearAndReload();
+  };
+
+  return (
   <RetroWindow
     title="ABOUT OPERATIONS DAILY"
     autoHeight
@@ -782,9 +811,62 @@ const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
     bodyStyle={{ gap: '20px' }}
   >
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <div style={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.14em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
-        CURRENT RELEASE
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+        <div style={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.14em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
+          CURRENT RELEASE · POD.VER.{APP_RELEASE_VERSION}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+          <button
+            type="button"
+            className="retro-btn retro-btn--secondary retro-btn--sm"
+            onClick={handleCheckUpdate}
+            disabled={updateState === 'checking' || updateState === 'updating'}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          >
+            <RefreshIcon />
+            {updateState === 'checking'
+              ? 'CHECKING...'
+              : updateState === 'updating'
+                ? 'RELOADING...'
+                : 'CHECK FOR UPDATES / REFRESH APP'}
+          </button>
+          {updateState === 'up-to-date' && (
+            <>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--neon)' }}>
+                UP TO DATE
+              </span>
+              <button
+                type="button"
+                className="retro-btn retro-btn--sm"
+                onClick={handleForceRefresh}
+              >
+                FORCE REFRESH
+              </button>
+            </>
+          )}
+          {updateState === 'updating' && (
+            <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--neon)' }}>
+              UPDATE FOUND · RELOADING...
+            </span>
+          )}
+        </div>
       </div>
+      {updateState === 'quiz-blocked' && (
+        <div
+          role="alert"
+          style={{
+            fontSize: '0.76rem',
+            fontWeight: 700,
+            color: '#f59e0b',
+            padding: '6px 10px',
+            border: '1px solid rgba(245, 158, 11, 0.5)',
+            borderRadius: '6px',
+            background: 'rgba(245, 158, 11, 0.08)',
+          }}
+        >
+          Active Quizzer session detected — finish or abandon your quiz before refreshing.
+        </div>
+      )}
       <h2 style={{ margin: 0, fontSize: 'clamp(1.05rem, 1.8vw, 1.32rem)', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '0.06em' }}>
         {CURRENT_RELEASE?.title}
       </h2>
@@ -846,7 +928,8 @@ const AboutPanel = ({ onNavigate, onRouteNavigate }) => (
       </RetroButton>
     </div>
   </RetroWindow>
-);
+  );
+};
 
 /* ─────────────────────────────────────────────────
    SettingsPage — 6 cards (3×2): ACCOUNT · THEME · NUMBER DISPLAY · REVIEW · REFERENCES · ABOUT

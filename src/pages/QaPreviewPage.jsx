@@ -66,7 +66,7 @@ const QaPreviewPage = () => {
       try {
         const raw = iframe.contentWindow?.location?.hash || '#/';
         const normalized = raw.replace(/^#/, '') || '/';
-        setRouteHash(normalized);
+        setRouteHash((prev) => (prev === normalized ? prev : normalized));
       } catch {
         // cross-origin guard
       }
@@ -83,7 +83,9 @@ const QaPreviewPage = () => {
     };
     iframe.addEventListener('load', attach);
     attach();
+    const timer = window.setInterval(syncFromIframe, 300);
     return () => {
+      window.clearInterval(timer);
       iframe.removeEventListener('load', attach);
       try {
         cw?.removeEventListener('hashchange', syncFromIframe);

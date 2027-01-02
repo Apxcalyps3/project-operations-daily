@@ -15,6 +15,7 @@ import SolverLockedModal from './components/quiz/SolverLockedModal';
 import { getActiveOngoingQuiz, ACTIVE_QUIZ_EVENT } from './services/quiz/quizSessionStore';
 import AchievementToast from './components/achievements/AchievementToast';
 import PwaInstallBanner from './components/common/PwaInstallBanner';
+import PwaUpdateBanner from './components/common/PwaUpdateBanner';
 import { runRetroactiveBackfill } from './services/achievements/achievementEngine';
 
 import retroGridBg from './assets/icons/icon-bg.svg';
@@ -168,6 +169,7 @@ function App() {
             <AchievementToast />
             <CommandPalette />
             <PwaInstallBanner />
+            <PwaUpdateBanner />
             {/* Retro Perspective Grid Background Image */}
             <div className="perspective-grid-bg">
               <img
