@@ -54,7 +54,7 @@ const LightThemePreviewIcon = () => (
 const SUS_FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeQWnDYL_fGDyhPUIu7dd1a-IAw_JObL0s2dOK_xCZj-jgbaw/viewform';
 const CONTACT_EMAIL = 'project.operations.daily@gmail.com';
 const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=Operations%20Daily%20(POD.VER.${APP_RELEASE_VERSION})%20Feedback`;
-const GITHUB_REPO_URL = 'https://github.com/project-operationsresearch/project-operations-daily';
+const GITHUB_REPO_URL = 'https://github.com/project-operations-daily/project-operations-daily';
 
 const CopyEmailButton = ({ className = 'retro-btn retro-btn--sm' }) => {
   const [copied, setCopied] = useState(false);
