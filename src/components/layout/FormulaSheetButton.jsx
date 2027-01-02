@@ -15,6 +15,7 @@ import {
   SPC_CONSTANTS_TABLE,
   TVM_RATES,
   getTvmFactorTable,
+  linearInterpolate,
 } from '../../services/examReferenceTables';
 
 const COURSE_TABS = ['ALL', 'OPRE', 'OPMA', 'ERGO'];
@@ -201,6 +202,12 @@ const FormulaSheetButton = () => {
   const [activeTable, setActiveTable] = useState('Z');
   const [tvmRate, setTvmRate] = useState(10);
   const [tableQuery, setTableQuery] = useState('');
+  const [interpOpen, setInterpOpen] = useState(false);
+  const [interpX1, setInterpX1] = useState('');
+  const [interpY1, setInterpY1] = useState('');
+  const [interpX2, setInterpX2] = useState('');
+  const [interpY2, setInterpY2] = useState('');
+  const [interpX, setInterpX] = useState('');
   const [course, setCourse] = useState('ALL');
   const [subtopic, setSubtopic] = useState('ALL');
   const [query, setQuery] = useState('');
@@ -671,6 +678,99 @@ const FormulaSheetButton = () => {
                       className="pill-input"
                       style={{ width: '100%', fontSize: '0.82rem', padding: '7px 12px' }}
                     />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                        <button
+                          type="button"
+                          className="pill-btn"
+                          aria-expanded={interpOpen}
+                          onClick={() => setInterpOpen((prev) => !prev)}
+                          style={{
+                            fontSize: '0.7rem',
+                            padding: '4px 10px',
+                            background: interpOpen ? 'var(--neon)' : undefined,
+                            color: interpOpen ? 'var(--on-neon)' : undefined,
+                          }}
+                        >
+                          {interpOpen ? '▾ LINEAR INTERPOLATION' : '▸ LINEAR INTERPOLATION'}
+                        </button>
+                        <span style={{ fontSize: '0.68rem', color: 'var(--text-dim)', letterSpacing: '0.06em' }}>
+                          FOR t, χ², F, AND TVM TABLE ROWS
+                        </span>
+                      </div>
+                      {interpOpen && (() => {
+                        const allFilled = [interpX1, interpY1, interpX2, interpY2, interpX].every((v) => String(v).trim() !== '');
+                        const interpRes = allFilled ? linearInterpolate(interpX1, interpY1, interpX2, interpY2, interpX) : null;
+                        return (
+                          <div
+                            className="solver-info-box"
+                            style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 12px' }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                              <span style={{ fontSize: '0.76rem' }}>
+                                <MathFormula text="y = y_1 + \frac{x − x_1}{x_2 − x_1} (y_2 − y_1)" />
+                              </span>
+                              <button
+                                type="button"
+                                className="pill-btn"
+                                style={{ fontSize: '0.66rem', padding: '2px 8px' }}
+                                onClick={() => {
+                                  setInterpX1('');
+                                  setInterpY1('');
+                                  setInterpX2('');
+                                  setInterpY2('');
+                                  setInterpX('');
+                                }}
+                              >
+                                CLEAR
+                              </button>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(72px, 1fr))', gap: '6px' }}>
+                              {[
+                                ['x₁', interpX1, setInterpX1],
+                                ['y₁', interpY1, setInterpY1],
+                                ['x₂', interpX2, setInterpX2],
+                                ['y₂', interpY2, setInterpY2],
+                                ['x', interpX, setInterpX],
+                              ].map(([lbl, val, setter]) => (
+                                <label key={lbl} style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '0.7rem', fontWeight: 700 }}>
+                                  <span>{lbl}</span>
+                                  <input
+                                    type="number"
+                                    step="any"
+                                    className="pill-input"
+                                    style={{ width: '100%', padding: '4px 6px', fontSize: '0.78rem' }}
+                                    value={val}
+                                    onChange={(e) => setter(e.target.value)}
+                                    placeholder={lbl}
+                                  />
+                                </label>
+                              ))}
+                            </div>
+                            {interpRes && interpRes.error && (
+                              <div style={{ fontSize: '0.72rem', color: '#f59e0b', fontWeight: 700 }}>
+                                {interpRes.error}
+                              </div>
+                            )}
+                            {interpRes && !interpRes.error && (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '0.74rem' }}>
+                                <div>
+                                  <strong>y = <span style={{ color: 'var(--neon)' }}>{Number(interpRes.y.toFixed(6))}</span></strong>
+                                  {interpRes.isExtrapolation && (
+                                    <span style={{ marginLeft: '8px', color: '#f59e0b', fontWeight: 700 }}>
+                                      (EXTRAPOLATION: x outside [x₁, x₂])
+                                    </span>
+                                  )}
+                                </div>
+                                <div style={{ color: 'var(--text-dim)', fontFamily: 'monospace', fontSize: '0.7rem', wordBreak: 'break-word' }}>
+                                  {interpRes.stepText}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
                   </>
                 )}
               </div>

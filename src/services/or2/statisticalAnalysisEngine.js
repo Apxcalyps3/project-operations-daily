@@ -4,11 +4,13 @@
  *
  * Modes:
  *  1. DESCRIPTIVE   — Descriptive statistics, five-number summary, skewness, kurtosis, outliers, t-CI
- *  2. DISTRIBUTION  — Normal, t, χ², Exponential, Uniform, Binomial, Poisson, Geometric, Hypergeometric
- *  3. HYPOTHESIS    — 1-sample t/Z, 2-sample t (Welch/Pooled), paired t, 1/2-prop Z, χ² GoF & Independence
- *  4. CORRELATION   — Pearson r, Spearman ρ, Simple OLS + ANOVA + CI/PI, Multiple OLS (2–4 predictors)
- *  5. NONPARAMETRIC — Sign test, Wilcoxon Signed-Rank, Mann–Whitney U, Kruskal–Wallis H
- *  6. FITTING       — χ² GoF, Kolmogorov–Smirnov, Anderson–Darling, Auto Best-Fit
+ *  2. COMBINATORICS — Permutations (nPr), Combinations (nCr), Fundamental Counting Principle (IE/OR)
+ *  3. BAYES         — Conditional probability, Law of Total Probability & Bayes' Posterior Updating Table
+ *  4. DISTRIBUTION  — Normal, t, χ², Exponential, Uniform, Binomial, Poisson, Geometric, Hypergeometric
+ *  5. HYPOTHESIS    — 1-sample t/Z, 2-sample t (Welch/Pooled), paired t, 1/2-prop Z, χ² GoF & Independence
+ *  6. CORRELATION   — Pearson r, Spearman ρ, Simple OLS + ANOVA + CI/PI, Multiple OLS (2–4 predictors)
+ *  7. NONPARAMETRIC — Sign test, Wilcoxon Signed-Rank, Mann–Whitney U, Kruskal–Wallis H
+ *  8. FITTING       — χ² GoF, Kolmogorov–Smirnov, Anderson–Darling, Auto Best-Fit
  */
 
 import {
@@ -1643,12 +1645,352 @@ export function distributionFitting({ data, distribution = 'auto', bins = 5, alp
   };
 }
 
+/* ───────────────────────── Combinatorics & Bayes' Theorem (IE/OR) ───────────────────────── */
+
+function bigFactorial(k) {
+  let acc = 1n;
+  for (let i = 2; i <= k; i += 1) acc *= BigInt(i);
+  return acc;
+}
+
+function formatBigIntVal(b) {
+  const s = b.toString();
+  if (s.length <= 15) return s;
+  return `${s[0]}.${s.slice(1, 5)} × 10^${s.length - 1}`;
+}
+
+export function combinatoricsCalc({
+  rule = 'COMBINATION',
+  n = 10,
+  r = 3,
+  stages = [4, 3, 2],
+  context = '',
+} = {}) {
+  const rMode = String(rule || 'COMBINATION').trim().toUpperCase();
+
+  if (rMode === 'FUNDAMENTAL_COUNTING') {
+    const arr = (Array.isArray(stages) ? stages : String(stages ?? '').split(/[\s,;×x*]+/))
+      .map((v) => String(v).trim())
+      .filter(Boolean)
+      .map(Number);
+    if (arr.length < 2 || arr.length > 10 || arr.some((v) => !Number.isInteger(v) || v < 1 || v > 10000)) {
+      throw new Error('Fundamental Counting requires 2 to 10 positive integer stage counts.');
+    }
+    const totalBig = arr.reduce((acc, v) => acc * BigInt(v), 1n);
+    const totalStr = formatBigIntVal(totalBig);
+    const totalNum = Number(totalBig);
+    const expr = arr.join(' × ');
+    const opContext = context || 'Product configuration / multi-stage assembly routing combinations';
+
+    return {
+      mode: 'COMBINATORICS',
+      rule: rMode,
+      title: 'FUNDAMENTAL COUNTING PRINCIPLE',
+      stages: arr,
+      result: Number.isFinite(totalNum) ? totalNum : null,
+      resultString: totalStr,
+      metrics: [
+        { label: 'TOTAL CONFIGURATIONS', value: totalStr, primary: true },
+        { label: 'STAGES (k)', value: String(arr.length) },
+        { label: 'EXPANSION', value: expr.length <= 24 ? expr : `${arr[0]} × … × ${arr[arr.length - 1]}` },
+      ],
+      conclusion: `Across ${arr.length} sequential stages (${expr}), there are ${totalStr} total distinct configurations (${opContext}).`,
+      steps: makeSteps(
+        {
+          title: 'STEP 1 — STAGE PARAMETERS',
+          description: opContext,
+          type: 'GIVEN',
+          rows: [
+            ['Rule', 'Fundamental Counting Principle (Multiplication Rule)'],
+            ['Number of Stages (k)', String(arr.length)],
+            ['Choices per Stage', arr.map((v, i) => `Stage ${i + 1}: ${v}`).join(', ')],
+          ],
+        },
+        {
+          title: 'STEP 2 — SEQUENTIAL PRODUCT EXPANSION',
+          description: 'Multiply independent stage choices m₁ × m₂ × … × mₖ.',
+          type: 'STEPS',
+          rows: [
+            ['Formula', 'Total = m₁ × m₂ × … × mₖ'],
+            ['Product', `${expr} = ${totalStr}`],
+          ],
+        },
+        {
+          title: 'FINAL ANSWER — TOTAL COUNT',
+          description: 'Distinct multi-stage configurations.',
+          type: 'FINAL',
+          rows: [['Total Ways', totalStr]],
+        }
+      ),
+    };
+  }
+
+  const N = Number(n);
+  const R = Number(r);
+  if (!Number.isInteger(N) || !Number.isInteger(R) || N < 0 || R < 0 || R > N || N > 170) {
+    throw new Error('Enter integers satisfying 0 ≤ r ≤ n ≤ 170.');
+  }
+
+  const nFact = bigFactorial(N);
+  const rFact = bigFactorial(R);
+  const nrFact = bigFactorial(N - R);
+  const permBig = nFact / nrFact;
+  const combBig = permBig / rFact;
+
+  const isPerm = rMode === 'PERMUTATION';
+  const chosenBig = isPerm ? permBig : combBig;
+  const chosenStr = formatBigIntVal(chosenBig);
+  const chosenNum = Number(chosenBig);
+
+  const cancelFactors = [];
+  if (R === 0) {
+    cancelFactors.push('1');
+  } else if (R <= 10) {
+    for (let k = N; k > N - R; k -= 1) cancelFactors.push(String(k));
+  } else {
+    cancelFactors.push(String(N), String(N - 1), '…', String(N - R + 1));
+  }
+  const cancelExpr = cancelFactors.join(' × ');
+  const opContext =
+    context ||
+    (isPerm
+      ? 'Ordered job sequencing / workstation assignment (order matters)'
+      : 'Lot acceptance sampling / selecting r items from N without replacement (order does not matter)');
+
+  return {
+    mode: 'COMBINATORICS',
+    rule: isPerm ? 'PERMUTATION' : 'COMBINATION',
+    title: isPerm ? 'PERMUTATIONS (nPr)' : 'COMBINATIONS (nCr)',
+    n: N,
+    r: R,
+    result: Number.isFinite(chosenNum) ? chosenNum : null,
+    resultString: chosenStr,
+    metrics: [
+      { label: isPerm ? `${N}P${R}` : `${N}C${R}`, value: chosenStr, primary: true },
+      { label: 'ORDER MATTERS', value: isPerm ? 'YES' : 'NO' },
+      { label: 'n!', value: formatBigIntVal(nFact) },
+      { label: '(n − r)!', value: formatBigIntVal(nrFact) },
+    ],
+    conclusion: isPerm
+      ? `There are ${chosenStr} ordered arrangements (nPr) when selecting ${R} from ${N} (${opContext}).`
+      : `There are ${chosenStr} unordered subsets (nCr) when sampling ${R} from ${N} (${opContext}).`,
+    steps: makeSteps(
+      {
+        title: 'STEP 1 — COUNTING PARAMETERS',
+        description: opContext,
+        type: 'GIVEN',
+        rows: [
+          ['Counting Rule', isPerm ? 'Permutation nPr (Ordered)' : 'Combination nCr (Unordered)'],
+          ['Total Items (n)', String(N)],
+          ['Selected Items (r)', String(R)],
+          ['Order Matters?', isPerm ? 'Yes — sequences differ' : 'No — subsets are identical'],
+        ],
+      },
+      {
+        title: 'STEP 2 — FACTORIAL EXPANSION & CANCELLATION',
+        description: isPerm
+          ? 'nPr = n! / (n − r)! cancels the trailing (n − r)! terms.'
+          : 'nCr = n! / [r! (n − r)!] = nPr / r! removes duplicate orderings.',
+        type: 'STEPS',
+        rows: [
+          ['n!', formatBigIntVal(nFact)],
+          ['(n − r)!', formatBigIntVal(nrFact)],
+          ...(isPerm ? [] : [['r!', formatBigIntVal(rFact)]]),
+          ['Cancelled Product (nPr)', `${cancelExpr} = ${formatBigIntVal(permBig)}`],
+          ...(isPerm ? [] : [['Divide by r!', `${formatBigIntVal(permBig)} / ${formatBigIntVal(rFact)} = ${chosenStr}`]]),
+        ],
+      },
+      {
+        title: `FINAL ANSWER — ${isPerm ? 'nPr' : 'nCr'}`,
+        description: opContext,
+        type: 'FINAL',
+        rows: [[isPerm ? `P(${N}, ${R})` : `C(${N}, ${R})`, chosenStr]],
+      }
+    ),
+  };
+}
+
+export function bayesTheoremCalc({
+  subMode = 'BAYES_TABLE',
+  pA = 0.2,
+  pB = 0.15,
+  pAandB = 0.06,
+  hypotheses = [
+    { name: 'Supplier A', prior: 0.5, likelihood: 0.02 },
+    { name: 'Supplier B', prior: 0.3, likelihood: 0.04 },
+    { name: 'Supplier C', prior: 0.2, likelihood: 0.05 },
+  ],
+} = {}) {
+  const sm = String(subMode || 'BAYES_TABLE').trim().toUpperCase();
+
+  if (sm === 'CONDITIONAL') {
+    const a = Number(pA);
+    const b = Number(pB);
+    const ab = Number(pAandB);
+    if (![a, b, ab].every((v) => Number.isFinite(v) && v >= 0 && v <= 1)) {
+      throw new Error('All probabilities P(A), P(B), and P(A ∩ B) must lie in [0, 1].');
+    }
+    if (b <= 0) {
+      throw new Error('Conditional probability P(A | B) requires P(B) > 0.');
+    }
+    if (ab > Math.min(a, b) + 1e-9) {
+      throw new Error('Joint probability P(A ∩ B) cannot exceed min(P(A), P(B)).');
+    }
+    const pAGivenB = ab / b;
+    const pBGivenA = a > 0 ? ab / a : null;
+    const pAUnionB = Math.min(1, Math.max(0, a + b - ab));
+    const prod = a * b;
+    const isIndependent = Math.abs(ab - prod) < 1e-6;
+
+    return {
+      mode: 'BAYES',
+      subMode: 'CONDITIONAL',
+      title: 'CONDITIONAL PROBABILITY & INDEPENDENCE CHECK',
+      pA: a,
+      pB: b,
+      pAandB: ab,
+      pAGivenB,
+      pBGivenA,
+      pAUnionB,
+      isIndependent,
+      metrics: [
+        { label: 'P(A | B)', value: fmt(pAGivenB, 4), primary: true },
+        { label: 'P(B | A)', value: pBGivenA !== null ? fmt(pBGivenA, 4) : 'N/A' },
+        { label: 'P(A ∪ B)', value: fmt(pAUnionB, 4) },
+        { label: 'INDEPENDENT?', value: isIndependent ? 'YES' : 'NO' },
+      ],
+      conclusion: isIndependent
+        ? `Events A and B are statistically independent because P(A ∩ B) = ${fmt(ab, 4)} matches P(A)·P(B) = ${fmt(prod, 4)}.`
+        : `Events A and B are dependent: knowing B occurred updates probability of A from ${fmt(a, 4)} to P(A | B) = ${fmt(pAGivenB, 4)}.`,
+      steps: makeSteps(
+        {
+          title: 'STEP 1 — GIVEN EVENT PROBABILITIES',
+          description: 'Inspection / operational event inputs (0 ≤ P ≤ 1).',
+          type: 'GIVEN',
+          rows: [
+            ['P(A)', fmt(a, 6)],
+            ['P(B)', fmt(b, 6)],
+            ['Joint P(A ∩ B)', fmt(ab, 6)],
+          ],
+        },
+        {
+          title: 'FINAL ANSWER — CONDITIONAL & UNION METRICS',
+          description: 'P(A | B) = P(A ∩ B) / P(B); independence holds when P(A ∩ B) = P(A)·P(B).',
+          type: 'FINAL',
+          rows: [
+            ['P(A | B) = P(A ∩ B) / P(B)', fmt(pAGivenB, 6)],
+            ['P(B | A) = P(A ∩ B) / P(A)', pBGivenA !== null ? fmt(pBGivenA, 6) : 'Undefined (P(A) = 0)'],
+            ['P(A ∪ B) = P(A) + P(B) − P(A ∩ B)', fmt(pAUnionB, 6)],
+            ['P(A) · P(B)', fmt(prod, 6)],
+            ['Independent?', isIndependent ? 'YES (|P(A∩B) − P(A)P(B)| < 10⁻⁶)' : 'NO (dependent events)'],
+          ],
+        }
+      ),
+    };
+  }
+
+  // BAYES_TABLE
+  const rawList = Array.isArray(hypotheses) ? hypotheses : [];
+  if (rawList.length < 2 || rawList.length > 5) {
+    throw new Error("Bayes' Theorem table requires 2 to 5 mutually exclusive states/hypotheses.");
+  }
+  const parsed = rawList.map((item, idx) => {
+    const name = String(item?.name || `State ${idx + 1}`).trim() || `State ${idx + 1}`;
+    const prior = Number(item?.prior);
+    const likelihood = Number(item?.likelihood);
+    if (!Number.isFinite(prior) || prior < 0 || prior > 1) {
+      throw new Error(`Prior P(${name}) must be between 0 and 1.`);
+    }
+    if (!Number.isFinite(likelihood) || likelihood < 0 || likelihood > 1) {
+      throw new Error(`Likelihood P(B | ${name}) must be between 0 and 1.`);
+    }
+    return { name, prior, likelihood };
+  });
+
+  const priorSum = parsed.reduce((s, r) => s + r.prior, 0);
+  if (Math.abs(priorSum - 1) > 1e-3) {
+    throw new Error(`Prior probabilities must sum to 1.0 (currently ${fmt(priorSum, 4)}).`);
+  }
+
+  const totalProb = parsed.reduce((s, r) => s + r.prior * r.likelihood, 0);
+  if (!(totalProb > 0)) {
+    throw new Error('Law of Total Probability P(B) must be greater than 0 to compute posteriors.');
+  }
+
+  const rows = parsed.map((r) => {
+    const joint = r.prior * r.likelihood;
+    const posterior = joint / totalProb;
+    return { ...r, joint, posterior };
+  });
+
+  const mostLikely = rows.reduce((best, cur) => (cur.posterior > best.posterior ? cur : best), rows[0]);
+  const totalExpr = rows.map((r) => `(${fmt(r.prior, 4)} × ${fmt(r.likelihood, 4)})`).join(' + ');
+
+  return {
+    mode: 'BAYES',
+    subMode: 'BAYES_TABLE',
+    title: "BAYES' THEOREM & POSTERIOR UPDATING TABLE",
+    totalProb,
+    rows,
+    mostLikely,
+    metrics: [
+      { label: 'TOTAL P(B)', value: fmt(totalProb, 4), primary: true },
+      { label: 'MOST LIKELY STATE', value: mostLikely.name },
+      { label: `P(${mostLikely.name} | B)`, value: fmt(mostLikely.posterior, 4) },
+      { label: 'STATES', value: String(rows.length) },
+    ],
+    conclusion: `Given evidence B occurred (P(B) = ${fmt(totalProb, 4)}), the most likely state is "${mostLikely.name}" with posterior probability ${fmt(mostLikely.posterior, 4)} (${fmt(mostLikely.posterior * 100, 2)}%).`,
+    steps: makeSteps(
+      {
+        title: 'STEP 1 — PRIOR PROBABILITIES & LIKELIHOODS',
+        description: 'Mutually exclusive, collectively exhaustive hypotheses Aᵢ (∑ P(Aᵢ) = 1).',
+        type: 'GIVEN',
+        rows: rows.map((r) => [r.name, `Prior = ${fmt(r.prior, 4)} · P(B | ${r.name}) = ${fmt(r.likelihood, 4)}`]),
+      },
+      {
+        title: 'STEP 2 — LAW OF TOTAL PROBABILITY P(B)',
+        description: 'P(B) = ∑ P(Aᵢ) · P(B | Aᵢ)',
+        type: 'STEPS',
+        rows: [
+          ['Term-by-Term Sum', totalExpr],
+          ['Total Probability P(B)', fmt(totalProb, 6)],
+        ],
+      },
+      {
+        title: "FINAL ANSWER — BAYES' POSTERIOR UPDATING TABLE",
+        description: 'P(Aᵢ | B) = [P(Aᵢ) · P(B | Aᵢ)] / P(B)',
+        type: 'CUSTOM_TABLE',
+        table: {
+          title: 'BAYES POSTERIOR TABLE',
+          headers: ['State / Hypothesis (Aᵢ)', 'Prior P(Aᵢ)', 'Likelihood P(B|Aᵢ)', 'Joint P(Aᵢ ∩ B)', 'Posterior P(Aᵢ|B)'],
+          rows: [
+            ...rows.map((r) => [
+              r.name,
+              fmt(r.prior, 4),
+              fmt(r.likelihood, 4),
+              fmt(r.joint, 6),
+              `${fmt(r.posterior, 6)} (${fmt(r.posterior * 100, 2)}%)`,
+            ]),
+            ['TOTAL', fmt(priorSum, 4), '—', fmt(totalProb, 6), '1.0000 (100.00%)'],
+          ],
+        },
+      }
+    ),
+  };
+}
+
 /* ───────────────────────── Dispatcher & Random Generator ───────────────────────── */
 
 export function runStatisticalAnalysis(mode, input = {}) {
   const normalized = String(mode || 'DESCRIPTIVE').toUpperCase();
   if (['DESCRIPTIVE', 'DESCRIPTIVE_STATS', 'CI'].includes(normalized)) {
     return descriptiveStats(input.data, input.confidence ?? 0.95);
+  }
+  if (['COMBINATORICS', 'COUNTING', 'PERMUTATIONS', 'COMBINATIONS'].includes(normalized)) {
+    return combinatoricsCalc(input);
+  }
+  if (['BAYES', 'CONDITIONAL', 'BAYES_THEOREM'].includes(normalized)) {
+    return bayesTheoremCalc(input);
   }
   if (['DISTRIBUTION', 'PROBABILITY_DISTRIBUTIONS'].includes(normalized)) {
     return probabilityDistribution(input);
@@ -1671,6 +2013,55 @@ export function runStatisticalAnalysis(mode, input = {}) {
 export function generateRandomStatProblem(mode = 'DESCRIPTIVE') {
   const m = String(mode || 'DESCRIPTIVE').toUpperCase();
   const rInt = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1)) + lo;
+
+  if (m === 'COMBINATORICS') {
+    const pick = ['COMBINATION', 'PERMUTATION', 'FUNDAMENTAL_COUNTING'][rInt(0, 2)];
+    if (pick === 'FUNDAMENTAL_COUNTING') {
+      return {
+        rule: 'FUNDAMENTAL_COUNTING',
+        stages: [rInt(2, 5), rInt(2, 4), rInt(2, 5)],
+        context: 'Assembly routing & component configuration options',
+      };
+    }
+    const n = rInt(6, 12);
+    const r = rInt(2, Math.min(4, n - 1));
+    return {
+      rule: pick,
+      n,
+      r,
+      context:
+        pick === 'PERMUTATION'
+          ? 'Assigning r priority jobs to n ordered workstation slots'
+          : 'Selecting r units from a production lot of n for QA inspection',
+    };
+  }
+  if (m === 'BAYES') {
+    const scenarios = [
+      {
+        subMode: 'BAYES_TABLE',
+        hypotheses: [
+          { name: 'Supplier A', prior: 0.5, likelihood: 0.02 },
+          { name: 'Supplier B', prior: 0.3, likelihood: 0.04 },
+          { name: 'Supplier C', prior: 0.2, likelihood: 0.05 },
+        ],
+      },
+      {
+        subMode: 'BAYES_TABLE',
+        hypotheses: [
+          { name: 'Machine Good', prior: 0.75, likelihood: 0.03 },
+          { name: 'Machine Worn', prior: 0.25, likelihood: 0.18 },
+        ],
+      },
+      {
+        subMode: 'BAYES_TABLE',
+        hypotheses: [
+          { name: 'High Demand', prior: 0.4, likelihood: 0.75 },
+          { name: 'Low Demand', prior: 0.6, likelihood: 0.2 },
+        ],
+      },
+    ];
+    return scenarios[rInt(0, scenarios.length - 1)];
+  }
 
   if (m === 'DISTRIBUTION') {
     const pick = ['normal', 'binomial', 'poisson', 'exponential', 'uniform', 't', 'chisquare', 'geometric', 'hypergeometric'];

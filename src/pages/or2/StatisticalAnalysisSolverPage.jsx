@@ -8,15 +8,24 @@ import {
 } from '../../services/or2/statisticalAnalysisEngine';
 import { saveSolveRecord } from '../../services/api';
 import CsvPasteButton from '../../components/common/CsvPasteModal';
+import MathFormula from '../../components/common/MathFormula';
 import { buildSolverShareUrl, copyShareUrl, readSolverStateFromSearch } from '../../utils/solverUrlState';
 
 const MODES = [
   ['DESCRIPTIVE', 'DESCRIPTIVE STATS & CIs'],
+  ['COMBINATORICS', 'COMBINATORICS & COUNTING'],
+  ['BAYES', "PROBABILITY & BAYES' THEOREM"],
   ['DISTRIBUTION', 'PROBABILITY DISTRIBUTIONS'],
   ['HYPOTHESIS', 'HYPOTHESIS TESTING'],
   ['CORRELATION', 'CORRELATION & REGRESSION'],
   ['NONPARAMETRIC', 'NONPARAMETRIC TESTS'],
   ['FITTING', 'DISTRIBUTION FITTING TESTS'],
+];
+
+const DEFAULT_BAYES_HYPOTHESES = [
+  { name: 'Supplier A', prior: '0.5', likelihood: '0.02' },
+  { name: 'Supplier B', prior: '0.3', likelihood: '0.04' },
+  { name: 'Supplier C', prior: '0.2', likelihood: '0.05' },
 ];
 
 const DISTRIBUTIONS = [
@@ -120,6 +129,19 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
   const [fitDist, setFitDist] = useState('auto');
   const [bins, setBins] = useState('5');
 
+  // Combinatorics fields
+  const [combRule, setCombRule] = useState('COMBINATION');
+  const [combN, setCombN] = useState('10');
+  const [combR, setCombR] = useState('3');
+  const [stagesText, setStagesText] = useState('4, 3, 2');
+
+  // Bayes / Conditional fields
+  const [bayesSubMode, setBayesSubMode] = useState('BAYES_TABLE');
+  const [pA, setPA] = useState('0.2');
+  const [pB, setPB] = useState('0.15');
+  const [pAandB, setPAandB] = useState('0.06');
+  const [hypotheses, setHypotheses] = useState(DEFAULT_BAYES_HYPOTHESES);
+
   const [results, setResults] = useState(null);
   const [error, setError] = useState('');
   const [lastPayload, setLastPayload] = useState(null);
@@ -153,6 +175,15 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
       if (typeof urlState.yData === 'string') setYData(urlState.yData);
       if (typeof urlState.confidence === 'string') setConfidence(urlState.confidence);
       if (typeof urlState.alpha === 'string') setAlpha(urlState.alpha);
+      if (urlState.combRule) setCombRule(String(urlState.combRule));
+      if (urlState.combN !== undefined) setCombN(String(urlState.combN));
+      if (urlState.combR !== undefined) setCombR(String(urlState.combR));
+      if (typeof urlState.stagesText === 'string') setStagesText(urlState.stagesText);
+      if (urlState.bayesSubMode) setBayesSubMode(String(urlState.bayesSubMode));
+      if (urlState.pA !== undefined) setPA(String(urlState.pA));
+      if (urlState.pB !== undefined) setPB(String(urlState.pB));
+      if (urlState.pAandB !== undefined) setPAandB(String(urlState.pAandB));
+      if (Array.isArray(urlState.hypotheses)) setHypotheses(urlState.hypotheses);
       return;
     }
     const params = new URLSearchParams(location.search || '');
@@ -185,6 +216,15 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
       yData,
       confidence,
       alpha,
+      combRule,
+      combN,
+      combR,
+      stagesText,
+      bayesSubMode,
+      pA,
+      pB,
+      pAandB,
+      hypotheses,
     });
     const ok = await copyShareUrl(url);
     setShareMsg(ok ? 'Share link copied!' : 'Could not copy link.');
@@ -216,6 +256,23 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
     if (inp.rate !== undefined) setRate(String(inp.rate));
     if (inp.mu0 !== undefined) setMu0(String(inp.mu0));
     if (inp.bins !== undefined) setBins(String(inp.bins));
+    if (inp.rule) setCombRule(String(inp.rule));
+    if (inp.n !== undefined) setCombN(String(inp.n));
+    if (inp.r !== undefined) setCombR(String(inp.r));
+    if (Array.isArray(inp.stages)) setStagesText(inp.stages.join(', '));
+    if (inp.subMode) setBayesSubMode(String(inp.subMode));
+    if (inp.pA !== undefined) setPA(String(inp.pA));
+    if (inp.pB !== undefined) setPB(String(inp.pB));
+    if (inp.pAandB !== undefined) setPAandB(String(inp.pAandB));
+    if (Array.isArray(inp.hypotheses)) {
+      setHypotheses(
+        inp.hypotheses.map((h) => ({
+          name: String(h.name ?? ''),
+          prior: String(h.prior ?? ''),
+          likelihood: String(h.likelihood ?? ''),
+        }))
+      );
+    }
     if (location.state?.autoRun) {
       executeSolve(targetMode, inp);
     }
@@ -226,6 +283,25 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
     let payload = {};
     if (mode === 'DESCRIPTIVE') {
       payload = { data: parseNumbers(data), confidence: Number(confidence) };
+    } else if (mode === 'COMBINATORICS') {
+      payload = {
+        rule: combRule,
+        n: Number(combN),
+        r: Number(combR),
+        stages: parseNumbers(stagesText),
+      };
+    } else if (mode === 'BAYES') {
+      payload =
+        bayesSubMode === 'CONDITIONAL'
+          ? { subMode: 'CONDITIONAL', pA: Number(pA), pB: Number(pB), pAandB: Number(pAandB) }
+          : {
+              subMode: 'BAYES_TABLE',
+              hypotheses: hypotheses.map((h) => ({
+                name: h.name,
+                prior: Number(h.prior),
+                likelihood: Number(h.likelihood),
+              })),
+            };
     } else if (mode === 'DISTRIBUTION') {
       payload = {
         distribution,
@@ -297,6 +373,22 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
     if (mode === 'DESCRIPTIVE') {
       setData(p.data.join(', '));
       setConfidence(String(p.confidence));
+    } else if (mode === 'COMBINATORICS') {
+      setCombRule(p.rule);
+      if (p.n !== undefined) setCombN(String(p.n));
+      if (p.r !== undefined) setCombR(String(p.r));
+      if (Array.isArray(p.stages)) setStagesText(p.stages.join(', '));
+    } else if (mode === 'BAYES') {
+      setBayesSubMode(p.subMode || 'BAYES_TABLE');
+      if (Array.isArray(p.hypotheses)) {
+        setHypotheses(
+          p.hypotheses.map((h) => ({
+            name: String(h.name),
+            prior: String(h.prior),
+            likelihood: String(h.likelihood),
+          }))
+        );
+      }
     } else if (mode === 'DISTRIBUTION') {
       setDistribution(p.distribution);
       setX(String(p.x));
@@ -442,6 +534,155 @@ export default function StatisticalAnalysisSolverPage({ initialMode = 'DESCRIPTI
           {renderInput('CONFIDENCE LEVEL (e.g. 0.95)', confidence, setConfidence, '0.95')}
         </div>
       )}
+
+      {mode === 'COMBINATORICS' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="solver-info-box">
+            {combRule === 'PERMUTATION' && (
+              <MathFormula text="nPr = \frac{n!}{(n − r)!}  ;  Ordered job sequencing / workstation assignment" />
+            )}
+            {combRule === 'COMBINATION' && (
+              <MathFormula text="nCr = \frac{n!}{r!(n − r)!}  ;  Lot acceptance sampling without replacement" />
+            )}
+            {combRule === 'FUNDAMENTAL_COUNTING' && (
+              <MathFormula text="Total = m_1 · m_2 · … · m_k  ;  Product configuration / assembly routing" />
+            )}
+          </div>
+          <div style={gridStyle}>
+            <label className="solver-info-box" style={fieldBoxStyle}>
+              <span>COUNTING RULE</span>
+              <select className="pill-select" value={combRule} onChange={(e) => setCombRule(e.target.value)}>
+                <option value="COMBINATION">Combinations — nCr (Lot Sampling)</option>
+                <option value="PERMUTATION">Permutations — nPr (Job Sequencing)</option>
+                <option value="FUNDAMENTAL_COUNTING">Fundamental Counting (Stage Routing)</option>
+              </select>
+            </label>
+            {combRule === 'FUNDAMENTAL_COUNTING' ? (
+              renderInput('STAGE CHOICE COUNTS (COMMA-SEPARATED)', stagesText, setStagesText, 'e.g. 4, 3, 2')
+            ) : (
+              <>
+                {renderInput('TOTAL ITEMS (n)', combN, setCombN, 'e.g. 10', 'number')}
+                {renderInput('SELECTED ITEMS (r)', combR, setCombR, 'e.g. 3', 'number')}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {mode === 'BAYES' && (() => {
+        const priorTotal = hypotheses.reduce((s, h) => s + (Number(h.prior) || 0), 0);
+        const priorOk = Math.abs(priorTotal - 1) <= 1e-3;
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="solver-info-box">
+              {bayesSubMode === 'BAYES_TABLE' ? (
+                <MathFormula text="P(A_i | B) = \frac{P(A_i)·P(B | A_i)}{∑ P(A_j)·P(B | A_j)}  ;  Inspection / Decision Analysis Updating" />
+              ) : (
+                <MathFormula text="P(A | B) = \frac{P(A ∩ B)}{P(B)}  ;  Independent iff P(A ∩ B) = P(A)·P(B)" />
+              )}
+            </div>
+            <div style={gridStyle}>
+              <label className="solver-info-box" style={fieldBoxStyle}>
+                <span>PROBABILITY MODE</span>
+                <select className="pill-select" value={bayesSubMode} onChange={(e) => setBayesSubMode(e.target.value)}>
+                  <option value="BAYES_TABLE">Bayes&apos; Posterior Updating Table</option>
+                  <option value="CONDITIONAL">Conditional Probability &amp; Independence</option>
+                </select>
+              </label>
+            </div>
+            {bayesSubMode === 'CONDITIONAL' ? (
+              <div style={gridStyle}>
+                {renderInput('P(A)', pA, setPA, 'e.g. 0.2')}
+                {renderInput('P(B)', pB, setPB, 'e.g. 0.15')}
+                {renderInput('JOINT P(A ∩ B)', pAandB, setPAandB, 'e.g. 0.06')}
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: priorOk ? 'var(--neon)' : '#f59e0b' }}>
+                    SUM OF PRIORS ∑ P(Aᵢ) = {priorTotal.toFixed(4)} {priorOk ? '✓' : '(must equal 1.0)'}
+                  </span>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    style={{ fontSize: '0.72rem', padding: '4px 10px' }}
+                    onClick={() =>
+                      hypotheses.length < 5 &&
+                      setHypotheses((prev) => [...prev, { name: `State ${prev.length + 1}`, prior: '0', likelihood: '0.05' }])
+                    }
+                  >
+                    + ADD STATE
+                  </button>
+                </div>
+                <div className="solver-table-wrapper">
+                  <table className="solver-table-full">
+                    <thead>
+                      <tr>
+                        <th>STATE / HYPOTHESIS (Aᵢ)</th>
+                        <th>PRIOR P(Aᵢ)</th>
+                        <th>LIKELIHOOD P(B|Aᵢ)</th>
+                        <th>REMOVE</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {hypotheses.map((h, idx) => (
+                        <tr key={idx}>
+                          <td>
+                            <input
+                              type="text"
+                              className="pill-input"
+                              style={{ width: '100%', minWidth: '120px' }}
+                              value={h.name}
+                              onChange={(e) =>
+                                setHypotheses((prev) => prev.map((row, i) => (i === idx ? { ...row, name: e.target.value } : row)))
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              step="any"
+                              className="pill-input"
+                              style={{ width: '90px', textAlign: 'center' }}
+                              value={h.prior}
+                              onChange={(e) =>
+                                setHypotheses((prev) => prev.map((row, i) => (i === idx ? { ...row, prior: e.target.value } : row)))
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              step="any"
+                              className="pill-input"
+                              style={{ width: '90px', textAlign: 'center' }}
+                              value={h.likelihood}
+                              onChange={(e) =>
+                                setHypotheses((prev) => prev.map((row, i) => (i === idx ? { ...row, likelihood: e.target.value } : row)))
+                              }
+                            />
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="pill-btn"
+                              style={{ fontSize: '0.7rem', padding: '2px 8px' }}
+                              disabled={hypotheses.length <= 2}
+                              onClick={() => setHypotheses((prev) => prev.filter((_, i) => i !== idx))}
+                            >
+                              ×
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {mode === 'DISTRIBUTION' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
